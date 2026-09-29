@@ -133,6 +133,7 @@ parsed$completeness_tbl
 
 }
 \seealso{
+\code{\link[=manifest_problems]{manifest_problems()}} for every problem as a table,
 \code{\link[=read_manifest_csv]{read_manifest_csv()}} for reading a manifest from CSV,
 \code{\link[=cohort_new]{cohort_new()}} for creating a Cohort from manifest data
 }

@@ -79,6 +79,9 @@
   keeps it as a `unique_by` key, `join_metadata()` asks for `assay` when a
   sample id repeats, and `cohort_bind()` checks sample ids within each
   assay (#85).
+- `manifest_problems()` runs the checks of `validate_manifest()` and returns
+  every problem as one row, with the subject, the sample, and the column
+  involved (#87).
 
 # biocohort 0.1.1
 
