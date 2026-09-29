@@ -20,6 +20,7 @@ analysis_spec_new(
   role_a = "tumor",
   role_b = "normal",
   pair_sep = "__",
+  extra = list(),
   tumor_role = NULL,
   normal_role = NULL
 )
@@ -94,6 +95,10 @@ of a pair, such as the normal or the control. Passed to
 \item{pair_sep}{Character scalar placed between the two sample ids in
 \code{pair_id}. Passed to \code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}. Default
 \code{"__"}.}
+
+\item{extra}{A named list of free-form metadata, such as a license or a
+citation. The package stores it and never reads it. Defaults to an empty
+list.}
 
 \item{tumor_role, normal_role}{Deprecated names of \code{role_a} and \code{role_b}.
 They still work in this release, with a warning.}

@@ -53,6 +53,9 @@
 #' @param pair_sep Character scalar placed between the two sample ids when
 #'   [sample_pairs()] builds `pair_id`. Used for `level = "pair"`. Default
 #'   `"__"`.
+#' @param extra A named list of free-form metadata, such as a license or a
+#'   citation. The package stores it and never reads it. Defaults to an empty
+#'   list.
 #'
 #' @return An `AnalysisSpec` object with the given properties.
 #'
@@ -75,6 +78,7 @@
 #' spec@role_a
 #' spec@role_b
 #' spec@pair_sep
+#' spec@extra
 #' ```
 #'
 #' @examples
@@ -118,7 +122,8 @@ AnalysisSpec <- S7::new_class(
     id_type = S7::new_property(S7::class_character, default = NA_character_),
     role_a = S7::new_property(S7::class_character, default = "tumor"),
     role_b = S7::new_property(S7::class_character, default = "normal"),
-    pair_sep = S7::new_property(S7::class_character, default = "__")
+    pair_sep = S7::new_property(S7::class_character, default = "__"),
+    extra = S7::new_property(S7::class_list, default = list())
   ),
   validator = function(self) {
     problems <- .check_analysis_spec(self)
@@ -154,7 +159,8 @@ AnalysisSpec <- S7::new_class(
       na_ok = FALSE
     ),
     .check_enum(self@feature_type, c("interval", "gene"), "feature_type"),
-    .check_enum(self@id_type, c("symbol", "entrez", "ensembl"), "id_type")
+    .check_enum(self@id_type, c("symbol", "entrez", "ensembl"), "id_type"),
+    .check_extra(self@extra)
   )
 }
 
@@ -301,6 +307,9 @@ AnalysisSpec <- S7::new_class(
 #' @param role_b Character scalar naming the sample role on the second side
 #'   of a pair, such as the normal or the control. Passed to
 #'   [sample_pairs()] for `level = "pair"`. Default `"normal"`.
+#' @param extra A named list of free-form metadata, such as a license or a
+#'   citation. The package stores it and never reads it. Defaults to an empty
+#'   list.
 #' @param tumor_role,normal_role Deprecated names of `role_a` and `role_b`.
 #'   They still work in this release, with a warning.
 #' @param pair_sep Character scalar placed between the two sample ids in
@@ -379,6 +388,7 @@ analysis_spec_new <- function(
   role_a = "tumor",
   role_b = "normal",
   pair_sep = "__",
+  extra = list(),
   tumor_role = NULL,
   normal_role = NULL
 ) {
@@ -431,6 +441,7 @@ analysis_spec_new <- function(
     id_type = id_type,
     role_a = role_a,
     role_b = role_b,
-    pair_sep = pair_sep
+    pair_sep = pair_sep,
+    extra = extra
   )
 }

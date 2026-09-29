@@ -19,7 +19,8 @@ AnalysisSpec(
   id_type = NA_character_,
   role_a = "tumor",
   role_b = "normal",
-  pair_sep = "__"
+  pair_sep = "__",
+  extra = list()
 )
 }
 \arguments{
@@ -88,6 +89,10 @@ of a pair. Used for \code{level = "pair"}. Default \code{"normal"}.}
 \item{pair_sep}{Character scalar placed between the two sample ids when
 \code{\link[=sample_pairs]{sample_pairs()}} builds \code{pair_id}. Used for \code{level = "pair"}. Default
 \code{"__"}.}
+
+\item{extra}{A named list of free-form metadata, such as a license or a
+citation. The package stores it and never reads it. Defaults to an empty
+list.}
 }
 \value{
 An \code{AnalysisSpec} object with the given properties.
@@ -116,6 +121,7 @@ spec@key_cols
 spec@role_a
 spec@role_b
 spec@pair_sep
+spec@extra
 }\if{html}{\out{</div>}}
 }
 \examples{

@@ -20,6 +20,9 @@
 #' @param created_at POSIXct timestamp for creation. Defaults to the time the
 #'   object is built.
 #' @param tags Character vector of arbitrary tags for categorization. Optional.
+#' @param extra A named list of free-form metadata, such as a license or a
+#'   citation. The package stores it and never reads it. Defaults to an empty
+#'   list.
 #'
 #' @return A `Study` object with the given properties.
 #'
@@ -39,6 +42,7 @@
 #' study@genome_builds
 #' study@created_at
 #' study@tags
+#' study@extra
 #' ```
 #'
 #' @examples
@@ -68,7 +72,8 @@ Study <- S7::new_class(
       S7::class_POSIXct,
       default = quote(Sys.time())
     ),
-    tags = S7::new_property(S7::class_character, default = character())
+    tags = S7::new_property(S7::class_character, default = character()),
+    extra = S7::new_property(S7::class_list, default = list())
   ),
   validator = function(self) {
     problems <- .check_study(self)
@@ -90,8 +95,21 @@ Study <- S7::new_class(
 .check_study <- function(self) {
   c(
     .check_scalar_field(self@study_id, "study_id"),
-    .check_scalar_field(self@title, "title")
+    .check_scalar_field(self@title, "title"),
+    .check_extra(self@extra)
   )
+}
+
+# `extra` is empty or a list whose every element has a unique name.
+.check_extra <- function(extra) {
+  if (length(extra) == 0) {
+    return(character())
+  }
+  nms <- names(extra)
+  if (is.null(nms) || any(!nzchar(nms)) || anyDuplicated(nms) > 0) {
+    return("@extra must be a list with a unique name on every element.")
+  }
+  character()
 }
 
 #' S7 Subject class

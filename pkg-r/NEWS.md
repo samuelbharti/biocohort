@@ -89,6 +89,11 @@
   `normal_sample_id` still work in this release, with a warning for the
   arguments. `AnalysisSpec` stores `role_a` and `role_b`, and
   `cohort_read()` moves the roles of a spec saved by 0.1.x (#89).
+- `Study` and `AnalysisSpec` have an `extra` field, a named list of
+  free-form metadata such as a license or a citation, which the package
+  stores and does not read. The study YAML keeps it in the round trip, and
+  an unknown key in a `study` or `analyses` block now names the key and
+  points to `extra` (#84).
 
 # biocohort 0.1.1
 

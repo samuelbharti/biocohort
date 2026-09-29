@@ -24,6 +24,9 @@
 #'   (e.g., `list(rat = "rn7", mouse = "mm10")`). Supports rn6, rn7 for rat;
 #'   mm9, mm10, mm39 for mouse; hg19, hg38 for human. Optional and defaults to empty list.
 #' @param created_at POSIXct timestamp for study creation. Defaults to current time.
+#' @param extra A named list of free-form metadata, such as a license or a
+#'   citation. The package stores it and never reads it. Defaults to an empty
+#'   list.
 #' @param tags Character vector of arbitrary tags for categorization. Optional
 #'   and defaults to empty vector.
 #'
@@ -80,7 +83,8 @@ study_new <- function(
   assays = character(),
   genome_builds = list(),
   created_at = Sys.time(),
-  tags = character()
+  tags = character(),
+  extra = list()
 ) {
   checkmate::assert_string(study_id, min.chars = 1)
   checkmate::assert_string(title, min.chars = 1)
@@ -116,7 +120,8 @@ study_new <- function(
     assays = assays,
     genome_builds = genome_builds,
     created_at = created_at,
-    tags = tags
+    tags = tags,
+    extra = extra
   )
 }
 

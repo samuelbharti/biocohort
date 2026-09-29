@@ -14,7 +14,8 @@ study_new(
   assays = character(),
   genome_builds = list(),
   created_at = Sys.time(),
-  tags = character()
+  tags = character(),
+  extra = list()
 )
 }
 \arguments{
@@ -48,6 +49,10 @@ mm9, mm10, mm39 for mouse; hg19, hg38 for human. Optional and defaults to empty 
 
 \item{tags}{Character vector of arbitrary tags for categorization. Optional
 and defaults to empty vector.}
+
+\item{extra}{A named list of free-form metadata, such as a license or a
+citation. The package stores it and never reads it. Defaults to an empty
+list.}
 }
 \value{
 A Study object containing the provided metadata.

@@ -13,7 +13,8 @@ Study(
   assays = character(0),
   genome_builds = list(),
   created_at = Sys.time(),
-  tags = character(0)
+  tags = character(0),
+  extra = list()
 )
 }
 \arguments{
@@ -41,6 +42,10 @@ name and any build string are accepted. Optional.}
 object is built.}
 
 \item{tags}{Character vector of arbitrary tags for categorization. Optional.}
+
+\item{extra}{A named list of free-form metadata, such as a license or a
+citation. The package stores it and never reads it. Defaults to an empty
+list.}
 }
 \value{
 A \code{Study} object with the given properties.
@@ -66,6 +71,7 @@ study@assays
 study@genome_builds
 study@created_at
 study@tags
+study@extra
 }\if{html}{\out{</div>}}
 }
 \examples{

@@ -30,7 +30,9 @@
 #' The file has these top-level keys, all optional except `manifest`:
 #'
 #' - `study`: fields for [study_new()] (`study_id`, `title`, `description`,
-#'   `hypotheses`, `aims`, `assays`, `genome_builds`, `tags`).
+#'   `hypotheses`, `aims`, `assays`, `genome_builds`, `tags`, `extra`). Put
+#'   free-form metadata, such as a license or a citation, under `extra`; any
+#'   other unknown key is an error.
 #' - `manifest`: path to the manifest file, read with [read_manifest()].
 #'   Required. For several files, a list of entries, each with a `path` and
 #'   an optional `assay` that fills the `assay` column of a file that has
@@ -117,7 +119,11 @@ read_study_yaml <- function(path, strict = TRUE) {
   manifest <- .read_study_manifest(doc, base_dir)
   parsed <- manifest$parsed
 
-  study <- if (!is.null(doc$study)) do.call(study_new, doc$study) else NULL
+  study <- if (!is.null(doc$study)) {
+    do.call(study_new, .check_fields(doc$study, study_new, "study"))
+  } else {
+    NULL
+  }
   cohort_paths <- if (!is.null(doc$paths)) {
     lapply(doc$paths, function(p) as.character(.study_path(p, base_dir)))
   } else {
@@ -134,7 +140,8 @@ read_study_yaml <- function(path, strict = TRUE) {
   cohort <- .read_study_logs(cohort, doc$logs, base_dir, manifest$corrections)
 
   for (spec_doc in doc$analyses %||% list()) {
-    cohort <- analysis_register(cohort, do.call(analysis_spec_new, spec_doc))
+    fields <- .check_fields(spec_doc, analysis_spec_new, "analyses entry")
+    cohort <- analysis_register(cohort, do.call(analysis_spec_new, fields))
   }
   cohort
 }
@@ -238,6 +245,21 @@ read_study_yaml <- function(path, strict = TRUE) {
   )
   names(paths) <- vapply(entries, function(e) e$assay %||% "", character(1))
   paths
+}
+
+# Error when a block of the YAML file has a key that `fn` does not take,
+# pointing to `extra` for free-form metadata.
+.check_fields <- function(fields, fn, block) {
+  unknown <- setdiff(names(fields), names(formals(fn)))
+  if (length(unknown) > 0) {
+    cli::cli_abort(
+      c(
+        "The {block} block has unknown key{?s}: {.field {unknown}}.",
+        "i" = "Put free-form metadata, such as a license, under {.field extra}."
+      )
+    )
+  }
+  fields
 }
 
 # A path from the YAML file, resolved relative to its directory unless it is
@@ -374,6 +396,7 @@ write_study_yaml <- function(cohort, path, manifest = "manifest.csv") {
   out <- .add_if_set(out, "assays", study@assays)
   out <- .add_if_set(out, "genome_builds", study@genome_builds)
   out <- .add_if_set(out, "tags", study@tags)
+  out <- .add_if_set(out, "extra", study@extra)
   out
 }
 
@@ -391,7 +414,8 @@ write_study_yaml <- function(cohort, path, manifest = "manifest.csv") {
     "id_type",
     "role_a",
     "role_b",
-    "pair_sep"
+    "pair_sep",
+    "extra"
   )
   for (field in fields) {
     out <- .add_if_set(out, field, S7::prop(spec, field))
