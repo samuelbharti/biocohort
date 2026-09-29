@@ -35,6 +35,8 @@ none. The files are stacked as \code{\link[=read_manifest]{read_manifest()}} sta
 \item \code{sample_cols}: extra sample-level columns, passed to
 \code{\link[=validate_manifest]{validate_manifest()}}.
 \item \code{species}: fills a \code{species} column when the manifest has none.
+\item \code{unique_by}: passed to \code{\link[=validate_manifest]{validate_manifest()}}. \verb{[assay, sample_id]} lets
+a sample id repeat across assays.
 \item \code{paths}: a map of root name to path, stored as \code{cohort@paths}.
 \item \code{corrections}: path to a corrections file, applied to the manifest with
 \code{\link[=apply_corrections]{apply_corrections()}} before it is validated.

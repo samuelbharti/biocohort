@@ -12,7 +12,8 @@ read_manifest(
   sample_cols = NULL,
   species = NULL,
   allow_duplicates = FALSE,
-  missing_is_conflict = FALSE
+  missing_is_conflict = FALSE,
+  unique_by = "sample_id"
 )
 }
 \arguments{
@@ -34,7 +35,7 @@ a delimited text file. Ignored for Excel files. Applies to every file.}
 \code{\link[readxl:read_excel]{readxl::read_excel()}}. Ignored for a delimited text file. Applies to
 every file.}
 
-\item{sample_cols, species, allow_duplicates, missing_is_conflict}{Passed to
+\item{sample_cols, species, allow_duplicates, missing_is_conflict, unique_by}{Passed to
 \code{\link[=validate_manifest]{validate_manifest()}}.}
 }
 \value{

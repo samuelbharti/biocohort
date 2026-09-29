@@ -38,6 +38,12 @@ NULL
 #' @param allow_duplicates Logical. If `FALSE` (default), a repeated
 #'   `sample_id` raises an error. If `TRUE`, duplicates are kept.
 #'
+#' @param unique_by The columns that must identify a sample. `"sample_id"`
+#'   (default) means a sample id is unique across the whole manifest.
+#'   `c("assay", "sample_id")` lets one sample id repeat across assays, for
+#'   example the RNA and the protein sample of one draw, and still rejects a
+#'   repeat inside one assay.
+#'
 #' @param missing_is_conflict Logical. If `FALSE` (default), a subject whose
 #'   rows hold a value in one row and a missing value in another is not a
 #'   conflict: the given value fills the subject row. If `TRUE`, that is a
@@ -84,7 +90,8 @@ NULL
 #' templates match these values as written.
 #'
 #' `sample_id` must be unique across the whole manifest, not only within a
-#' subject or assay, unless `allow_duplicates = TRUE`.
+#' subject or assay, unless `unique_by = c("assay", "sample_id")` lets it
+#' repeat across assays, or `allow_duplicates = TRUE` turns the check off.
 #'
 #' Per-assay wide views (e.g. tumor/normal pairs) are not part of the core
 #' contract; derive them on demand from `sample_map` with [sample_pairs()].
@@ -113,12 +120,14 @@ validate_manifest <- function(
   sample_cols = NULL,
   species = NULL,
   allow_duplicates = FALSE,
-  missing_is_conflict = FALSE
+  missing_is_conflict = FALSE,
+  unique_by = "sample_id"
 ) {
   if (!is.null(sample_cols)) {
     checkmate::assert_character(sample_cols, min.chars = 1, any.missing = FALSE)
   }
   checkmate::assert_flag(missing_is_conflict)
+  unique_by <- .check_unique_by(unique_by)
 
   manifest <- .coerce_manifest(manifest, species)
   .check_manifest_keys(manifest)
@@ -131,7 +140,7 @@ validate_manifest <- function(
     missing_is_conflict
   )
   sample_map <- .build_sample_map(manifest, sample_level_cols)
-  .check_sample_duplicates(sample_map, allow_duplicates)
+  .check_sample_duplicates(sample_map, allow_duplicates, unique_by)
   completeness_tbl <- .manifest_completeness_tbl(sample_map)
 
   list(
@@ -401,15 +410,34 @@ validate_manifest <- function(
   dplyr::select(manifest, dplyr::all_of(cols))
 }
 
-# sample_id must be unique across the whole manifest unless duplicates are
-# explicitly allowed. Names the duplicated ids, and the subjects involved
-# when the same sample_id sits under more than one subject.
-.check_sample_duplicates <- function(sample_map, allow_duplicates) {
+# `unique_by` is "sample_id" or the pair assay and sample_id, in that order.
+.check_unique_by <- function(unique_by) {
+  checkmate::assert_character(unique_by, min.len = 1, any.missing = FALSE)
+  if (identical(unique_by, "sample_id")) {
+    return(unique_by)
+  }
+  if (setequal(unique_by, c("assay", "sample_id")) && length(unique_by) == 2) {
+    return(c("assay", "sample_id"))
+  }
+  cli::cli_abort(
+    "`unique_by` must be {.val sample_id} or {.code c(\"assay\", \"sample_id\")}."
+  )
+}
+
+# A sample must be unique by `unique_by` unless duplicates are explicitly
+# allowed. Names the duplicated ids, and the subjects involved when the same
+# sample_id sits under more than one subject.
+.check_sample_duplicates <- function(
+  sample_map,
+  allow_duplicates,
+  unique_by = "sample_id"
+) {
   if (allow_duplicates) {
     return(invisible(NULL))
   }
 
-  dup_ids <- unique(sample_map$sample_id[duplicated(sample_map$sample_id)])
+  key <- do.call(paste, c(unname(as.list(sample_map[unique_by])), sep = "\r"))
+  dup_ids <- unique(sample_map$sample_id[duplicated(key)])
   if (length(dup_ids) == 0) {
     return(invisible(NULL))
   }
@@ -428,11 +456,18 @@ validate_manifest <- function(
   )
   detail <- .head_ids_verbatim(unname(detail))
 
+  across_assays <- identical(unique_by, "sample_id") &&
+    !anyDuplicated(paste(sample_map$assay, sample_map$sample_id, sep = "\r"))
+  hint <- if (across_assays) {
+    "A sample id may repeat across assays with `unique_by = c(\"assay\", \"sample_id\")`."
+  } else {
+    "Set `allow_duplicates = TRUE` to permit duplicates."
+  }
   cli::cli_abort(
     c(
       "`manifest` has duplicate samples.",
       "i" = "Duplicate sample_id{?s}: {toString(detail)}.",
-      "i" = "Set `allow_duplicates = TRUE` to permit duplicates."
+      "i" = hint
     )
   )
 }

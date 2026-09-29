@@ -15,7 +15,9 @@ object.}
 \item{assay}{Optional character scalar restricting the join to one
 assay's samples. Defaults to \code{NULL}, which matches \code{by} against every
 sample in the cohort; this is usually enough, since \code{sample_id} is
-unique across the whole cohort unless the manifest allowed duplicates.}
+unique across the whole cohort. When a sample id repeats across assays
+(see \code{unique_by} in \code{\link[=validate_manifest]{validate_manifest()}}), a join without \code{assay} is
+an error, since one input row would match two samples.}
 
 \item{by}{Character scalar naming the sample id column to join on.
 Default \code{"sample_id"}. For a data.frame, this must be a column of

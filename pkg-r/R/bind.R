@@ -28,7 +28,9 @@
 #' id from `links` when a row names it, and keeps its old id otherwise.
 #'
 #' The rules:
-#' - Sample ids must be unique across the cohorts.
+#' - Sample ids must be unique within an assay across the cohorts. One
+#'   sample id may appear in two assays, as `unique_by` in
+#'   [validate_manifest()] allows.
 #' - Two subjects of one cohort must not get the same new id. With
 #'   `separate = TRUE`, no new id may appear in two cohorts either.
 #' - When one person is in two cohorts, their subject rows are merged. A
@@ -286,11 +288,12 @@ cohort_bind <- function(..., links = NULL, separate = FALSE, study = NULL) {
 
 .bind_samples <- function(tables) {
   stacked <- dplyr::bind_rows(tables)
-  dups <- unique(stacked$sample_id[duplicated(stacked$sample_id)])
+  key <- paste(stacked$assay, stacked$sample_id, sep = "\r")
+  dups <- unique(stacked$sample_id[duplicated(key)])
   if (length(dups) > 0) {
     cli::cli_abort(
       c(
-        "Sample ids must be unique across the cohorts.",
+        "Sample ids must be unique within an assay across the cohorts.",
         "i" = "In more than one cohort: {.val {dups}}."
       )
     )

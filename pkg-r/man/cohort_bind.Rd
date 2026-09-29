@@ -41,7 +41,9 @@ id from \code{links} when a row names it, and keeps its old id otherwise.
 
 The rules:
 \itemize{
-\item Sample ids must be unique across the cohorts.
+\item Sample ids must be unique within an assay across the cohorts. One
+sample id may appear in two assays, as \code{unique_by} in
+\code{\link[=validate_manifest]{validate_manifest()}} allows.
 \item Two subjects of one cohort must not get the same new id. With
 \code{separate = TRUE}, no new id may appear in two cohorts either.
 \item When one person is in two cohorts, their subject rows are merged. A
