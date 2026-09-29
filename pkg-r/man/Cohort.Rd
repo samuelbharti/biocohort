@@ -19,7 +19,8 @@ Cohort(
     cutoffs = list(), n_derived = integer(), n_na = integer(), timestamp =
     as.POSIXct(character())),
   corrections = empty_corrections_log(),
-  dictionary = .empty_dictionary()
+  dictionary = .empty_dictionary(),
+  contrasts = list()
 )
 }
 \arguments{
@@ -66,6 +67,10 @@ in the same way as \code{qc}. Defaults to an empty table.}
 \item{dictionary}{A tibble describing columns of \code{subject_tbl} and
 \code{sample_map}: \code{column}, \code{type}, \code{label}, \code{unit}, and \code{values}. See
 \code{\link[=cohort_dictionary]{cohort_dictionary()}}. Defaults to an empty table.}
+
+\item{contrasts}{Named list of \link{Contrast} objects, the comparisons the
+study declared. Names match \code{contrast@id}. See \code{\link[=contrast_register]{contrast_register()}}.
+Defaults to an empty list.}
 }
 \value{
 A \code{Cohort} object with the given properties.
@@ -97,6 +102,7 @@ cohort@qc            # QC audit log
 cohort@derived       # Derived-column provenance
 cohort@corrections   # Manifest corrections audit
 cohort@dictionary    # Column types, labels, units, and allowed values
+cohort@contrasts     # Declared contrasts
 }\if{html}{\out{</div>}}
 }
 \examples{

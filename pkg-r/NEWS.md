@@ -94,6 +94,11 @@
   stores and does not read. The study YAML keeps it in the round trip, and
   an unknown key in a `study` or `analyses` block now names the key and
   points to `extra` (#84).
+- A cohort keeps the contrasts a study declared: `contrast_new()`,
+  `contrast_register()`, and `contrast_list()`, on a subject or a sample
+  column. An `AnalysisSpec` with `level = "contrast"` loads one result file
+  per contrast through the `{contrast_id}` token, and the study YAML keeps
+  the contrasts under a `contrasts:` key (#86).
 
 # biocohort 0.1.1
 

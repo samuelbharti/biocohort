@@ -14,6 +14,8 @@
 #'   - `"pair"`: one result per pair of samples (tumor and normal, case and
 #'     control, or any two roles), as derived by
 #'     [sample_pairs()] from the cohort's `sample_map`.
+#'   - `"contrast"`: one result per contrast registered in the cohort (see
+#'     [contrast_register()]).
 #'   - `"cohort"`: a single result for the whole cohort.
 #'
 #'   Required.
@@ -148,7 +150,7 @@ AnalysisSpec <- S7::new_class(
 }
 
 # The levels an analysis can have, one file per unit of that level.
-.analysis_levels <- c("subject", "sample", "pair", "cohort")
+.analysis_levels <- c("subject", "sample", "pair", "contrast", "cohort")
 
 .check_analysis_spec <- function(self) {
   c(
@@ -197,6 +199,7 @@ AnalysisSpec <- S7::new_class(
     subject = "subject_id",
     sample = c("subject_id", "sample_id"),
     pair = c("subject_id", "pair_id"),
+    contrast = "contrast_id",
     cohort = character()
   )
 }
@@ -263,7 +266,9 @@ AnalysisSpec <- S7::new_class(
 #' @param level Character scalar for the granularity at which the analysis
 #'   produces results. Must be one of `"subject"` (one result per subject),
 #'   `"sample"` (one result per sample of `assay`),
-#'   `"pair"` (one result per pair of samples, see [sample_pairs()]), or
+#'   `"pair"` (one result per pair of samples, see [sample_pairs()]),
+#'   `"contrast"` (one result per registered contrast, see
+#'   [contrast_register()]), or
 #'   `"cohort"` (a single result for the whole cohort). Required.
 #' @param format Character scalar for file format (e.g., "rds", "tsv", "txt").
 #'   Optional. Defaults to the extension of `path_template`, or NA when there
@@ -273,8 +278,8 @@ AnalysisSpec <- S7::new_class(
 #' @param path_template Character scalar for templated file path. Supports
 #'   tokens: `{root}` (from `root_key`), `{subject_id}`, the sample tokens
 #'   `{sample_id}` and `{role}`, and the pair tokens `{sample_id_a}`,
-#'   `{sample_id_b}`, `{pair_id}` (from [sample_pairs()]). Optional,
-#'   defaults to NA.
+#'   `{sample_id_b}`, `{pair_id}` (from [sample_pairs()]), and the contrast
+#'   token `{contrast_id}`. Optional, defaults to NA.
 #' @param root_key Character scalar for key in cohort@paths to use as `{root}`.
 #'   Optional, defaults to NA.
 #' @param reader Character scalar for reader function name (e.g.,
@@ -289,8 +294,9 @@ AnalysisSpec <- S7::new_class(
 #' @param key_cols Character vector of column names that must be present in
 #'   the loaded table. Optional. Defaults by `level`: `"subject_id"` for
 #'   subject, `c("subject_id", "sample_id")` for sample,
-#'   `c("subject_id", "pair_id")` for pair, and none for cohort. Subject,
-#'   sample, and pair specs need at least one key column.
+#'   `c("subject_id", "pair_id")` for pair, `"contrast_id"` for contrast,
+#'   and none for cohort. Every level but cohort needs at least one key
+#'   column.
 #' @param feature_type Optional character scalar declaring how this analysis's
 #'   features are translated across species by [translate()]. One of
 #'   `"interval"` (coordinate features, translated by liftover) or `"gene"`

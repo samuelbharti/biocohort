@@ -39,7 +39,7 @@
 #' - `sample_map` gets a `source` column with the cohort name. A cohort that
 #'   already has a `source` column is an error.
 #' - The QC, derive, and corrections logs are stacked with a `source` column.
-#' - Registered and loaded analyses keep their names. A name used in two
+#' - Registered and loaded analyses, and contrasts, keep their names. A name used in two
 #'   cohorts is an error. So is a path name with two different values.
 #' - Column dictionaries are stacked. A column described two different ways
 #'   is an error.
@@ -96,6 +96,7 @@ cohort_bind <- function(..., links = NULL, separate = FALSE, study = NULL) {
     paths = .bind_paths(lapply(cohorts, S7::prop, "paths")),
     analyses = .bind_named(lapply(renamed, `[[`, "analyses"), "analysis"),
     registry = .bind_named(lapply(cohorts, S7::prop, "registry"), "spec"),
+    contrasts = .bind_named(lapply(cohorts, S7::prop, "contrasts"), "contrast"),
     qc = dplyr::bind_rows(lapply(renamed, `[[`, "qc")),
     derived = dplyr::bind_rows(lapply(renamed, `[[`, "derived")),
     corrections = dplyr::bind_rows(lapply(renamed, `[[`, "corrections")),

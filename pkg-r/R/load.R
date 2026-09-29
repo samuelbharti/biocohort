@@ -150,6 +150,24 @@ NULL
   })
 }
 
+# One unit per contrast registered in the cohort, in registry order.
+.contrast_units <- function(cohort, spec, base_tokens) {
+  ids <- names(cohort@contrasts)
+  if (length(ids) == 0) {
+    cli::cli_warn(
+      c(
+        "The cohort has no registered contrast.",
+        "i" = "Analysis {.val {spec@name}} has no units to load."
+      )
+    )
+    return(list())
+  }
+  lapply(ids, function(id) {
+    keys <- list(contrast_id = id)
+    list(keys = keys, tokens = c(base_tokens, keys))
+  })
+}
+
 .pair_units <- function(cohort, spec, base_tokens) {
   pairs <- sample_pairs(
     cohort@sample_map,
@@ -198,6 +216,7 @@ NULL
     cohort = list(list(keys = list(), tokens = base_tokens)),
     subject = .subject_units(cohort, spec, base_tokens),
     sample = .sample_units(cohort, spec, base_tokens),
+    contrast = .contrast_units(cohort, spec, base_tokens),
     pair = .pair_units(cohort, spec, base_tokens)
   )
 }
@@ -222,7 +241,8 @@ NULL
     spec@level,
     subject = "{subject_id}",
     sample = "{sample_id}",
-    pair = "{pair_id}"
+    pair = "{pair_id}",
+    contrast = "{contrast_id}"
   )
   cli::cli_abort(
     c(

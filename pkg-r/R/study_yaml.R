@@ -8,7 +8,8 @@
   "corrections",
   "analyses",
   "logs",
-  "dictionary"
+  "dictionary",
+  "contrasts"
 )
 
 #' Build a cohort from a study YAML file
@@ -47,6 +48,8 @@
 #'   [apply_corrections()] before it is validated.
 #' - `analyses`: a list of [analysis_spec_new()] field sets, one per
 #'   registered analysis.
+#' - `contrasts`: a list of [contrast_new()] field sets, one per declared
+#'   contrast.
 #' - `dictionary`: path to a CSV file with the column dictionary, with the
 #'   columns `column`, `type`, `label`, `unit`, and `values` (see
 #'   [cohort_dictionary()]).
@@ -139,6 +142,11 @@ read_study_yaml <- function(path, strict = TRUE) {
   )
   cohort <- .read_study_logs(cohort, doc$logs, base_dir, manifest$corrections)
 
+  for (contrast_doc in doc$contrasts %||% list()) {
+    fields <- .check_fields(contrast_doc, contrast_new, "contrasts entry")
+    contrast <- do.call(contrast_new, fields)
+    cohort <- .add_contrast(cohort, contrast, missing_group = "warn")
+  }
   for (spec_doc in doc$analyses %||% list()) {
     fields <- .check_fields(spec_doc, analysis_spec_new, "analyses entry")
     cohort <- analysis_register(cohort, do.call(analysis_spec_new, fields))
@@ -344,6 +352,9 @@ write_study_yaml <- function(cohort, path, manifest = "manifest.csv") {
   }
   if (length(cohort@paths) > 0) {
     doc$paths <- lapply(cohort@paths, as.character)
+  }
+  if (length(cohort@contrasts) > 0) {
+    doc$contrasts <- unname(lapply(cohort@contrasts, .contrast_to_list))
   }
   if (length(cohort@registry) > 0) {
     doc$analyses <- unname(lapply(cohort@registry, .analysis_spec_to_list))

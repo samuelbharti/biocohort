@@ -99,6 +99,12 @@ S7::method(print, Cohort) <- function(x, ...) {
       "i" = sprintf("Registered analyses: %s", toString(names(x@registry)))
     )
   }
+  if (length(x@contrasts) > 0) {
+    bullets <- c(
+      bullets,
+      "i" = sprintf("Contrasts: %s", toString(names(x@contrasts)))
+    )
+  }
   if (length(x@analyses) > 0) {
     bullets <- c(
       bullets,

@@ -52,7 +52,7 @@ different given values are an error.
 \item \code{sample_map} gets a \code{source} column with the cohort name. A cohort that
 already has a \code{source} column is an error.
 \item The QC, derive, and corrections logs are stacked with a \code{source} column.
-\item Registered and loaded analyses keep their names. A name used in two
+\item Registered and loaded analyses, and contrasts, keep their names. A name used in two
 cohorts is an error. So is a path name with two different values.
 \item Column dictionaries are stacked. A column described two different ways
 is an error.
