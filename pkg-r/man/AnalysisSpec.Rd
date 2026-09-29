@@ -17,8 +17,8 @@ AnalysisSpec(
   feature_type = NA_character_,
   gene_col = NA_character_,
   id_type = NA_character_,
-  tumor_role = "tumor",
-  normal_role = "normal",
+  role_a = "tumor",
+  role_b = "normal",
   pair_sep = "__"
 )
 }
@@ -33,7 +33,8 @@ produces results. Must be one of:
 \itemize{
 \item \code{"subject"}: one result per subject.
 \item \code{"sample"}: one result per sample of the spec's assay.
-\item \code{"pair"}: one result per tumor/normal (case/control) pair, as derived by
+\item \code{"pair"}: one result per pair of samples (tumor and normal, case and
+control, or any two roles), as derived by
 \code{\link[=sample_pairs]{sample_pairs()}} from the cohort's \code{sample_map}.
 \item \code{"cohort"}: a single result for the whole cohort.
 }
@@ -50,8 +51,10 @@ analysis. Optional, defaults to NA.}
 \item{path_template}{Character scalar for templated path to analysis output.
 Supports substitution tokens: \code{{root}} (from \code{root_key}), \code{{subject_id}},
 the sample tokens \code{{sample_id}} and \code{{role}} (for \code{level = "sample"}),
-and the pair tokens \code{{tumor_sample_id}}, \code{{normal_sample_id}}, \code{{pair_id}}
+and the pair tokens \code{{sample_id_a}}, \code{{sample_id_b}}, \code{{pair_id}}
 (the latter three supplied by \code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}).
+The old pair tokens \code{{tumor_sample_id}} and \code{{normal_sample_id}} still
+work in this release.
 Optional, defaults to NA.}
 
 \item{root_key}{Character scalar for key in cohort@paths list to use as
@@ -76,11 +79,11 @@ for \code{feature_type = "gene"}. Optional, defaults to NA.}
 \item{id_type}{Optional gene identifier type for \code{feature_type = "gene"}:
 \code{"symbol"}, \code{"entrez"}, or \code{"ensembl"}. Optional, defaults to NA.}
 
-\item{tumor_role}{Character scalar naming the sample role on the tumor (or
-case) side of a pair. Used for \code{level = "pair"}. Default \code{"tumor"}.}
+\item{role_a}{Character scalar naming the sample role on the first side
+of a pair. Used for \code{level = "pair"}. Default \code{"tumor"}.}
 
-\item{normal_role}{Character scalar naming the sample role on the normal (or
-control) side of a pair. Used for \code{level = "pair"}. Default \code{"normal"}.}
+\item{role_b}{Character scalar naming the sample role on the second side
+of a pair. Used for \code{level = "pair"}. Default \code{"normal"}.}
 
 \item{pair_sep}{Character scalar placed between the two sample ids when
 \code{\link[=sample_pairs]{sample_pairs()}} builds \code{pair_id}. Used for \code{level = "pair"}. Default
@@ -110,8 +113,8 @@ spec@path_template
 spec@root_key
 spec@reader
 spec@key_cols
-spec@tumor_role
-spec@normal_role
+spec@role_a
+spec@role_b
 spec@pair_sep
 }\if{html}{\out{</div>}}
 }

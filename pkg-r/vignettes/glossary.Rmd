@@ -35,7 +35,7 @@ This glossary defines the terms used across biocohort's documentation and code.
 | **Tumor sample** | A sample from tumor tissue or neoplastic cells: a `sample_map` row with `role = "tumor"`. |
 | **Normal sample** | A sample from non-neoplastic tissue or a control: a `sample_map` row with `role = "normal"`. A baseline for somatic mutation calling. |
 | **Sample ID** (`sample_id`) | A unique ID for one sample, separate from the subject ID. Tells apart samples from the same subject. |
-| **Pair** (`pair_id`) | A tumor and normal pairing of two samples of the same assay, for one subject. Derived on demand from `sample_map` with `sample_pairs()`. The `pair_id` is `paste0(tumor_sample_id, "__", normal_sample_id)`. Pairing works for any assay and is not stored in `sample_map` itself. |
+| **Pair** (`pair_id`) | A pairing of two samples of the same assay and subject, such as tumor and normal, or a later time point and baseline. Derived on demand from `sample_map` with `sample_pairs()`, where `role_a` and `role_b` name the two roles. The `pair_id` is `paste0(sample_id_a, "__", sample_id_b)`. Pairing works for any assay and is not stored in `sample_map` itself. |
 
 ## Data tables
 

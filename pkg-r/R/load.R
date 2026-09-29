@@ -154,14 +154,14 @@ NULL
   pairs <- sample_pairs(
     cohort@sample_map,
     assays = spec@assay,
-    tumor_role = spec@tumor_role,
-    normal_role = spec@normal_role,
+    role_a = spec@role_a,
+    role_b = spec@role_b,
     sep = spec@pair_sep
   )
   if (nrow(pairs) == 0) {
     cli::cli_warn(
       c(
-        "No {.val {spec@tumor_role}}/{.val {spec@normal_role}} pair for assay {.val {spec@assay}}.",
+        "No {.val {spec@role_a}}/{.val {spec@role_b}} pair for assay {.val {spec@assay}}.",
         "i" = "Analysis {.val {spec@name}} has no units to load."
       )
     )
@@ -175,8 +175,10 @@ NULL
         base_tokens,
         list(
           subject_id = p$subject_id,
-          tumor_sample_id = p$tumor_sample_id,
-          normal_sample_id = p$normal_sample_id,
+          sample_id_a = p$sample_id_a,
+          sample_id_b = p$sample_id_b,
+          tumor_sample_id = p$sample_id_a,
+          normal_sample_id = p$sample_id_b,
           pair_id = p$pair_id
         )
       )
@@ -310,15 +312,16 @@ NULL
 #' enumerates every sample of that assay in `sample_map`, so a sample removed
 #' by [cohort_qc()] gives no unit and a flagged sample still does. A
 #' pair-level spec calls
-#' [sample_pairs()] with the spec's `assay`, `tumor_role`, `normal_role`, and
+#' [sample_pairs()] with the spec's `assay`, `role_a`, `role_b`, and
 #' `pair_sep`. When no subject, sample, or pair matches, the function warns
 #' and returns empty tables. Two units that resolve to the same file are an
 #' error, since the file would be read once per unit under different keys.
 #'
 #' Path tokens supported: `{root}` (from `cohort@paths[[root_key]]`),
 #' `{subject_id}`, for sample-level specs `{sample_id}` and `{role}` (only
-#' when the sample has a role), and for pair-level specs `{tumor_sample_id}`,
-#' `{normal_sample_id}`, `{pair_id}` (derived via [sample_pairs()]). Missing
+#' when the sample has a role), and for pair-level specs `{sample_id_a}`,
+#' `{sample_id_b}`, `{pair_id}` (derived via [sample_pairs()]). The old
+#' tokens `{tumor_sample_id}` and `{normal_sample_id}` still work. Missing
 #' files are skipped (with a warning) and recorded in `files`, so loading is
 #' never silently partial.
 #'

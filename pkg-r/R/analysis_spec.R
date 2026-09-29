@@ -11,7 +11,8 @@
 #'   produces results. Must be one of:
 #'   - `"subject"`: one result per subject.
 #'   - `"sample"`: one result per sample of the spec's assay.
-#'   - `"pair"`: one result per tumor/normal (case/control) pair, as derived by
+#'   - `"pair"`: one result per pair of samples (tumor and normal, case and
+#'     control, or any two roles), as derived by
 #'     [sample_pairs()] from the cohort's `sample_map`.
 #'   - `"cohort"`: a single result for the whole cohort.
 #'
@@ -24,8 +25,10 @@
 #' @param path_template Character scalar for templated path to analysis output.
 #'   Supports substitution tokens: `{root}` (from `root_key`), `{subject_id}`,
 #'   the sample tokens `{sample_id}` and `{role}` (for `level = "sample"`),
-#'   and the pair tokens `{tumor_sample_id}`, `{normal_sample_id}`, `{pair_id}`
+#'   and the pair tokens `{sample_id_a}`, `{sample_id_b}`, `{pair_id}`
 #'   (the latter three supplied by [sample_pairs()] for `level = "pair"`).
+#'   The old pair tokens `{tumor_sample_id}` and `{normal_sample_id}` still
+#'   work in this release.
 #'   Optional, defaults to NA.
 #' @param root_key Character scalar for key in cohort@paths list to use as
 #'   the `{root}` template value (e.g., "msi_root", "sig_root", "wes_root").
@@ -43,10 +46,10 @@
 #'   for `feature_type = "gene"`. Optional, defaults to NA.
 #' @param id_type Optional gene identifier type for `feature_type = "gene"`:
 #'   `"symbol"`, `"entrez"`, or `"ensembl"`. Optional, defaults to NA.
-#' @param tumor_role Character scalar naming the sample role on the tumor (or
-#'   case) side of a pair. Used for `level = "pair"`. Default `"tumor"`.
-#' @param normal_role Character scalar naming the sample role on the normal (or
-#'   control) side of a pair. Used for `level = "pair"`. Default `"normal"`.
+#' @param role_a Character scalar naming the sample role on the first side
+#'   of a pair. Used for `level = "pair"`. Default `"tumor"`.
+#' @param role_b Character scalar naming the sample role on the second side
+#'   of a pair. Used for `level = "pair"`. Default `"normal"`.
 #' @param pair_sep Character scalar placed between the two sample ids when
 #'   [sample_pairs()] builds `pair_id`. Used for `level = "pair"`. Default
 #'   `"__"`.
@@ -69,8 +72,8 @@
 #' spec@root_key
 #' spec@reader
 #' spec@key_cols
-#' spec@tumor_role
-#' spec@normal_role
+#' spec@role_a
+#' spec@role_b
 #' spec@pair_sep
 #' ```
 #'
@@ -113,8 +116,8 @@ AnalysisSpec <- S7::new_class(
     ),
     gene_col = S7::new_property(S7::class_character, default = NA_character_),
     id_type = S7::new_property(S7::class_character, default = NA_character_),
-    tumor_role = S7::new_property(S7::class_character, default = "tumor"),
-    normal_role = S7::new_property(S7::class_character, default = "normal"),
+    role_a = S7::new_property(S7::class_character, default = "tumor"),
+    role_b = S7::new_property(S7::class_character, default = "normal"),
     pair_sep = S7::new_property(S7::class_character, default = "__")
   ),
   validator = function(self) {
@@ -254,7 +257,7 @@ AnalysisSpec <- S7::new_class(
 #' @param level Character scalar for the granularity at which the analysis
 #'   produces results. Must be one of `"subject"` (one result per subject),
 #'   `"sample"` (one result per sample of `assay`),
-#'   `"pair"` (one result per tumor/normal pair, see [sample_pairs()]), or
+#'   `"pair"` (one result per pair of samples, see [sample_pairs()]), or
 #'   `"cohort"` (a single result for the whole cohort). Required.
 #' @param format Character scalar for file format (e.g., "rds", "tsv", "txt").
 #'   Optional. Defaults to the extension of `path_template`, or NA when there
@@ -263,8 +266,8 @@ AnalysisSpec <- S7::new_class(
 #'   Optional, defaults to NA.
 #' @param path_template Character scalar for templated file path. Supports
 #'   tokens: `{root}` (from `root_key`), `{subject_id}`, the sample tokens
-#'   `{sample_id}` and `{role}`, and the pair tokens `{tumor_sample_id}`,
-#'   `{normal_sample_id}`, `{pair_id}` (from [sample_pairs()]). Optional,
+#'   `{sample_id}` and `{role}`, and the pair tokens `{sample_id_a}`,
+#'   `{sample_id_b}`, `{pair_id}` (from [sample_pairs()]). Optional,
 #'   defaults to NA.
 #' @param root_key Character scalar for key in cohort@paths to use as `{root}`.
 #'   Optional, defaults to NA.
@@ -292,12 +295,14 @@ AnalysisSpec <- S7::new_class(
 #' @param id_type Optional gene identifier type for `feature_type = "gene"`: one
 #'   of `"symbol"`, `"entrez"`, `"ensembl"`. Defaults to NA (treated as
 #'   `"symbol"`).
-#' @param tumor_role Character scalar naming the sample role on the tumor (or
-#'   case) side of a pair. Passed to [sample_pairs()] for `level = "pair"`.
-#'   Default `"tumor"`.
-#' @param normal_role Character scalar naming the sample role on the normal (or
-#'   control) side of a pair. Passed to [sample_pairs()] for `level = "pair"`.
-#'   Default `"normal"`.
+#' @param role_a Character scalar naming the sample role on the first side
+#'   of a pair, such as the tumor or the case. Passed to [sample_pairs()]
+#'   for `level = "pair"`. Default `"tumor"`.
+#' @param role_b Character scalar naming the sample role on the second side
+#'   of a pair, such as the normal or the control. Passed to
+#'   [sample_pairs()] for `level = "pair"`. Default `"normal"`.
+#' @param tumor_role,normal_role Deprecated names of `role_a` and `role_b`.
+#'   They still work in this release, with a warning.
 #' @param pair_sep Character scalar placed between the two sample ids in
 #'   `pair_id`. Passed to [sample_pairs()] for `level = "pair"`. Default
 #'   `"__"`.
@@ -313,7 +318,7 @@ AnalysisSpec <- S7::new_class(
 #'   pair specs
 #' - `feature_type`, if given, is one of "interval" or "gene"
 #' - `id_type`, if given, is one of "symbol", "entrez", "ensembl"
-#' - `tumor_role`, `normal_role`, and `pair_sep` are non-empty strings
+#' - `role_a`, `role_b`, and `pair_sep` are non-empty strings
 #'
 #' @examples
 #' # A pair-level somatic variant spec. format, reader, and key_cols come
@@ -350,8 +355,8 @@ AnalysisSpec <- S7::new_class(
 #'   level = "pair",
 #'   path_template = "{root}/{pair_id}.csv",
 #'   root_key = "wgs_root",
-#'   tumor_role = "case",
-#'   normal_role = "control",
+#'   role_a = "case",
+#'   role_b = "control",
 #'   pair_sep = "_vs_"
 #' )
 #'
@@ -371,10 +376,26 @@ analysis_spec_new <- function(
   feature_type = NA_character_,
   gene_col = NA_character_,
   id_type = NA_character_,
-  tumor_role = "tumor",
-  normal_role = "normal",
-  pair_sep = "__"
+  role_a = "tumor",
+  role_b = "normal",
+  pair_sep = "__",
+  tumor_role = NULL,
+  normal_role = NULL
 ) {
+  role_a <- .renamed_arg(
+    tumor_role,
+    role_a,
+    "tumor_role",
+    "role_a",
+    !missing(role_a)
+  )
+  role_b <- .renamed_arg(
+    normal_role,
+    role_b,
+    "normal_role",
+    "role_b",
+    !missing(role_b)
+  )
   checkmate::assert_string(name, min.chars = 1)
   checkmate::assert_string(assay, min.chars = 1)
   .assert_level(level)
@@ -384,8 +405,8 @@ analysis_spec_new <- function(
   checkmate::assert_string(gene_col, min.chars = 1, na.ok = TRUE)
   .assert_feature_type(feature_type)
   .assert_id_type(id_type)
-  checkmate::assert_string(tumor_role, min.chars = 1)
-  checkmate::assert_string(normal_role, min.chars = 1)
+  checkmate::assert_string(role_a, min.chars = 1)
+  checkmate::assert_string(role_b, min.chars = 1)
   checkmate::assert_string(pair_sep, min.chars = 1)
 
   format <- .default_format(format, path_template)
@@ -408,8 +429,8 @@ analysis_spec_new <- function(
     feature_type = feature_type,
     gene_col = gene_col,
     id_type = id_type,
-    tumor_role = tumor_role,
-    normal_role = normal_role,
+    role_a = role_a,
+    role_b = role_b,
     pair_sep = pair_sep
   )
 }

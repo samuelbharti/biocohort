@@ -82,6 +82,13 @@
 - `manifest_problems()` runs the checks of `validate_manifest()` and returns
   every problem as one row, with the subject, the sample, and the column
   involved (#87).
+- `sample_pairs()` and `analysis_spec_new()` name the two sides of a pair
+  `role_a` and `role_b`, and pairs have the columns and path tokens
+  `sample_id_a` and `sample_id_b`, so any two roles read naturally. The old
+  names `tumor_role`, `normal_role`, `tumor_sample_id`, and
+  `normal_sample_id` still work in this release, with a warning for the
+  arguments. `AnalysisSpec` stores `role_a` and `role_b`, and
+  `cohort_read()` moves the roles of a spec saved by 0.1.x (#89).
 
 # biocohort 0.1.1
 

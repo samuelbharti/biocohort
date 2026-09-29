@@ -389,8 +389,8 @@ write_study_yaml <- function(cohort, path, manifest = "manifest.csv") {
     "feature_type",
     "gene_col",
     "id_type",
-    "tumor_role",
-    "normal_role",
+    "role_a",
+    "role_b",
     "pair_sep"
   )
   for (field in fields) {
