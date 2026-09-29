@@ -131,3 +131,35 @@ test_that("cohort_filter() returns a valid, empty cohort when nothing matches", 
   expect_equal(nrow(out@subject_tbl), 0)
   expect_equal(nrow(out@sample_map), 0)
 })
+
+test_that("a table keyed by sample_id loses the dropped samples", {
+  cohort <- make_cohort(n = 2)
+  ids <- cohort@sample_map$sample_id
+  cohort@analyses$expr <- data.frame(sample_id = ids, value = seq_along(ids))
+
+  dropped <- cohort_qc(cohort, ids[[4]], "sample", "drop", "failed")
+
+  expect_equal(dropped@analyses$expr$sample_id, ids[1:3])
+})
+
+test_that("a sample_id column with other values is left alone", {
+  cohort <- make_cohort(n = 2)
+  cohort@analyses$vendor <- data.frame(sample_id = c("LIB-1", "LIB-2"))
+
+  out <- cohort_filter(cohort, subject_ids = "S1")
+
+  expect_equal(nrow(out@analyses$vendor), 2)
+})
+
+test_that("rows with no sample_id stay in a table keyed by sample_id", {
+  cohort <- make_cohort(n = 2)
+  ids <- cohort@sample_map$sample_id
+  cohort@analyses$expr <- data.frame(
+    sample_id = c(ids, NA),
+    value = seq_len(length(ids) + 1)
+  )
+
+  dropped <- cohort_qc(cohort, ids[[4]], "sample", "drop", "failed")
+
+  expect_equal(dropped@analyses$expr$sample_id, c(ids[1:3], NA))
+})

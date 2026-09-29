@@ -64,6 +64,10 @@
 - `load_analysis()` warns when a file's own key column, such as its
   `sample_id`, differs from the unit key, and keeps the file's values in
   `file_sample_id` (#101).
+- `cohort_filter()`, and so `cohort_qc(action = "drop")`, now filters a
+  loaded table keyed by `sample_id` even when it has no `subject_id`
+  column. A table counts as keyed by sample when every `sample_id` value is
+  a sample of the cohort (#81).
 
 # biocohort 0.1.1
 

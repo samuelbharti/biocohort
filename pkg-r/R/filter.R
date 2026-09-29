@@ -2,8 +2,10 @@
 #'
 #' Filters a cohort's subject table and sample map together, so the result
 #' stays a valid [Cohort]. Any loaded analysis table that has a `subject_id`
-#' column is filtered to match. A table whose registered spec has
-#' `level = "sample"` is also filtered to the kept samples by `sample_id`.
+#' column is filtered to match. A table keyed by sample is also filtered to
+#' the kept samples by `sample_id`: one whose registered spec has
+#' `level = "sample"`, or one whose `sample_id` values are all sample ids of
+#' the cohort. A `sample_id` column that holds other values is left alone.
 #' A lazy arrow table from `load_analysis(lazy = TRUE)` is filtered by
 #' `subject_id` without a read. The registry and paths are kept as they are.
 #'
@@ -115,19 +117,41 @@ cohort_filter <- function(
       out[[nm]] <- dplyr::filter(tbl, as.character(.data$subject_id) %in% kept)
       next
     }
-    if (!is.data.frame(tbl) || !"subject_id" %in% names(tbl)) {
+    if (!is.data.frame(tbl)) {
       next
     }
-    keep <- tbl$subject_id %in% subject_tbl$subject_id
-    spec <- cohort@registry[[nm]]
-    if (
-      !is.null(spec) && spec@level == "sample" && "sample_id" %in% names(tbl)
-    ) {
-      keep <- keep & tbl$sample_id %in% sample_map$sample_id
+    by_sample <- .keyed_by_sample(tbl, cohort@registry[[nm]], cohort@sample_map)
+    if (!"subject_id" %in% names(tbl) && !by_sample) {
+      next
+    }
+    keep <- rep(TRUE, nrow(tbl))
+    if ("subject_id" %in% names(tbl)) {
+      keep <- tbl$subject_id %in% subject_tbl$subject_id
+    }
+    if (by_sample) {
+      # A row with no sample_id belongs to no sample, so the sample filter
+      # leaves it to the subject filter above.
+      keep <- keep &
+        (is.na(tbl$sample_id) | tbl$sample_id %in% sample_map$sample_id)
     }
     out[[nm]] <- tbl[keep, , drop = FALSE]
   }
   out
+}
+
+# A table is keyed by sample when its spec has level "sample", or when it
+# has a sample_id column whose every value is a sample id of the cohort
+# before the filter. A sample_id column that holds other values, such as a
+# vendor id, is left alone.
+.keyed_by_sample <- function(tbl, spec, full_sample_map) {
+  if (!"sample_id" %in% names(tbl)) {
+    return(FALSE)
+  }
+  if (!is.null(spec) && spec@level == "sample") {
+    return(TRUE)
+  }
+  ids <- tbl$sample_id[!is.na(tbl$sample_id)]
+  length(ids) > 0 && all(as.character(ids) %in% full_sample_map$sample_id)
 }
 
 # An arrow Dataset or Table, or a query built on one, that has not been
