@@ -888,3 +888,52 @@ test_that("the default csv reader prints no column summary", {
   expect_silent(loaded <- load_analysis(cohort, spec))
   expect_equal(loaded$data$gene, "TP53")
 })
+
+test_that("a file key column that differs is kept and warned about", {
+  root <- withr::local_tempdir()
+  cohort <- make_sample_cohort(root)
+  write.csv(
+    data.frame(sample_id = "LIB-0042", gene = "TP53", count = 1L),
+    file.path(root, "A1.counts.csv"),
+    row.names = FALSE
+  )
+
+  expect_warning(
+    loaded <- load_analysis(cohort, "gene_counts"),
+    "differs from the unit key"
+  )
+  row <- loaded$data[loaded$data$file_sample_id %in% "LIB-0042", ]
+  expect_equal(row$sample_id, "A1")
+})
+
+test_that("file key values of different types bind as text", {
+  root <- withr::local_tempdir()
+  cohort <- make_sample_cohort(root)
+  write.csv(
+    data.frame(sample_id = 42L, gene = "TP53", count = 1L),
+    file.path(root, "A1.counts.csv"),
+    row.names = FALSE
+  )
+  write.csv(
+    data.frame(sample_id = "LIB-7", gene = "TP53", count = 1L),
+    file.path(root, "A2.counts.csv"),
+    row.names = FALSE
+  )
+
+  loaded <- suppressWarnings(load_analysis(cohort, "gene_counts"))
+
+  expect_equal(loaded$data$file_sample_id, c("42", "LIB-7", NA))
+})
+
+test_that("a file key column that matches stays silent", {
+  root <- withr::local_tempdir()
+  cohort <- make_sample_cohort(root)
+  write.csv(
+    data.frame(sample_id = "A1", gene = "TP53", count = 1L),
+    file.path(root, "A1.counts.csv"),
+    row.names = FALSE
+  )
+
+  expect_no_warning(loaded <- load_analysis(cohort, "gene_counts"))
+  expect_false("file_sample_id" %in% names(loaded$data))
+})

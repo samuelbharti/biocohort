@@ -61,6 +61,9 @@
   The sample map and the logs get a `source` column (#76).
 - `load_analysis()` no longer prints a column summary for every file read
   with the default csv or tsv reader (#88).
+- `load_analysis()` warns when a file's own key column, such as its
+  `sample_id`, differs from the unit key, and keeps the file's values in
+  `file_sample_id` (#101).
 
 # biocohort 0.1.1
 
