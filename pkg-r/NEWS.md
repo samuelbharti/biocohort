@@ -59,6 +59,8 @@
   marks cohorts of different people by putting the cohort name in front
   of each id.
   The sample map and the logs get a `source` column (#76).
+- `load_analysis()` no longer prints a column summary for every file read
+  with the default csv or tsv reader (#88).
 
 # biocohort 0.1.1
 

@@ -861,3 +861,30 @@ test_that("cohort_filter narrows a lazy table whose ids are integers", {
 
   expect_equal(dplyr::collect(out@analyses$calls)$pos, 10L)
 })
+
+test_that("the default csv reader prints no column summary", {
+  root <- withr::local_tempdir()
+  withr::local_options(readr.show_col_types = TRUE)
+  write.csv(
+    data.frame(gene = "TP53", value = 1),
+    file.path(root, "S1.csv"),
+    row.names = FALSE
+  )
+  manifest <- data.frame(
+    subject_id = "S1",
+    species = "human",
+    assay = "rna",
+    sample_id = "x1"
+  )
+  cohort <- make_cohort(manifest, root, "rna_root")
+  spec <- analysis_spec_new(
+    name = "expr",
+    assay = "rna",
+    level = "subject",
+    path_template = "{root}/{subject_id}.csv",
+    root_key = "rna_root"
+  )
+
+  expect_silent(loaded <- load_analysis(cohort, spec))
+  expect_equal(loaded$data$gene, "TP53")
+})

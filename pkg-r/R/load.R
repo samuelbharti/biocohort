@@ -44,7 +44,26 @@ NULL
       )
     )
   }
-  .resolve_reader(reader)
+  fn <- .resolve_reader(reader)
+  if (is.character(reader) && reader %in% .quiet_readers) {
+    return(.quiet(fn))
+  }
+  fn
+}
+
+# readr readers named by their text name. They print a column summary and a
+# progress bar for every file unless told not to.
+.quiet_readers <- c("readr::read_csv", "readr::read_tsv", "readr::read_delim")
+
+# `fn` with the column summary and the progress bar turned off. An argument
+# the caller passes still wins.
+.quiet <- function(fn) {
+  function(file, ...) {
+    args <- list(...)
+    args$show_col_types <- args$show_col_types %||% FALSE
+    args$progress <- args$progress %||% FALSE
+    do.call(fn, c(list(file), args))
+  }
 }
 
 # Substitute {token} placeholders in a path template; error on anything left.
