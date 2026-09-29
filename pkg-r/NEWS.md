@@ -68,6 +68,11 @@
   loaded table keyed by `sample_id` even when it has no `subject_id`
   column. A table counts as keyed by sample when every `sample_id` value is
   a sample of the cohort (#81).
+- `validate_manifest()` now stops when a `subject_id`, `sample_id`,
+  `assay`, or `role` has a space at the start or the end, or when two of
+  them differ only by letter case, such as `R1` and `r1` or `WES` and
+  `wes`. Each spelling used to become a separate subject, sample, assay, or
+  role. Values are not rewritten (#82).
 
 # biocohort 0.1.1
 

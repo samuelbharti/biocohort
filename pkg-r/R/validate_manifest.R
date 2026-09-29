@@ -76,6 +76,13 @@ NULL
 #' `sex`. The one given value then fills the subject row. Two different given
 #' values are always a conflict.
 #'
+#' `subject_id`, `sample_id`, `assay`, and `role` are kept as written, so a
+#' value with a space at the start or the end, or two values that differ
+#' only by letter case (`"R1"` and `"r1"`, `"WES"` and `"wes"`), are an
+#' error: each spelling would count as a different subject, sample, assay,
+#' or role. Nothing is rewritten, since analysis specs and sample sheet
+#' templates match these values as written.
+#'
 #' `sample_id` must be unique across the whole manifest, not only within a
 #' subject or assay, unless `allow_duplicates = TRUE`.
 #'
@@ -115,6 +122,7 @@ validate_manifest <- function(
 
   manifest <- .coerce_manifest(manifest, species)
   .check_manifest_keys(manifest)
+  .check_id_spelling(manifest)
   sample_level_cols <- .sample_level_cols(manifest, sample_cols)
 
   subject_tbl <- .split_subject_tbl(
@@ -189,6 +197,88 @@ validate_manifest <- function(
     )
   }
   invisible(manifest)
+}
+
+# The key columns whose spelling is checked: a space at either end, or two
+# values that differ only by letter case, would make a new subject, sample,
+# assay, or role in silence.
+.spelled_cols <- c("subject_id", "sample_id", "assay", "role")
+
+# One row per spelling problem: the column, the kind ("space" or "case"),
+# and the values involved.
+.id_spelling_problems <- function(manifest) {
+  rows <- list()
+  for (col in intersect(.spelled_cols, names(manifest))) {
+    values <- unique(manifest[[col]][!is.na(manifest[[col]])])
+    spaced <- values[values != trimws(values)]
+    if (length(spaced) > 0) {
+      rows[[length(rows) + 1]] <- tibble::tibble(
+        column = col,
+        kind = "space",
+        values = sprintf("'%s'", spaced)
+      )
+    }
+    folded <- tolower(trimws(values))
+    clashing <- unique(folded[duplicated(folded)])
+    for (key in clashing) {
+      group <- values[folded == key]
+      # "R1" and "R1 " differ by a space only, which the check above names.
+      if (length(unique(trimws(group))) < 2) {
+        next
+      }
+      rows[[length(rows) + 1]] <- tibble::tibble(
+        column = col,
+        kind = "case",
+        values = paste(group, collapse = " / ")
+      )
+    }
+  }
+  dplyr::bind_rows(
+    tibble::tibble(
+      column = character(),
+      kind = character(),
+      values = character()
+    ),
+    rows
+  )
+}
+
+# Error when an id, an assay, or a role has a space at either end, or when
+# two of them differ only by letter case. Nothing is rewritten: the analysis
+# specs and sheet templates key on these values as written.
+.check_id_spelling <- function(manifest) {
+  problems <- .id_spelling_problems(manifest)
+  if (nrow(problems) == 0) {
+    return(invisible(manifest))
+  }
+  spaced <- problems[problems$kind == "space", , drop = FALSE]
+  cased <- problems[problems$kind == "case", , drop = FALSE]
+  bullets <- c(
+    if (nrow(spaced) > 0) {
+      c(
+        "i" = sprintf(
+          "A space at the start or the end: %s.",
+          toString(.head_ids_verbatim(paste(spaced$column, spaced$values)))
+        )
+      )
+    },
+    if (nrow(cased) > 0) {
+      c(
+        "i" = sprintf(
+          "Values that differ only by letter case: %s.",
+          toString(.head_ids_verbatim(paste(cased$column, cased$values)))
+        )
+      )
+    }
+  )
+  cli::cli_abort(
+    c(
+      "`manifest` has ids spelled two ways.",
+      bullets,
+      "i" = "Each spelling would count as a different subject, sample, assay, or role.",
+      "i" = "Fix the manifest, or use {.fn apply_corrections}."
+    )
+  )
 }
 
 # The manifest columns treated as sample-level: the three fixed key columns
