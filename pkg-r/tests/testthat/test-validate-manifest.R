@@ -496,3 +496,44 @@ test_that(".collapse_subjects keeps each column's type", {
   expect_identical(out$age, c(34, 51))
   expect_identical(out$enrolled, c(TRUE, FALSE))
 })
+
+test_that("an id with a space at either end is an error", {
+  manifest <- data.frame(
+    subject_id = c("R1", "R1 "),
+    species = "human",
+    assay = "wes",
+    sample_id = c("A1", "A2")
+  )
+
+  err <- expect_error(
+    validate_manifest(manifest),
+    "subject_id 'R1 '",
+    fixed = TRUE
+  )
+  expect_no_match(conditionMessage(err), "case", fixed = TRUE)
+})
+
+test_that("ids and assays that differ only by case are an error", {
+  manifest <- data.frame(
+    subject_id = c("R1", "r1", "R2"),
+    species = "human",
+    assay = c("WES", "wes", "wes"),
+    sample_id = c("A1", "A2", "A3")
+  )
+
+  err <- expect_error(validate_manifest(manifest), "spelled two ways")
+  expect_match(conditionMessage(err), "subject_id R1 / r1", fixed = TRUE)
+  expect_match(conditionMessage(err), "assay WES / wes", fixed = TRUE)
+})
+
+test_that("roles that differ only by case are an error", {
+  manifest <- data.frame(
+    subject_id = "R1",
+    species = "human",
+    assay = "wes",
+    sample_id = c("A1", "A2"),
+    role = c("Tumor", "tumor")
+  )
+
+  expect_error(validate_manifest(manifest), "role Tumor / tumor", fixed = TRUE)
+})

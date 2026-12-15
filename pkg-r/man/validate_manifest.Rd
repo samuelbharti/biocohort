@@ -94,6 +94,13 @@ example when the manifest was stacked from sheets that do not all carry
 \code{sex}. The one given value then fills the subject row. Two different given
 values are always a conflict.
 
+\code{subject_id}, \code{sample_id}, \code{assay}, and \code{role} are kept as written, so a
+value with a space at the start or the end, or two values that differ
+only by letter case (\code{"R1"} and \code{"r1"}, \code{"WES"} and \code{"wes"}), are an
+error: each spelling would count as a different subject, sample, assay,
+or role. Nothing is rewritten, since analysis specs and sample sheet
+templates match these values as written.
+
 \code{sample_id} must be unique across the whole manifest, not only within a
 subject or assay, unless \code{allow_duplicates = TRUE}.
 
