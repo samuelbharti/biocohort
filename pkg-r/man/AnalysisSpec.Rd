@@ -37,6 +37,8 @@ produces results. Must be one of:
 \item \code{"pair"}: one result per pair of samples (tumor and normal, case and
 control, or any two roles), as derived by
 \code{\link[=sample_pairs]{sample_pairs()}} from the cohort's \code{sample_map}.
+\item \code{"contrast"}: one result per contrast registered in the cohort (see
+\code{\link[=contrast_register]{contrast_register()}}).
 \item \code{"cohort"}: a single result for the whole cohort.
 }
 

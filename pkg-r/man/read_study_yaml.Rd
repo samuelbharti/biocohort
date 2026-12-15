@@ -44,6 +44,8 @@ a sample id repeat across assays.
 \code{\link[=apply_corrections]{apply_corrections()}} before it is validated.
 \item \code{analyses}: a list of \code{\link[=analysis_spec_new]{analysis_spec_new()}} field sets, one per
 registered analysis.
+\item \code{contrasts}: a list of \code{\link[=contrast_new]{contrast_new()}} field sets, one per declared
+contrast.
 \item \code{dictionary}: path to a CSV file with the column dictionary, with the
 columns \code{column}, \code{type}, \code{label}, \code{unit}, and \code{values} (see
 \code{\link[=cohort_dictionary]{cohort_dictionary()}}).

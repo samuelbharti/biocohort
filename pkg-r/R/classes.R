@@ -225,6 +225,9 @@ Subject <- S7::new_class(
 #' @param dictionary A tibble describing columns of `subject_tbl` and
 #'   `sample_map`: `column`, `type`, `label`, `unit`, and `values`. See
 #'   [cohort_dictionary()]. Defaults to an empty table.
+#' @param contrasts Named list of [Contrast] objects, the comparisons the
+#'   study declared. Names match `contrast@id`. See [contrast_register()].
+#'   Defaults to an empty list.
 #'
 #' @return A `Cohort` object with the given properties.
 #'
@@ -250,6 +253,7 @@ Subject <- S7::new_class(
 #' cohort@derived       # Derived-column provenance
 #' cohort@corrections   # Manifest corrections audit
 #' cohort@dictionary    # Column types, labels, units, and allowed values
+#' cohort@contrasts     # Declared contrasts
 #' ```
 #'
 #' @examples
@@ -329,7 +333,8 @@ Cohort <- S7::new_class(
     dictionary = S7::new_property(
       S7::class_data.frame,
       default = quote(.empty_dictionary())
-    )
+    ),
+    contrasts = S7::new_property(S7::class_list, default = list())
   ),
   validator = function(self) {
     problems <- c(

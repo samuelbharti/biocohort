@@ -95,6 +95,10 @@ reference:
   contents:
   - cohort_groups
   - cohort_contrasts
+  - Contrast
+  - contrast_new
+  - contrast_register
+  - contrast_list
 - title: Derived columns
   desc: Bin a numeric column at named cutoffs, with provenance
   contents:
