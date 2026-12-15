@@ -306,11 +306,21 @@ read_study_yaml <- function(path, strict = TRUE) {
 
 # A path from the YAML file, with each ${NAME} filled from the environment,
 # resolved relative to the file's directory unless it is already absolute.
+# A URI such as s3://bucket/x is kept as written.
 .study_path <- function(p, base_dir) {
   p <- .expand_env(p)
+  if (.is_uri(p)) {
+    return(p)
+  }
   # path_norm() folds "..", so two studies that point at one shared folder
-  # read back the same path.
+  # read back the same path. It comes after the URI check, since it would
+  # turn s3://bucket into s3:/bucket.
   fs::path_norm(if (fs::is_absolute_path(p)) p else fs::path(base_dir, p))
+}
+
+# TRUE for a path with a URI scheme, such as s3:// or https://.
+.is_uri <- function(p) {
+  grepl("^[A-Za-z][A-Za-z0-9+.-]+://", p)
 }
 
 # Replace each ${NAME} in `p` with the value of that environment variable,
@@ -338,6 +348,51 @@ read_study_yaml <- function(path, strict = TRUE) {
   }
   regmatches(p, hits) <- list(values)
   p
+}
+
+# One entry of `paths` as written to the study file: under a variable of
+# `env` when one matches, else relative or as stored.
+.write_path <- function(p, base_dir, relative, env) {
+  if (.is_uri(p)) {
+    return(as.character(p))
+  }
+  for (name in env) {
+    out <- .under_env(p, name, base_dir)
+    if (!is.null(out)) {
+      return(out)
+    }
+  }
+  if (relative) {
+    return(.relative_to(p, base_dir))
+  }
+  as.character(p)
+}
+
+# `p` as `${name}` or `${name}/rest` when it sits in the folder the variable
+# names, else NULL. A relative value counts from `base_dir`, the folder of
+# the study file, since read_study_yaml() resolves the filled path there.
+.under_env <- function(p, name, base_dir) {
+  value <- Sys.getenv(name, unset = "")
+  if (!nzchar(value)) {
+    cli::cli_abort(
+      c(
+        "{.arg env} names {.envvar {name}}, which is not set.",
+        "i" = "Set it, or read it from a file with {.fn read_dotenv}."
+      )
+    )
+  }
+  # Windows paths ignore case, so C:/Lab and c:/lab are one folder.
+  fold <- if (.Platform$OS.type == "windows") tolower else identity
+  root <- as.character(fs::path_abs(value, start = base_dir))
+  p <- as.character(fs::path_abs(p))
+  if (identical(fold(p), fold(root))) {
+    return(sprintf("${%s}", name))
+  }
+  if (!fs::path_has_parent(fold(p), fold(root))) {
+    return(NULL)
+  }
+  rest <- sub("^/", "", substr(p, nchar(root) + 1, nchar(p)))
+  sprintf("${%s}/%s", name, rest)
 }
 
 # `p` relative to `base_dir` when both are on the same drive, else `p` as
@@ -389,6 +444,13 @@ read_study_yaml <- function(path, strict = TRUE) {
 #'   written relative to the folder of the study file, so the study folder
 #'   can move to another machine. A path on another drive stays absolute.
 #'   When `FALSE` (default), the paths are written as they are stored.
+#' @param env Character vector of environment variable names, such as
+#'   `"STUDY_DATA"`. An entry of `cohort@paths` that sits in the folder a
+#'   variable names is written as `${STUDY_DATA}/...`, which
+#'   [read_study_yaml()] fills in again. A variable that is not set is an
+#'   error. A relative value counts from the folder of the study file, as
+#'   in [read_study_yaml()]. The first variable that matches is used, and
+#'   `relative` applies to the paths that match none. Defaults to none.
 #'
 #' @return `path`, invisibly.
 #'
@@ -397,8 +459,9 @@ read_study_yaml <- function(path, strict = TRUE) {
 #' study file. A relative path stored in the cohort is relative to the R
 #' working directory, so write it with `relative = TRUE`, or the study file
 #' points to the wrong place when the two folders differ. To share a study
-#' file between machines whose data sits in different places, edit a path
-#' to start with an environment variable, such as `${STUDY_ROOT}/tables`.
+#' file between machines whose data sits in different places, name the
+#' variable that holds the data folder in `env`. A path read from
+#' `${STUDY_ROOT}/tables` is then written back the same way.
 #'
 #' A cohort has no stored corrections file, so a `corrections:` key is never
 #' written; the manifest written out already reflects any correction that
@@ -434,7 +497,8 @@ write_study_yaml <- function(
   cohort,
   path,
   manifest = "manifest.csv",
-  relative = FALSE
+  relative = FALSE,
+  env = character()
 ) {
   .require_yaml()
   if (!S7::S7_inherits(cohort, Cohort)) {
@@ -443,6 +507,11 @@ write_study_yaml <- function(
   checkmate::assert_string(path, min.chars = 1)
   checkmate::assert_string(manifest, min.chars = 1)
   checkmate::assert_flag(relative)
+  checkmate::assert_character(
+    env,
+    any.missing = FALSE,
+    pattern = "^[A-Za-z_][A-Za-z0-9_]*$"
+  )
 
   base_dir <- fs::path_dir(fs::path_abs(path))
   manifest_path <- .study_path(manifest, base_dir)
@@ -467,11 +536,13 @@ write_study_yaml <- function(
     doc$unique_by <- c("assay", "sample_id")
   }
   if (length(cohort@paths) > 0) {
-    doc$paths <- if (relative) {
-      lapply(cohort@paths, .relative_to, base_dir = base_dir)
-    } else {
-      lapply(cohort@paths, as.character)
-    }
+    doc$paths <- lapply(
+      cohort@paths,
+      .write_path,
+      base_dir = base_dir,
+      relative = relative,
+      env = env
+    )
   }
   if (length(cohort@contrasts) > 0) {
     doc$contrasts <- unname(lapply(cohort@contrasts, .contrast_to_list))
