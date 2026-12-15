@@ -1,0 +1,218 @@
+---
+title: "Tumor and normal exomes with nf-core/sarek"
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+project <- file.path(tempdir(), "exome-study")
+dir.create(file.path(project, "fastq"), recursive = TRUE, showWarnings = FALSE)
+knitr::opts_knit$set(root.dir = project)
+```
+
+This article follows an exome study from the sequencing core's sample list to
+the results of [nf-core/sarek](https://nf-co.re/sarek). On the way it fixes a
+mistake in the sample list and records why, writes the sarek sample sheet,
+checks that every FASTQ file arrived, and reads the contamination estimate of
+each tumor and normal pair back into the cohort. The code runs in an empty
+project folder.
+
+```{r setup, message = FALSE}
+library(biocohort)
+```
+
+## The sample list
+
+The core sends one row per sample. Patient P3 has a tumor only: the library
+of the normal sample failed.
+
+```{r}
+ids <- c("P1_T", "P1_N", "P2_T", "P2_N", "P3_T")
+manifest <- data.frame(
+  subject_id = c("P1", "P1", "P2", "P2", "P3"),
+  species = "human",
+  sex = c("F", "F", "M", "F", "M"),
+  assay = "wes",
+  sample_id = ids,
+  role = c("tumor", "normal", "tumor", "normal", "tumor"),
+  fastq_1 = file.path("fastq", paste0(ids, "_R1.fastq.gz")),
+  fastq_2 = file.path("fastq", paste0(ids, "_R2.fastq.gz"))
+)
+write.csv(manifest, "core_samples.csv", row.names = FALSE)
+```
+
+`read_manifest()` would stop at the first problem. `manifest_problems()` lists
+all of them at once, which is easier to send back to the core:
+
+```{r}
+raw <- readr::read_csv(
+  "core_samples.csv",
+  col_types = readr::cols(.default = "c")
+)
+manifest_problems(raw)
+```
+
+The two samples of P2 disagree on sex. Coverage of chromosome Y in both
+samples says male, so the normal sample's row is wrong.
+
+## A fix with a reason
+
+The fix goes into a corrections file. `core_samples.csv` stays as the core
+sent it, and the corrections file says what changed and why:
+
+```{r}
+writeLines(
+  c(
+    "level,id,column,value,reason",
+    "sample,P2_N,sex,M,chrY coverage in both samples of P2 says male"
+  ),
+  "corrections.csv"
+)
+
+fixed <- apply_corrections(raw, read_corrections("corrections.csv"))
+parsed <- validate_manifest(fixed)
+
+cohort <- cohort_new(
+  parsed$subject_tbl,
+  parsed$sample_map,
+  paths = list(sarek = "results"),
+  corrections = corrections_log(fixed)
+)
+cohort
+corrections_log(cohort)
+```
+
+The cohort keeps the corrections log. It is written out with the study and
+read back with it, so the reason travels with the data.
+
+## Pairs
+
+`sample_pairs()` builds the pairs from the roles. sarek names a pair
+`<tumor>_vs_<normal>`, so `sep = "_vs_"` gives the same `pair_id`:
+
+```{r}
+pairs <- sample_pairs(cohort@sample_map, sep = "_vs_")
+pairs[, c("subject_id", "sample_id_a", "sample_id_b", "pair_id")]
+completeness(cohort, wide = TRUE)
+```
+
+P3 has no pair. sarek runs its tumor alone, in tumor-only mode.
+
+## The sarek sample sheet
+
+The `nf-core/sarek` template turns `sex` into `XX` or `XY` and the tumor
+role into `status = 1`:
+
+```{r}
+sheet <- sample_sheet(cohort, template = "nf-core/sarek", path = "samplesheet.csv")
+sheet
+```
+
+Before the run, check that the files exist. Here empty files stand in for the
+FASTQ files, and the two files of P3 never arrived:
+
+```{r}
+delivered <- setdiff(ids, "P3_T")
+file.create(file.path("fastq", paste0(delivered, "_R1.fastq.gz")))
+file.create(file.path("fastq", paste0(delivered, "_R2.fastq.gz")))
+
+paths <- check_paths(cohort)
+paths[!paths$exists, ]
+```
+
+The `results` folder is missing too. It appears when sarek runs.
+
+Once the files are in place, the run takes the sheet as its input:
+
+```sh
+nextflow run nf-core/sarek -r 3.12.0 -profile docker \
+  --input samplesheet.csv --outdir results \
+  --wes --intervals targets.bed \
+  --tools mutect2 --genome GATK.GRCh38
+```
+
+## Reading the results back
+
+For each pair, Mutect2 in sarek writes a contamination table to
+`results/variant_calling/mutect2/<tumor>_vs_<normal>/`. The next chunk writes
+two such tables, in the shape GATK gives them, in place of a real run:
+
+```{r}
+estimates <- c(P1_T_vs_P1_N = 0.012, P2_T_vs_P2_N = 0.081)
+for (pair in names(estimates)) {
+  dir <- file.path("results", "variant_calling", "mutect2", pair)
+  dir.create(dir, recursive = TRUE)
+  writeLines(
+    c(
+      "sample\tcontamination\terror",
+      paste(sub("_vs_.*", "", pair), estimates[[pair]], 0.002, sep = "\t")
+    ),
+    file.path(dir, paste0(pair, ".mutect2.contamination.table"))
+  )
+}
+```
+
+An analysis spec says where those files are and how to read them. The level
+is `pair`, so the template is filled once per pair:
+
+```{r}
+contamination <- analysis_spec_new(
+  name = "contamination",
+  assay = "wes",
+  level = "pair",
+  format = "tsv",
+  path_template = paste0(
+    "{root}/variant_calling/mutect2/{pair_id}/",
+    "{pair_id}.mutect2.contamination.table"
+  ),
+  root_key = "sarek",
+  pair_sep = "_vs_"
+)
+cohort <- analysis_register(cohort, contamination)
+cohort <- load_analyses(cohort)
+
+cohort@analyses$contamination
+analysis_files(cohort)
+```
+
+Every row now has its `subject_id` and `pair_id`, so the table joins to the
+rest of the cohort.
+
+## A QC flag from the results
+
+The tumor of P2 is above 5% contamination. Flag it with the reason, and keep
+it in the cohort so the decision stays visible:
+
+```{r}
+high <- cohort@analyses$contamination$contamination > 0.05
+tumors <- pairs$sample_id_a[
+  pairs$pair_id %in% cohort@analyses$contamination$pair_id[high]
+]
+
+cohort <- cohort_qc(
+  cohort,
+  ids = tumors,
+  scope = "sample",
+  action = "flag",
+  reason = "Mutect2 contamination above 5%"
+)
+qc_log(cohort)[, c("scope", "id", "action", "reason")]
+samples(cohort)[, c("sample_id", "role", "qc_status", "qc_reason")]
+```
+
+## Keeping the study
+
+`write_study_yaml()` writes the corrected manifest, the paths, the analysis
+spec, and both logs into the project folder, next to `core_samples.csv` and
+`corrections.csv`. `read_study_yaml()` builds the same cohort from them next
+week, on another machine, or in a scheduled job.
+
+```{r}
+write_study_yaml(cohort, "study.yaml", relative = TRUE)
+cat(readLines("study.yaml"), sep = "\n")
+
+again <- read_study_yaml("study.yaml")
+qc_log(again)[, c("scope", "id", "action", "reason")]
+```
+
+[A study folder in git](study-folder.html) shows how to keep that folder
+under version control and check it on every commit.
