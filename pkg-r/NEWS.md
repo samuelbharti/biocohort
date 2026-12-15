@@ -99,6 +99,12 @@
   column. An `AnalysisSpec` with `level = "contrast"` loads one result file
   per contrast through the `{contrast_id}` token, and the study YAML keeps
   the contrasts under a `contrasts:` key (#86).
+- `write_study_yaml(relative = TRUE)` writes each entry of `paths`
+  relative to the study file, so a study folder can move to another
+  machine. `read_study_yaml()` fills `${NAME}` in a path from the
+  environment, and stops when the variable is not set. It also reads a
+  `description_file` relative to the study file, as it does every other
+  path (#83).
 
 # biocohort 0.1.1
 

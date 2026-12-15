@@ -363,3 +363,128 @@ test_that("read_study_yaml names a log file that is missing", {
 
   expect_error(read_study_yaml(path), "qc log file was not found")
 })
+
+test_that("read_study_yaml fills ${NAME} from the environment", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  data_dir <- file.path(dir, "store")
+  dir.create(data_dir)
+  writeLines(
+    c("subject_id,species,assay,sample_id", "R1,rat,wes,T1"),
+    file.path(data_dir, "manifest.csv")
+  )
+  path <- file.path(dir, "study.yaml")
+  yaml::write_yaml(
+    list(
+      manifest = "${BIOCOHORT_TEST_ROOT}/manifest.csv",
+      paths = list(tables = "${BIOCOHORT_TEST_ROOT}/tables")
+    ),
+    path
+  )
+  withr::local_envvar(BIOCOHORT_TEST_ROOT = data_dir)
+
+  cohort <- read_study_yaml(path)
+
+  expect_equal(cohort@sample_map$sample_id, "T1")
+  expect_equal(
+    cohort@paths$tables,
+    as.character(fs::path(data_dir, "tables"))
+  )
+})
+
+test_that("read_study_yaml names an environment variable that is not set", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  path <- file.path(dir, "study.yaml")
+  yaml::write_yaml(
+    list(manifest = "${BIOCOHORT_TEST_UNSET}/manifest.csv"),
+    path
+  )
+  withr::local_envvar(BIOCOHORT_TEST_UNSET = NA)
+
+  expect_error(read_study_yaml(path), "BIOCOHORT_TEST_UNSET")
+})
+
+test_that("read_study_yaml reads description_file next to the yaml file", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  writeLines(
+    c("subject_id,species,assay,sample_id", "R1,rat,wes,T1"),
+    file.path(dir, "manifest.csv")
+  )
+  writeLines("Design notes.", file.path(dir, "README.md"))
+  path <- file.path(dir, "study.yaml")
+  yaml::write_yaml(
+    list(
+      study = list(
+        study_id = "S1",
+        title = "T",
+        description_file = "README.md"
+      ),
+      manifest = "manifest.csv"
+    ),
+    path
+  )
+
+  cohort <- withr::with_dir(tempdir(), read_study_yaml(path))
+
+  expect_equal(cohort@study@description, "Design notes.")
+})
+
+test_that("write_study_yaml(relative = TRUE) writes paths relative to the file", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  results <- file.path(dir, "results", "wes")
+  cohort <- make_cohort(paths = list(wes_root = results))
+  path <- file.path(dir, "study.yaml")
+
+  write_study_yaml(cohort, path, relative = TRUE)
+
+  expect_equal(yaml::read_yaml(path)$paths$wes_root, "results/wes")
+  expect_equal(
+    read_study_yaml(path)@paths$wes_root,
+    as.character(fs::path_abs(results))
+  )
+})
+
+test_that("relative paths read back with no .. or . in them", {
+  skip_if_not_installed("yaml")
+  root <- withr::local_tempdir()
+  study_dir <- file.path(root, "study")
+  dir.create(study_dir)
+  raw <- file.path(root, "data", "raw")
+  cohort <- make_cohort(paths = list(raw = raw, here = study_dir))
+  path <- file.path(study_dir, "study.yaml")
+
+  write_study_yaml(cohort, path, relative = TRUE)
+  back <- read_study_yaml(path)
+
+  expect_equal(yaml::read_yaml(path)$paths$raw, "../data/raw")
+  expect_equal(back@paths$raw, as.character(fs::path_abs(raw)))
+  expect_equal(back@paths$here, as.character(fs::path_abs(study_dir)))
+})
+
+test_that("a ${NAME} inside a variable's value is not expanded", {
+  withr::local_envvar(LAB = "/lab/${RUN}-archive", RUN = "run7")
+
+  expect_equal(.expand_env("${LAB}/${RUN}"), "/lab/${RUN}-archive/run7")
+  expect_equal(.expand_env("${LAB}/x"), "/lab/${RUN}-archive/x")
+})
+
+test_that("write_study_yaml keeps stored paths as they are by default", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  results <- as.character(fs::path_abs(file.path(dir, "results")))
+  cohort <- make_cohort(paths = list(wes_root = results))
+  path <- file.path(dir, "study.yaml")
+
+  write_study_yaml(cohort, path)
+
+  expect_equal(yaml::read_yaml(path)$paths$wes_root, results)
+})
+
+test_that("a path on another drive stays absolute", {
+  skip_on_os(c("mac", "linux", "solaris"))
+  expect_equal(.relative_to("Q:/data/tables", "C:/study"), "Q:/data/tables")
+  expect_equal(.relative_to("C:/data/tables", "C:/study"), "../data/tables")
+})
