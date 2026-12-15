@@ -59,7 +59,8 @@ is kept. Two different given values for one subject are an error.
   that differ only by letter case, such as `R1` and `r1`.
 - `sample_id` is unique across the whole file. With `unique_by` set to
   `assay` and `sample_id`, one sample id can repeat across assays but not
-  within one assay.
+  within one assay. `allow_duplicates: true` in the study file turns this
+  check off.
 
 ## Example
 

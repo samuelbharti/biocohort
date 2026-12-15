@@ -3,6 +3,7 @@
   "manifest",
   "sample_cols",
   "unique_by",
+  "allow_duplicates",
   "species",
   "paths",
   "corrections",
@@ -43,6 +44,8 @@
 #' - `species`: fills a `species` column when the manifest has none.
 #' - `unique_by`: passed to [validate_manifest()]. `[assay, sample_id]` lets
 #'   a sample id repeat across assays.
+#' - `allow_duplicates`: `true` lets a sample id repeat within an assay, as
+#'   in [validate_manifest()]. Defaults to `false`.
 #' - `paths`: a map of root name to path, stored as `cohort@paths`.
 #' - `corrections`: path to a corrections file, applied to the manifest with
 #'   [apply_corrections()] before it is validated.
@@ -191,7 +194,8 @@ read_study_yaml <- function(path, strict = TRUE) {
       raw,
       sample_cols = doc$sample_cols,
       species = doc$species,
-      unique_by = doc$unique_by %||% "sample_id"
+      unique_by = doc$unique_by %||% "sample_id",
+      allow_duplicates = .yaml_flag(doc$allow_duplicates, "allow_duplicates")
     ),
     corrections = corrections_log(raw)
   )
@@ -289,6 +293,17 @@ read_study_yaml <- function(path, strict = TRUE) {
   fields
 }
 
+# A key of the YAML file that holds true or false, FALSE when absent.
+.yaml_flag <- function(value, key) {
+  value <- value %||% FALSE
+  if (!checkmate::test_flag(value)) {
+    cli::cli_abort(
+      "The {.field {key}} key of the study file is not true or false."
+    )
+  }
+  value
+}
+
 # A path from the YAML file, with each ${NAME} filled from the environment,
 # resolved relative to the file's directory unless it is already absolute.
 .study_path <- function(p, base_dir) {
@@ -337,6 +352,16 @@ read_study_yaml <- function(path, strict = TRUE) {
     return(as.character(p))
   }
   as.character(fs::path_rel(p, base_dir))
+}
+
+# The yaml package writes TRUE and FALSE as yes and no, which YAML 1.2
+# tools such as Ajv read as text. Write true and false; .na keeps a missing
+# value for R.
+.yaml_logical <- function(x) {
+  out <- ifelse(x, "true", "false")
+  out[is.na(x)] <- ".na"
+  class(out) <- "verbatim"
+  out
 }
 
 .require_yaml <- function() {
@@ -431,12 +456,14 @@ write_study_yaml <- function(
 
   extra_cols <- setdiff(
     names(cohort@sample_map),
-    c("subject_id", "assay", "sample_id", "role")
+    c("subject_id", .manifest_key_cols, .known_sample_cols)
   )
   if (length(extra_cols) > 0) {
     doc$sample_cols <- extra_cols
   }
-  if (anyDuplicated(cohort@sample_map$sample_id) > 0) {
+  if (anyDuplicated(cohort@sample_map[c("assay", "sample_id")]) > 0) {
+    doc$allow_duplicates <- TRUE
+  } else if (anyDuplicated(cohort@sample_map$sample_id) > 0) {
     doc$unique_by <- c("assay", "sample_id")
   }
   if (length(cohort@paths) > 0) {
@@ -465,7 +492,7 @@ write_study_yaml <- function(
     doc$logs <- logs
   }
 
-  yaml::write_yaml(doc, path)
+  yaml::write_yaml(doc, path, handlers = list(logical = .yaml_logical))
   invisible(path)
 }
 
@@ -521,6 +548,10 @@ write_study_yaml <- function(
     "pair_sep",
     "extra"
   )
+  # The roles and the separator only mean something for a pair spec.
+  if (spec@level != "pair") {
+    fields <- setdiff(fields, c("role_a", "role_b", "pair_sep"))
+  }
   for (field in fields) {
     out <- .add_if_set(out, field, S7::prop(spec, field))
   }

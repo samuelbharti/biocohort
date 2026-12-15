@@ -488,3 +488,75 @@ test_that("a path on another drive stays absolute", {
   expect_equal(.relative_to("Q:/data/tables", "C:/study"), "Q:/data/tables")
   expect_equal(.relative_to("C:/data/tables", "C:/study"), "../data/tables")
 })
+
+test_that("sample_cols names only the columns the reader cannot place", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  df <- make_manifest()
+  df$fastq_1 <- paste0(df$sample_id, ".fq.gz")
+  df$batch <- c("b1", "b2", "b1", "b2")
+  parsed <- validate_manifest(df, sample_cols = "batch")
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  path <- file.path(dir, "study.yaml")
+
+  write_study_yaml(cohort, path)
+
+  expect_equal(yaml::read_yaml(path)$sample_cols, "batch")
+  back <- read_study_yaml(path)
+  expect_true(all(c("fastq_1", "batch") %in% names(back@sample_map)))
+})
+
+test_that("only a pair spec writes its roles and separator", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  cohort <- make_cohort(paths = list(res = dir))
+  cohort <- analysis_register(
+    cohort,
+    analysis_spec_new(
+      name = "counts",
+      assay = "wes",
+      level = "sample",
+      path_template = "{root}/{sample_id}.tsv",
+      root_key = "res"
+    )
+  )
+  cohort <- analysis_register(
+    cohort,
+    analysis_spec_new(
+      name = "somatic",
+      assay = "wes",
+      level = "pair",
+      path_template = "{root}/{pair_id}.tsv",
+      root_key = "res",
+      pair_sep = "_vs_"
+    )
+  )
+  path <- file.path(dir, "study.yaml")
+
+  write_study_yaml(cohort, path)
+
+  specs <- yaml::read_yaml(path)$analyses
+  names(specs) <- vapply(specs, `[[`, "", "name")
+  expect_false(any(c("role_a", "role_b", "pair_sep") %in% names(specs$counts)))
+  expect_equal(specs$somatic$pair_sep, "_vs_")
+  expect_equal(specs$somatic$role_a, "tumor")
+})
+
+test_that("allow_duplicates round-trips through the study file", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  df <- make_manifest(n = 1, roles = "tumor")
+  df <- rbind(df, df)
+  parsed <- validate_manifest(df, allow_duplicates = TRUE)
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  path <- file.path(dir, "study.yaml")
+
+  write_study_yaml(cohort, path)
+
+  expect_true(yaml::read_yaml(path)$allow_duplicates)
+  expect_true("allow_duplicates: true" %in% readLines(path))
+  expect_equal(nrow(read_study_yaml(path)@sample_map), 2)
+
+  writeLines(c("manifest: manifest.csv", "allow_duplicates: maybe"), path)
+  expect_error(read_study_yaml(path), "allow_duplicates")
+})
