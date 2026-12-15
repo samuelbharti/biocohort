@@ -84,9 +84,11 @@ test_that("a subject id with no link is an error that names it", {
 
 test_that("a sample id in two cohorts is an error", {
   a <- bind_cohort("P1", "S1", "wgs")
-  b <- bind_cohort("P2", "S1", "rna")
+  b <- bind_cohort("P2", "S1", "wgs")
+  c <- bind_cohort("P3", "S1", "rna")
 
-  expect_error(cohort_bind(a = a, b = b), "unique across the cohorts")
+  expect_error(cohort_bind(a = a, b = b), "unique within an assay")
+  expect_equal(nrow(samples(cohort_bind(a = a, c = c))), 2)
 })
 
 test_that("two given subject values are an error, a missing one is not", {

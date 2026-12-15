@@ -73,6 +73,12 @@
   them differ only by letter case, such as `R1` and `r1` or `WES` and
   `wes`. Each spelling used to become a separate subject, sample, assay, or
   role. Values are not rewritten (#82).
+- `validate_manifest()` and `read_manifest()` take
+  `unique_by = c("assay", "sample_id")`, which lets one sample id repeat
+  across assays and still rejects a repeat inside one assay. The study YAML
+  keeps it as a `unique_by` key, `join_metadata()` asks for `assay` when a
+  sample id repeats, and `cohort_bind()` checks sample ids within each
+  assay (#85).
 
 # biocohort 0.1.1
 

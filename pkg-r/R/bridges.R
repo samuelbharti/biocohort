@@ -116,7 +116,9 @@ as_coldata <- function(
 #' @param assay Optional character scalar restricting the join to one
 #'   assay's samples. Defaults to `NULL`, which matches `by` against every
 #'   sample in the cohort; this is usually enough, since `sample_id` is
-#'   unique across the whole cohort unless the manifest allowed duplicates.
+#'   unique across the whole cohort. When a sample id repeats across assays
+#'   (see `unique_by` in [validate_manifest()]), a join without `assay` is
+#'   an error, since one input row would match two samples.
 #' @param by Character scalar naming the sample id column to join on.
 #'   Default `"sample_id"`. For a data.frame, this must be a column of
 #'   `object`. For a `SummarizedExperiment` or a `Seurat` object, `by` names
@@ -176,11 +178,30 @@ join_metadata <- function(
   )
 }
 
+# The cohort's samples joined with their subjects, for a join on `by`. A
+# `by` value that repeats, such as a sample id shared by two assays, would
+# give two rows for one input row, so it is an error that asks for `assay`.
+.join_meta <- function(cohort, assay, by) {
+  meta <- samples(cohort, assay = assay, with_subjects = TRUE)
+  if (by %in% names(meta)) {
+    dups <- unique(meta[[by]][duplicated(meta[[by]])])
+    if (length(dups) > 0) {
+      cli::cli_abort(
+        c(
+          "{.field {by}} repeats in the cohort's samples: {.val {dups}}.",
+          "i" = "Pass {.arg assay} to join the samples of one assay."
+        )
+      )
+    }
+  }
+  meta
+}
+
 .join_metadata_data_frame <- function(object, cohort, assay, by) {
   if (!by %in% names(object)) {
     cli::cli_abort("`object` has no column {.field {by}} to join on.")
   }
-  meta <- samples(cohort, assay = assay, with_subjects = TRUE)
+  meta <- .join_meta(cohort, assay, by)
   dplyr::left_join(object, meta, by = by)
 }
 
@@ -214,7 +235,7 @@ join_metadata <- function(
     )
   }
 
-  meta <- samples(cohort, assay = assay, with_subjects = TRUE)
+  meta <- .join_meta(cohort, assay, by)
   ids <- if (!is.null(col)) {
     as.character(SummarizedExperiment::colData(object)[[col]])
   } else {
@@ -241,7 +262,7 @@ join_metadata <- function(
     )
   }
 
-  meta <- samples(cohort, assay = assay, with_subjects = TRUE)
+  meta <- .join_meta(cohort, assay, by)
   meta_data <- object[[]]
   id_col <- col %||% "orig.ident"
   if (!id_col %in% names(meta_data)) {

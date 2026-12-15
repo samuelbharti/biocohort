@@ -20,7 +20,8 @@
 #' @param sheet Optional sheet name or number, passed to
 #'   [readxl::read_excel()]. Ignored for a delimited text file. Applies to
 #'   every file.
-#' @param sample_cols,species,allow_duplicates,missing_is_conflict Passed to
+#' @param sample_cols,species,allow_duplicates,missing_is_conflict,unique_by
+#'   Passed to
 #'   [validate_manifest()].
 #'
 #' @return The list returned by [validate_manifest()]: `subject_tbl`,
@@ -76,7 +77,8 @@ read_manifest <- function(
   sample_cols = NULL,
   species = NULL,
   allow_duplicates = FALSE,
-  missing_is_conflict = FALSE
+  missing_is_conflict = FALSE,
+  unique_by = "sample_id"
 ) {
   manifest <- .read_manifest_files(path, delim = delim, sheet = sheet, ...)
   if (length(path) > 1) {
@@ -89,7 +91,8 @@ read_manifest <- function(
     sample_cols = sample_cols,
     species = species,
     allow_duplicates = allow_duplicates,
-    missing_is_conflict = missing_is_conflict
+    missing_is_conflict = missing_is_conflict,
+    unique_by = unique_by
   )
 }
 

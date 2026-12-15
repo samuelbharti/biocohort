@@ -537,3 +537,57 @@ test_that("roles that differ only by case are an error", {
 
   expect_error(validate_manifest(manifest), "role Tumor / tumor", fixed = TRUE)
 })
+
+test_that("unique_by lets a sample id repeat across assays only", {
+  manifest <- data.frame(
+    subject_id = c("R1", "R1"),
+    species = "human",
+    assay = c("bulk_rna", "proteomics"),
+    sample_id = c("P01", "P01")
+  )
+
+  expect_error(validate_manifest(manifest), "unique_by")
+  parsed <- validate_manifest(manifest, unique_by = c("assay", "sample_id"))
+  expect_equal(parsed$sample_map$sample_id, c("P01", "P01"))
+
+  manifest$assay <- "bulk_rna"
+  expect_error(
+    validate_manifest(manifest, unique_by = c("assay", "sample_id")),
+    "duplicate samples"
+  )
+  expect_error(validate_manifest(manifest, unique_by = "assay"), "unique_by")
+})
+
+test_that("a repeated sample id round trips through the study YAML", {
+  skip_if_not_installed("yaml")
+  manifest <- data.frame(
+    subject_id = c("R1", "R1"),
+    species = "human",
+    assay = c("bulk_rna", "proteomics"),
+    sample_id = c("P01", "P01")
+  )
+  parsed <- validate_manifest(manifest, unique_by = c("assay", "sample_id"))
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  path <- file.path(withr::local_tempdir(), "study.yaml")
+
+  write_study_yaml(cohort, path)
+  back <- read_study_yaml(path)
+
+  expect_equal(yaml::read_yaml(path)$unique_by, c("assay", "sample_id"))
+  expect_equal(nrow(samples(back)), 2)
+})
+
+test_that("join_metadata asks for an assay when a sample id repeats", {
+  manifest <- data.frame(
+    subject_id = c("R1", "R1"),
+    species = "human",
+    assay = c("bulk_rna", "proteomics"),
+    sample_id = c("P01", "P01")
+  )
+  parsed <- validate_manifest(manifest, unique_by = c("assay", "sample_id"))
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  counts <- data.frame(sample_id = "P01", value = 1)
+
+  expect_error(join_metadata(counts, cohort), "Pass")
+  expect_equal(nrow(join_metadata(counts, cohort, assay = "bulk_rna")), 1)
+})

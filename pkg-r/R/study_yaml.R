@@ -2,6 +2,7 @@
   "study",
   "manifest",
   "sample_cols",
+  "unique_by",
   "species",
   "paths",
   "corrections",
@@ -37,6 +38,8 @@
 #' - `sample_cols`: extra sample-level columns, passed to
 #'   [validate_manifest()].
 #' - `species`: fills a `species` column when the manifest has none.
+#' - `unique_by`: passed to [validate_manifest()]. `[assay, sample_id]` lets
+#'   a sample id repeat across assays.
 #' - `paths`: a map of root name to path, stored as `cohort@paths`.
 #' - `corrections`: path to a corrections file, applied to the manifest with
 #'   [apply_corrections()] before it is validated.
@@ -156,7 +159,8 @@ read_study_yaml <- function(path, strict = TRUE) {
     parsed = validate_manifest(
       raw,
       sample_cols = doc$sample_cols,
-      species = doc$species
+      species = doc$species,
+      unique_by = doc$unique_by %||% "sample_id"
     ),
     corrections = corrections_log(raw)
   )
@@ -312,6 +316,9 @@ write_study_yaml <- function(cohort, path, manifest = "manifest.csv") {
   )
   if (length(extra_cols) > 0) {
     doc$sample_cols <- extra_cols
+  }
+  if (anyDuplicated(cohort@sample_map$sample_id) > 0) {
+    doc$unique_by <- c("assay", "sample_id")
   }
   if (length(cohort@paths) > 0) {
     doc$paths <- lapply(cohort@paths, as.character)
