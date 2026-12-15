@@ -3,19 +3,20 @@
 \docType{data}
 \name{example_cohort}
 \alias{example_cohort}
-\title{Example Cohort Dataset}
+\title{Example cohort}
 \format{
 A Cohort object (S7 class) with the following structure:
 \itemize{
-\item study: A Study object with metadata for a cross-species genomics project
+\item study: A Study object for an example study that compares rat and mouse
+genomes
 \item subject_tbl (tibble): 4 subjects (2 rat, 2 mouse) with species, sex,
 strain, genotype, cohort, timepoint
 \item sample_map (tibble): Long-format map (subject_id, assay, sample_id,
 role, fastq_1, fastq_2) covering WES tumor/normal and snRNA-seq
 samples. fastq_1/fastq_2 show that an extra sample-level column
 survives validate_manifest() alongside the four canonical ones.
-\item paths (list): Empty, ready for file paths
-\item analyses (list): Empty, ready for analysis results
+\item paths (list): empty
+\item analyses (list): empty
 }
 }
 \usage{
@@ -38,10 +39,7 @@ Subjects are stored as rows of \code{subject_tbl}. Use \code{\link[=subject]{sub
 of them as a Subject object.
 }
 \examples{
-# Load the example cohort
 data(example_cohort)
-
-# View the study metadata
 example_cohort@study
 
 # Read one subject as a Subject object
@@ -49,16 +47,9 @@ rat1 <- subject(example_cohort, "RAT001")
 rat1@species
 rat1@sex
 
-# List all subject ids
 example_cohort@subject_tbl$subject_id
-
-# View all subjects with metadata
 example_cohort@subject_tbl
-
-# View the sample map
 example_cohort@sample_map
-
-# Count subjects by species
 table(example_cohort@subject_tbl$species)
 
 }

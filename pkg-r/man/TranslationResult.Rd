@@ -39,9 +39,9 @@ successfully translated features, the features that failed to map, and
 provenance so that translation is never lossy \emph{silently}.
 }
 \details{
-Construct these via \code{\link[=liftover_intervals]{liftover_intervals()}} or \code{\link[=translate]{translate()}} rather than
-directly. Access the pieces with \code{result@mapped}, \code{result@unmapped}, and
-\code{\link[=translation_stats]{translation_stats()}}.
+Build these with \code{\link[=liftover_intervals]{liftover_intervals()}}, \code{\link[=ortholog_genes]{ortholog_genes()}}, or
+\code{\link[=translate]{translate()}} instead of calling the constructor directly. Access the
+pieces with \code{result@mapped}, \code{result@unmapped}, and \code{\link[=translation_stats]{translation_stats()}}.
 }
 \examples{
 # Built by hand here to show the shape; translate() builds them for you.

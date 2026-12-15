@@ -23,8 +23,9 @@ Invisibly, the backend name.
 }
 \description{
 Adds a named ortholog backend so it can be selected by name in
-\code{\link[=ortholog_genes]{ortholog_genes()}}. A backend performs gene-level cross-species mapping; this
-pluggable design mirrors the liftover backends used for coordinate features.
+\code{\link[=ortholog_genes]{ortholog_genes()}}. A backend maps genes from one species to another. The
+package registers \code{"babelgene"} on load, and it is the default. Any
+function with the signature described under \code{fn} can be registered.
 }
 \examples{
 # A backend that upper-cases rodent symbols into human ones, used by name.

@@ -16,39 +16,40 @@ Subject(
 )
 }
 \arguments{
-\item{subject_id}{Character scalar for unique subject identifier.}
+\item{subject_id}{Character scalar with the subject id.}
 
 \item{species}{Character scalar naming the species. Any value is allowed;
 \code{\link[=subject_new]{subject_new()}} stores it lower-cased.}
 
-\item{sex}{Character scalar for biological sex (e.g., "M", "F"). Optional.}
+\item{sex}{Character scalar for biological sex (e.g., "M", "F"). Defaults
+to \code{NA}.}
 
-\item{strain}{Character scalar for strain or breed designation. Optional.}
+\item{strain}{Character scalar for strain or breed designation. Defaults
+to \code{NA}.}
 
 \item{genotype}{Character scalar for genetic background or modification
-(e.g., "WT", "KO"). Optional.}
+(e.g., "WT", "KO"). Defaults to \code{NA}.}
 
 \item{cohort}{Character scalar for cohort membership or treatment group.
-Optional.}
+Defaults to \code{NA}.}
 
 \item{timepoint}{Character scalar for study timepoint or collection date.
-Optional.}
+Defaults to \code{NA}.}
 
-\item{notes}{Character scalar for free-form annotations. Optional.}
+\item{notes}{Character scalar for free-form annotations. Defaults to \code{NA}.}
 }
 \value{
 A \code{Subject} object with the given properties.
 }
 \description{
-An immutable S7 class for storing individual-level metadata in cross-species
-genomics studies. Subject objects represent individual animals or biological
-samples and are grouped into Cohort objects for collective analysis.
+An S7 class for the metadata of one subject: one organism in a study, of
+any species. A \link{Cohort} keeps its subjects as rows of \code{cohort@subject_tbl}.
+\code{\link[=subject]{subject()}} reads one row as a Subject.
 }
 \details{
 Use \code{\link[=subject_new]{subject_new()}} to construct Subject objects; it lower-cases \code{species}.
 Construction also validates that \code{subject_id} and \code{species} are present, so
 building a \code{Subject} any other way still enforces the two required fields.
-Individual subjects are typically read from a Cohort with \code{\link[=subject]{subject()}}.
 
 Access properties via the \code{@} operator:
 

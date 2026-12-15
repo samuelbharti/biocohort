@@ -1,7 +1,8 @@
 name: coverage
 
-# Test coverage as a signal while the API is still settling, not a gate. No
-# third-party upload and no token: the percentage goes to the job summary.
+# Reports test coverage with no minimum, so a low number does not fail a
+# pull request while the API settles. The percentage goes to the job
+# summary, with no third-party upload and no token.
 on:
   pull_request:
     branches: [main]

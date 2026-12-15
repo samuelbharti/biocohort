@@ -66,8 +66,8 @@
 #' keeps one study file usable on machines that store the data in
 #' different places.
 #'
-#' The audit of a `corrections` file is kept in the cohort, after the audit
-#' read from `logs`, so [corrections_log()] shows both.
+#' The corrections log of a `corrections` file is kept in the cohort, after
+#' the corrections log read from `logs`, so [corrections_log()] shows both.
 #'
 #' A JSON Schema for the file ships with the package, so a study file can be
 #' checked without R, for example in a commit hook or from Python. Find it
@@ -171,8 +171,8 @@ read_study_yaml <- function(path, strict = TRUE) {
 }
 
 # Read the manifest files, apply corrections if named, and validate.
-# Returns the validate_manifest() result and the audit of the corrections
-# applied.
+# Returns the validate_manifest() result and the corrections log of the
+# corrections applied.
 .read_study_manifest <- function(doc, base_dir) {
   paths <- .study_manifest_paths(doc$manifest, base_dir)
   raw <- .read_manifest_files(paths)
@@ -216,7 +216,8 @@ read_study_yaml <- function(path, strict = TRUE) {
 }
 
 # Set the QC, derive, and corrections logs from the files named under
-# `logs`. The corrections applied while reading follow the saved audit.
+# `logs`. The corrections applied while reading follow the saved
+# corrections log.
 .read_study_logs <- function(cohort, logs, base_dir, applied) {
   logs <- logs %||% list()
   unknown <- setdiff(names(logs), .log_kinds)
@@ -383,8 +384,8 @@ read_study_yaml <- function(path, strict = TRUE) {
 #' under a `logs:` key. A time is written in UTC, such as
 #' `2026-09-29T21:19:07Z`, and the cutoffs of a derived column as
 #' `young=0|old=40`. A column dictionary with rows is written the same way,
-#' as `dictionary.csv` under a `dictionary:` key. Text files keep the record readable in a diff and from
-#' other languages. [cohort_save()] keeps the same logs in a binary file.
+#' as `dictionary.csv` under a `dictionary:` key. Text files keep the record
+#' readable in a diff and from other languages. [cohort_save()] keeps the same logs in a binary file.
 #'
 #' @examples
 #' data(example_cohort)

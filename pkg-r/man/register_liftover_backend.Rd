@@ -23,10 +23,10 @@ Invisibly, the backend name.
 }
 \description{
 Adds a named liftover backend so it can be selected by name in
-\code{\link[=liftover_intervals]{liftover_intervals()}}. A backend is a function that performs coordinate
-translation for a set of intervals; this pluggable design lets the package
-default to an R-native engine while allowing external tools (e.g. CrossMap)
-to be swapped in.
+\code{\link[=liftover_intervals]{liftover_intervals()}}. A backend is a function that translates the
+coordinates of a set of intervals. The package registers two on load:
+\code{"rtracklayer"}, the default, and \code{"crossmap"}. Any function with the
+signature described under \code{fn} can be registered.
 }
 \details{
 \code{intervals} passed to a backend is guaranteed to have columns \code{seqnames},

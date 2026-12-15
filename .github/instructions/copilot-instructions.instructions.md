@@ -28,6 +28,7 @@ applyTo: '**'
 - Use plain text by default
 
 ## Deployment
-- After package passes checks, push to GitHub
-- Website builds automatically via GitHub Actions
+- Push a `feat/`, `fix/`, `chore/`, or `docs/` branch and open a pull
+  request into `main`. Never commit to `main`.
+- The website builds through GitHub Actions when a change reaches `main`
 - Site deploys to https://www.samuelbharti.com/biocohort/

@@ -45,8 +45,8 @@ jobs:
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
       R_KEEP_PKG_SOURCE: yes
-      # Bioconductor and babelgene are optional. The check must pass without
-      # them, so the suggested packages are not forced.
+      # Bioconductor and babelgene are optional. The check has to pass
+      # without them, so the suggested packages are not forced.
       _R_CHECK_FORCE_SUGGESTS_: false
     steps:
       - uses: actions/checkout@v7
@@ -97,11 +97,11 @@ jobs:
         env:
           LINTR_ERROR_ON_LINT: true
 
-  # Imports stays small on purpose (CLAUDE.md, test-package.R). This job
-  # installs only Depends, Imports, and LinkingTo, plus the test harness
-  # itself (testthat, withr), so a Suggests package used without a
-  # requireNamespace() or skip_if_not_installed() guard fails here rather
-  # than only showing up for a study that has not installed it.
+  # Imports stays small on purpose (see CONTRIBUTING.md and
+  # tests/testthat/test-package.R). This job installs only Depends, Imports,
+  # and LinkingTo, plus testthat and withr, so a Suggests package used
+  # without a requireNamespace() or skip_if_not_installed() check fails here,
+  # before a study that lacks the package finds it.
   imports-only:
     runs-on: ubuntu-latest
     name: imports-only

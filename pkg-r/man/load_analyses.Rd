@@ -21,8 +21,8 @@ analyses to load. Defaults to all that have a \code{path_template}.}
 \item{readers}{Optional named list of reader overrides, keyed by analysis
 name (each a function or \code{"pkg::fun"} name).}
 
-\item{checksum}{Logical. Passed to \code{\link[=load_analysis]{load_analysis()}}. When \code{TRUE}, the
-file tables that \code{\link[=analysis_files]{analysis_files()}} returns hold a SHA-256 checksum per
+\item{checksum}{Logical. Passed to \code{\link[=load_analysis]{load_analysis()}}. When \code{TRUE}, each
+files table that \code{\link[=analysis_files]{analysis_files()}} returns holds a SHA-256 checksum per
 file.}
 
 \item{lazy}{Logical. Passed to \code{\link[=load_analysis]{load_analysis()}} for every analysis
@@ -34,9 +34,8 @@ A new \link{Cohort} with \code{analyses} populated for the loaded specs.
 \description{
 Loads the feature table for each registered \link{AnalysisSpec} (via
 \code{\link[=load_analysis]{load_analysis()}}) and returns a new \link{Cohort} with \code{analyses} populated. The
-per-analysis file manifests are stored in the cohort cache and retrievable
-with \code{\link[=analysis_files]{analysis_files()}}. This is the step that takes a cohort from \emph{paths} to
-\emph{loaded feature tables}, ready for \code{\link[=translate]{translate()}}.
+files table of each analysis is stored in the cohort cache, and
+\code{\link[=analysis_files]{analysis_files()}} returns it.
 }
 \details{
 Specs without a \code{path_template} are skipped with a warning. Use

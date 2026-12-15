@@ -50,7 +50,7 @@ turned into a number. Several files, such as one sample sheet per assay,
 are stacked into one manifest first.
 }
 \details{
-The file must be in long format with one row per sample. See
+The file is in long format, with one row per sample. See
 \code{\link[=validate_manifest]{validate_manifest()}} for the required columns and the full validation
 rules. Reading an Excel file needs the \pkg{readxl} package.
 

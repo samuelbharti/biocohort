@@ -24,7 +24,7 @@ writes the sample sheet a pipeline expects.
 
 ## From a manifest to a cohort
 
-A manifest is one row per sample. Four columns carry the shape of the study:
+A manifest is one row per sample. Four columns give the study its structure:
 `subject_id`, `assay`, `sample_id`, and `role`. Every other column is
 metadata, either about the subject (`species`, `genotype`, `sex`, ...) or
 about the sample (`fastq_1`, `fastq_2`, `lane`, ...).
@@ -111,8 +111,8 @@ sample_sheet(cohort, template = "nf-core/sarek", assay = "wes")
 ## Registering an analysis
 
 An `AnalysisSpec` records where an analysis writes its output and how to
-read it back. `load_analysis()` then resolves the path for every subject or
-pair and reads what it finds.
+read it back. `load_analysis()` then fills in the path for every subject,
+sample, pair, or contrast, and reads the files it finds.
 
 ```{r}
 spec <- analysis_spec_new(
@@ -143,9 +143,8 @@ another. Coordinate features go through a liftover backend. Gene features go
 through an ortholog backend. See `?translate` and `?liftover_intervals` for
 the full set of options, including how to register a custom backend.
 
-## Where to go next
+## Further reading
 
-- The [Glossary](glossary.html) article defines the terms used across the
-  package.
-- The [Naming conventions](naming-conventions.html) article lists the
-  standard names for columns, objects, and files.
+- The [Glossary](glossary.html) defines the terms the package uses.
+- [Naming conventions](naming-conventions.html) lists the column names, assay
+  labels, and sample id formats.

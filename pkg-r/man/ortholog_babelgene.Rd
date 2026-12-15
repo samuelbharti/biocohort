@@ -14,7 +14,7 @@ key (supplied by \code{\link[=ortholog_genes]{ortholog_genes()}}).}
 \code{"rat"}). babelgene is human-centric, so model-to-model mappings (e.g.
 rat-to-mouse) are routed through human.}
 
-\item{gene_col}{Name of the gene-identifier column.}
+\item{gene_col}{Name of the gene id column.}
 
 \item{id_type}{One of \code{"symbol"}, \code{"entrez"}, \code{"ensembl"}.}
 

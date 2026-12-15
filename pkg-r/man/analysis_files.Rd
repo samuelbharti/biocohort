@@ -2,7 +2,7 @@
 % Please edit documentation in R/load.R
 \name{analysis_files}
 \alias{analysis_files}
-\title{Retrieve analysis file manifests from a cohort}
+\title{Retrieve the files tables of a cohort's analyses}
 \usage{
 analysis_files(cohort)
 }
@@ -16,7 +16,7 @@ keys, \code{path}, \code{exists}, \code{size}, \code{modified}, and \code{sha256
 with those five columns.
 }
 \description{
-After \code{\link[=load_analyses]{load_analyses()}}, returns the per-analysis file manifests recorded
+After \code{\link[=load_analyses]{load_analyses()}}, returns the files table of each analysis, recorded
 during loading: the resolved paths, whether each existed, and its size,
 modified time, and checksum. A report can keep this table to show which
 inputs changed between two runs.

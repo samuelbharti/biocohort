@@ -23,7 +23,7 @@ directly when the cohort has one species, or resolved per analysis
 (and, for an analysis with a \code{subject_id} column, per subject) when it
 has more than one. Give it explicitly to override inference.}
 
-\item{...}{Strategy-specific arguments. For a \strong{feature table}:
+\item{...}{Strategy-specific arguments. For a feature table:
 \itemize{
 \item \code{strategy}: \code{"liftover"} (coordinate features; see \code{\link[=liftover_intervals]{liftover_intervals()}})
 or \code{"ortholog"} (gene features; see \code{\link[=ortholog_genes]{ortholog_genes()}}).
@@ -33,7 +33,7 @@ or \code{"ortholog"} (gene features; see \code{\link[=ortholog_genes]{ortholog_g
 \item plus backend arguments such as \code{gene_col}/\code{id_type} for orthologs.
 }
 
-For a \strong{Cohort}:
+For a Cohort:
 \itemize{
 \item \code{chain}: chain-file path used for any \code{feature_type = "interval"}
 analysis. A cohort translated from more than one source species can
@@ -53,20 +53,20 @@ analyses are expressed in \code{to} (Cohort input). For a cohort, per-analysis
 \code{\link[=translation_report]{translation_report()}}.
 }
 \description{
-The one entry point for cross-species translation. Coordinate features
-(variants, peaks, intervals) route to liftover, and gene-level features
-route to ortholog mapping. Given a \link{Cohort}, it translates every
+\code{translate()} moves features across species and genome assemblies.
+Coordinate features (variants, peaks, intervals) route to liftover, and
+gene-level features route to ortholog mapping. Given a \link{Cohort}, it
+translates every
 registered analysis according to its \link{AnalysisSpec} and returns a new,
 target-species cohort.
 }
 \details{
-This function is \strong{experimental} while the API settles.
+This function is experimental while the API settles.
 
 Cohort-level translation keeps subjects and the sample map unchanged (the
 same biological subjects, viewed in another species' coordinate/gene space)
 and re-expresses each analysis's feature table. Analyses without a registered
-\link{AnalysisSpec} or without a \code{feature_type} are skipped with a warning rather
-than guessed at.
+\link{AnalysisSpec} or without a \code{feature_type} are skipped with a warning.
 
 When the source species is inferred per subject, the combined
 \link{TranslationResult} for that analysis carries \code{from} as a vector (one

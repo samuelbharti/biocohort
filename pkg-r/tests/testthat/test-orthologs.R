@@ -106,7 +106,7 @@ test_that("ortholog_babelgene reads a cached mapping instead of querying again",
   on.exit(unlink(cache), add = TRUE)
 
   # Seed the cache with a deliberately fake mapping, so a hit proves the
-  # cache was used rather than a fresh babelgene lookup.
+  # cache was used instead of a fresh babelgene lookup.
   readr::write_tsv(
     tibble::tibble(
       from = "human",

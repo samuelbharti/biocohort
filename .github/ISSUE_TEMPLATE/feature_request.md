@@ -1,26 +1,25 @@
 ---
-name: Feature Request
+name: Feature request
 about: Suggest a new feature or enhancement
 title: ""
 labels: enhancement
 assignees: ""
 ---
 
-## Description
-Brief description of the requested feature.
+## Problem
 
-## Use Case
-Why would this feature be useful? What problem does it solve?
+The task you cannot do today, or the step you repeat by hand in every study.
 
-## Proposed Solution
-How should this feature work? Provide a code example if possible.
+## Proposal
+
+How the feature could work. A short code example of the call you would like
+to write helps most.
 
 ```r
-# Example usage
+library(biocohort)
+
 ```
 
-## Alternatives Considered
-Are there workarounds or alternative approaches?
+## Workaround
 
-## Additional Context
-Any other information relevant to the feature request.
+What you do now, if anything.

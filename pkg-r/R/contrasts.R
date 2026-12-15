@@ -139,8 +139,8 @@ contrast_register <- function(cohort, contrast) {
   S7::set_props(cohort, contrasts = contrasts)
 }
 
-# The column of a contrast must exist at its level and hold both groups.
-# With missing_group = "warn", a group with no rows is a warning.
+# Error unless the column of a contrast exists at its level and holds both
+# groups. With missing_group = "warn", a group with no rows is a warning.
 .check_contrast_groups <- function(cohort, contrast, missing_group = "error") {
   tbl <- .contrast_table(cohort, contrast)
   if (!contrast@by %in% names(tbl)) {

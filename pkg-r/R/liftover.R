@@ -7,10 +7,10 @@ NULL
 #' Register a liftover backend
 #'
 #' Adds a named liftover backend so it can be selected by name in
-#' [liftover_intervals()]. A backend is a function that performs coordinate
-#' translation for a set of intervals; this pluggable design lets the package
-#' default to an R-native engine while allowing external tools (e.g. CrossMap)
-#' to be swapped in.
+#' [liftover_intervals()]. A backend is a function that translates the
+#' coordinates of a set of intervals. The package registers two on load:
+#' `"rtracklayer"`, the default, and `"crossmap"`. Any function with the
+#' signature described under `fn` can be registered.
 #'
 #' @param name Character scalar naming the backend.
 #' @param fn A function with signature `function(intervals, chain, ...)` that
@@ -90,7 +90,7 @@ liftover_backends <- function() {
 #'
 #' Translates coordinate features (intervals such as variants, peaks, or regions)
 #' from one genome assembly or species to another using a chain file, via a
-#' pluggable backend. Returns a [TranslationResult] that keeps both the mapped
+#' registered backend. Returns a [TranslationResult] that keeps both the mapped
 #' and the unmapped features, so loss is explicit.
 #'
 #' @param intervals A data.frame or tibble of intervals. Required columns:
@@ -110,8 +110,8 @@ liftover_backends <- function() {
 #' @details
 #' Cross-species liftover is inherently lossy and limited to syntenic, alignable
 #' regions; non-conserved regions (and many regulatory elements) will not map.
-#' Always inspect [translation_stats()] and the `unmapped` table rather than
-#' assuming full recovery. For allele-aware variant (VCF) translation, see
+#' Check [translation_stats()] and the `unmapped` table instead of assuming
+#' full recovery. For allele-aware variant (VCF) translation, see
 #' [liftover_vcf()].
 #'
 #' @examples
@@ -308,9 +308,9 @@ liftover_rtracklayer <- function(intervals, chain, ...) {
 #'
 #' Liftover backend that shells out to the external
 #' \href{https://crossmap.readthedocs.io/}{CrossMap} tool (`CrossMap bed`).
-#' CrossMap must be installed and on the `PATH`. For most interval workflows the
-#' R-native [liftover_rtracklayer()] backend is sufficient and easier to deploy;
-#' CrossMap is most valuable for allele-aware variant translation (see
+#' CrossMap needs to be installed and on the `PATH`. For most interval work
+#' the R-native [liftover_rtracklayer()] backend is enough and easier to
+#' install. CrossMap also does allele-aware variant translation (see
 #' [liftover_vcf()]).
 #'
 #' @param intervals A tibble of intervals (see [liftover_rtracklayer()]).
@@ -416,8 +416,8 @@ liftover_crossmap <- function(intervals, chain, crossmap = NULL, ...) {
 #' Liftover a VCF of variants with CrossMap (allele-aware)
 #'
 #' Thin, experimental wrapper around `CrossMap vcf`, which performs allele-aware
-#' variant liftover (updating the REF allele against the target genome and
-#' handling strand flips) -- something plain interval liftover does not do.
+#' variant liftover: it updates the REF allele against the target genome and
+#' handles strand flips. Plain interval liftover does neither.
 #' Requires CrossMap on the `PATH` and a target-genome FASTA.
 #'
 #' @param vcf Path to the input VCF.
@@ -432,10 +432,9 @@ liftover_crossmap <- function(intervals, chain, crossmap = NULL, ...) {
 #'   and unmapped VCF paths; `stats` records the number of unmapped records.
 #'
 #' @details
-#' This function is experimental and intentionally minimal: it runs CrossMap and
-#' reports the produced paths and unmapped count rather than parsing variants
-#' into R. Parse the output VCF with your tool of choice (e.g.
-#' `VariantAnnotation`).
+#' This function is experimental. It runs CrossMap and reports the output
+#' paths and the unmapped count, and it does not parse variants into R. Read
+#' the output VCF with a tool such as `VariantAnnotation`.
 #'
 #' @examples
 #' \dontrun{

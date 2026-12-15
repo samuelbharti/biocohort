@@ -25,10 +25,10 @@ study YAML (see \code{\link[=read_study_yaml]{read_study_yaml()}}).
 string column, in order, separated by \code{|}, for example \code{"control|case"}.
 
 The cohort tables stay text, so the id checks never change. The
-dictionary is checked whenever the cohort is built or changed: a listed
-column must exist, a number column must hold numbers, and a string column
-with \code{values} must hold only those values. An error names the id and the
-column.
+dictionary is checked whenever the cohort is built or changed. A listed
+column that is not in the tables, a number column with a value that is
+not a number, and a string column with a value outside \code{values} are
+errors. An error about a value names the id and the column.
 
 \code{\link[=subjects]{subjects()}}, \code{\link[=samples]{samples()}}, and \code{\link[=as_coldata]{as_coldata()}} apply the dictionary when
 called with \code{typed = TRUE}: a number column becomes numeric, and a string

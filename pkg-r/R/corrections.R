@@ -13,7 +13,7 @@
 #'   file.
 #'
 #' @return The corrected manifest as a tibble. The `"corrections"` attribute
-#'   holds the audit table, which [corrections_log()] returns.
+#'   holds the corrections log, which [corrections_log()] returns.
 #'
 #' @details
 #' A subject correction changes every manifest row for that subject. A sample
@@ -22,11 +22,11 @@
 #' cell. A corrected column becomes character, and an `NA` value clears the
 #' cell.
 #'
-#' The audit table has one row per correction: `level`, `id`, `column`,
+#' The corrections log has one row per correction: `level`, `id`, `column`,
 #' `old_value`, `new_value`, `reason`, and `n_rows`, the number of manifest
 #' rows that changed. When the old values differ across those rows they are
 #' joined with `"; "`. Applying corrections to an already corrected manifest
-#' appends to the existing audit table.
+#' appends to the existing corrections log.
 #'
 #' The function errors when a required column of `corrections` is missing,
 #' when a level is not `"subject"` or `"sample"`, when an id is not in the
@@ -76,11 +76,11 @@ apply_corrections <- function(manifest, corrections) {
   manifest
 }
 
-#' Return the audit table of a corrected manifest or a cohort
+#' Return the corrections log of a corrected manifest or a cohort
 #'
 #' For a manifest, reads the `"corrections"` attribute that
-#' [apply_corrections()] sets. For a [Cohort], returns the audit it was built
-#' with (see the `corrections` argument of [cohort_new()]).
+#' [apply_corrections()] sets. For a [Cohort], returns the corrections log it
+#' was built with (see the `corrections` argument of [cohort_new()]).
 #'
 #' @param x A manifest, corrected or not, or a [Cohort].
 #'
@@ -90,7 +90,7 @@ apply_corrections <- function(manifest, corrections) {
 #'
 #' @details
 #' [validate_manifest()] builds new tables and drops the attribute. Pass
-#' `corrections_log(corrected)` to [cohort_new()] to keep the audit in the
+#' `corrections_log(corrected)` to [cohort_new()] to keep the log in the
 #' cohort. [read_study_yaml()] does this for you.
 #'
 #' @examples
@@ -208,7 +208,7 @@ check_manifest_ids <- function(manifest) {
   }
 }
 
-# Every corrected column and every id must exist in the manifest.
+# Error when a corrected column or an id is not in the manifest.
 check_correction_targets <- function(manifest, corrections) {
   unknown_columns <- setdiff(unique(corrections$column), names(manifest))
   if (length(unknown_columns) > 0) {
@@ -239,7 +239,7 @@ correction_rows <- function(manifest, level, id) {
   which(manifest[[key]] == id)
 }
 
-# One audit row for one applied correction.
+# One corrections log row for one applied correction.
 correction_entry <- function(fix, old, n_rows) {
   old_unique <- unique(old)
   old_value <- if (length(old_unique) == 1) {

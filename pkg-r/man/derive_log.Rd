@@ -2,7 +2,7 @@
 % Please edit documentation in R/derive.R
 \name{derive_log}
 \alias{derive_log}
-\title{Read a cohort's derived-column log}
+\title{Read a cohort's derive log}
 \usage{
 derive_log(cohort)
 }
@@ -13,7 +13,7 @@ derive_log(cohort)
 \code{cohort@derived} as a tibble.
 }
 \description{
-A thin, named accessor for \code{cohort@derived}, the provenance every
+A thin, named accessor for \code{cohort@derived}, the derive log that every
 \code{\link[=cohort_derive]{cohort_derive()}} call appends to.
 }
 \examples{

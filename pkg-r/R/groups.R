@@ -12,9 +12,8 @@
 #'   `subject_ids` (a list-column of sorted, unique subject ids).
 #'
 #' @details
-#' Only combinations that occur in `subject_tbl` appear; this never invents
-#' a row for a combination of values that no subject has. An `NA` in a `by`
-#' column forms its own group rather than being dropped.
+#' Only combinations that occur in `subject_tbl` appear. An `NA` in a `by`
+#' column forms its own group.
 #'
 #' @examples
 #' data(example_cohort)
@@ -69,7 +68,7 @@ cohort_groups <- function(cohort, by) {
 #'
 #' @param x Either a [Cohort] (then `by` is required, and [cohort_groups()]
 #'   runs internally) or the tibble [cohort_groups()] already returned (then
-#'   `by` must not be given).
+#'   giving `by` is an error).
 #' @param by Character vector of `subject_tbl` columns to group by. Only
 #'   used when `x` is a Cohort.
 #'
@@ -78,9 +77,8 @@ cohort_groups <- function(cohort, by) {
 #'   subject ids), and `n_a`, `n_b` (their sizes).
 #'
 #' @details
-#' This is deliberately minimal: it does not repeat the raw `by` values on
-#' each row. Join back to [cohort_groups()]'s output on `group_label` for
-#' those.
+#' The result does not repeat the raw `by` values on each row. To get them,
+#' join it to the output of [cohort_groups()] on `group_label`.
 #'
 #' @examples
 #' data(example_cohort)

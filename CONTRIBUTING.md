@@ -9,19 +9,19 @@ The R package lives in `pkg-r/`, not at the repository root. Tooling and
 community files sit at the root and apply to the whole repository. Pass that
 path to every package command, for example `devtools::test("pkg-r")`.
 
-## What belongs here
+## Scope
 
 biocohort keeps study metadata in one validated object and reads outputs that
-other tools produced. Before you open a pull request, make sure that the
-change fits inside these lines:
+other tools produced. Before you open a pull request, check that the change
+stays inside these lines:
 
-- No pipeline execution. The package writes sample sheets for a pipeline and
-  reads what the pipeline produced. It never runs one.
-- No heavy analysis. No clustering, no variant calling, no differential
-  expression.
-- No Shiny in Imports. Helpers that return plain tibbles are welcome. The app
-  layer lives elsewhere.
-- No new column per assay. A new assay is a new row in `sample_map`.
+- The package writes sample sheets for a pipeline and reads what the pipeline
+  produced. It never runs a pipeline.
+- It does no heavy analysis: clustering, variant calling, and differential
+  expression belong in other packages.
+- Shiny stays out of Imports. Helpers that return plain tibbles are welcome,
+  and an app builds on them from its own package.
+- A new assay adds rows to `sample_map`, never a column.
 
 ## Dependencies
 
@@ -42,7 +42,7 @@ list. Heavy or optional packages go in `Suggests` and are reached through
   Keep commits small and focused. The commit-msg hook checks the format.
 - The pull request title also follows Conventional Commits.
 
-## Where the checks run
+## Checks
 
 Every pull request runs R CMD check, lintr, the prek hooks, a secret scan, and
 a pkgdown build on GitHub. A push to `main` publishes the documentation site.
@@ -60,11 +60,11 @@ R-release, and every Monday on R-devel. It fails on any NOTE the pretest
 would not accept, so a green `R-CMD-check` and a red `cran` means the package
 would bounce at submission. One exception: between releases the version ends
 in `.9000`, and the job allows the "Version contains large components" line
-that this gives. A submission must not carry that suffix, so the release steps
-below remove it.
+that this gives. A submission has no such suffix, and the release steps below
+remove it.
 
-CI is a backstop, not the first line of defence. Run the checks locally before
-you push:
+Run the checks locally before you push. CI runs them again on the pull
+request:
 
 ```sh
 Rscript -e "devtools::document('pkg-r')"
@@ -106,19 +106,23 @@ example that takes more than five seconds goes in `\donttest{}`, not
 - Roxygen documents every exported function, with an example that runs.
 - Tests use synthetic data and run offline. Put shared fixtures in
   `tests/testthat/helper-*.R`.
-- Write plain sentences in comments and docs. No em dashes. No emoji.
+- Write plain sentences in comments and docs, with no em dashes and no
+  emoji.
+- A new key in the study YAML, or a new argument of `study_new()`,
+  `analysis_spec_new()`, or `contrast_new()`, also goes into
+  `pkg-r/inst/schema/study.schema.json`. `test-schema.R` fails until it
+  does.
 
 ## Releases
 
-Between releases, `DESCRIPTION` carries a development version such as
+Between releases, `DESCRIPTION` has a development version such as
 `0.1.1.9000`, and `NEWS.md` collects changes under
 `# biocohort (development version)`.
 
 A release:
 
 1. Sets the version in `DESCRIPTION` to the release number, without `.9000`.
-2. Renames the development heading in `NEWS.md` to the release number and
-   date.
+2. Renames the development heading in `NEWS.md` to the release number.
 3. Sets `version` and `date-released` in `CITATION.cff` to match.
 4. Tags `v<version>` once the change is on `main`.
 

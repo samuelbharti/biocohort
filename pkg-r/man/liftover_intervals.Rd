@@ -36,14 +36,14 @@ A \link{TranslationResult}.
 \description{
 Translates coordinate features (intervals such as variants, peaks, or regions)
 from one genome assembly or species to another using a chain file, via a
-pluggable backend. Returns a \link{TranslationResult} that keeps both the mapped
+registered backend. Returns a \link{TranslationResult} that keeps both the mapped
 and the unmapped features, so loss is explicit.
 }
 \details{
 Cross-species liftover is inherently lossy and limited to syntenic, alignable
 regions; non-conserved regions (and many regulatory elements) will not map.
-Always inspect \code{\link[=translation_stats]{translation_stats()}} and the \code{unmapped} table rather than
-assuming full recovery. For allele-aware variant (VCF) translation, see
+Check \code{\link[=translation_stats]{translation_stats()}} and the \code{unmapped} table instead of assuming
+full recovery. For allele-aware variant (VCF) translation, see
 \code{\link[=liftover_vcf]{liftover_vcf()}}.
 }
 \examples{

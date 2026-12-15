@@ -1,41 +1,37 @@
 #' Create a Study object
 #'
-#' Constructs a Study object to describe the overall research project, including
-#' study metadata, research hypotheses and aims, assay types, and genome build
-#' information. Studies serve as the container for cohorts and provide context
-#' for cross-species genomics analysis.
+#' Builds a [Study] that describes a research project: its id, title,
+#' hypotheses, aims, assay types, and genome builds. A [Cohort] can hold the
+#' Study in `cohort@study`.
 #'
-#' @param study_id Character scalar providing a unique identifier for the study.
-#'   Must be at least 1 character long.
-#' @param title Character scalar with the study name/title. Must be at least 1
+#' @param study_id Character scalar with the study id, at least one character
+#'   long.
+#' @param title Character scalar with the study name or title, at least one
 #'   character long.
 #' @param description Character scalar with an optional longer description of
 #'   the study purpose and design. Always read as plain text. Defaults to NA.
 #'   Use `description_file` to read the text from a file instead.
 #' @param description_file Optional path to a text file whose content becomes
 #'   `description`. When given, `description` is ignored. Defaults to NULL.
-#' @param hypotheses Character vector of research hypotheses. Accepts multiple
-#'   hypotheses. Optional and defaults to empty vector.
-#' @param aims Character vector of specific research aims. Accepts multiple aims.
-#'   Optional and defaults to empty vector.
+#' @param hypotheses Character vector of research hypotheses. Defaults to
+#'   none.
+#' @param aims Character vector of research aims. Defaults to none.
 #' @param assays Character vector of assay types used in the study (e.g.,
-#'   "WES", "snRNA-seq"). Optional and defaults to empty vector.
-#' @param genome_builds Named list mapping species names to genome build versions
-#'   (e.g., `list(rat = "rn7", mouse = "mm10")`). Supports rn6, rn7 for rat;
-#'   mm9, mm10, mm39 for mouse; hg19, hg38 for human. Optional and defaults to empty list.
-#' @param created_at POSIXct timestamp for study creation. Defaults to current time.
+#'   "WES", "snRNA-seq"). Defaults to none.
+#' @param genome_builds Named list mapping species names to genome build
+#'   versions (e.g., `list(rat = "rn7", mouse = "mm10")`). Any species name
+#'   and any build string are accepted. Defaults to an empty list.
+#' @param created_at POSIXct timestamp for study creation. Defaults to the
+#'   current time.
 #' @param extra A named list of free-form metadata, such as a license or a
 #'   citation. The package stores it and never reads it. Defaults to an empty
 #'   list.
-#' @param tags Character vector of arbitrary tags for categorization. Optional
-#'   and defaults to empty vector.
+#' @param tags Character vector of tags for categorization. Defaults to none.
 #'
-#' @return A Study object containing the provided metadata.
+#' @return A Study object with the given metadata.
 #'
 #' @details
-#' Study objects are S7 classes that immutably store research project metadata.
-#' They provide context for cohorts and support cross-species genomics analysis.
-#' The study_id and title are required; all other fields are optional.
+#' `study_id` and `title` are required; all other fields are optional.
 #'
 #' `description` is always plain text, never a path. To store the content of a
 #' README or protocol file, pass its path as `description_file`; the file is
@@ -127,36 +123,34 @@ study_new <- function(
 
 #' Create a Subject object
 #'
-#' Constructs a Subject object representing an individual animal or biological
-#' sample in a study. Subjects must have a unique identifier and a species.
-#' All other attributes are optional.
+#' Builds a [Subject] object for one organism in a study. `subject_id` and
+#' `species` are required; all other fields are optional.
 #'
-#' @param subject_id Character scalar providing a unique identifier for the subject.
-#'   Must be at least 1 character long.
+#' @param subject_id Character scalar with the subject id, at least one
+#'   character long.
 #' @param species Character scalar naming the species (e.g., "rat", "mouse",
 #'   "human", "zebrafish"). Any value is allowed; it is stored lower-cased so
 #'   that "Rat" and "rat" are the same species. Required.
 #' @param sex Character scalar indicating biological sex (e.g., "M", "F").
-#'   Optional and defaults to NA.
-#' @param strain Character scalar for strain or breed designation.
-#'   Optional and defaults to NA.
+#'   Defaults to `NA`.
+#' @param strain Character scalar for strain or breed designation. Defaults
+#'   to `NA`.
 #' @param genotype Character scalar describing the genetic background or
-#'   modification (e.g., "WT", "KO"). Optional and defaults to NA.
+#'   modification (e.g., "WT", "KO"). Defaults to `NA`.
 #' @param cohort Character scalar for cohort membership or treatment group.
-#'   Optional and defaults to NA.
-#' @param timepoint Character scalar indicating study timepoint or collection date.
-#'   Optional and defaults to NA.
+#'   Defaults to `NA`.
+#' @param timepoint Character scalar indicating study timepoint or collection
+#'   date. Defaults to `NA`.
 #' @param notes Character scalar for additional metadata or observations.
-#'   Optional and defaults to NA.
+#'   Defaults to `NA`.
 #'
 #' @return A Subject object with the species stored lower-cased.
 #'
 #' @details
-#' Subject objects are S7 classes for storing individual-level metadata in
-#' cross-species studies. The design is species-agnostic: `species` is a
-#' free-form value, lower-cased so that a study can group subjects by species
-#' without also matching on case. Individual subjects are typically read from
-#' a Cohort with [subject()].
+#' `species` is a free-form value. It is trimmed and lower-cased, so a study
+#' can group subjects by species without also matching on case. A cohort
+#' keeps its subjects as rows of `subject_tbl`; [subject()] reads one row as
+#' a Subject.
 #'
 #' @examples
 #' # Create a rat subject
@@ -224,10 +218,10 @@ subject_new <- function(
 #'   Defaults to an empty list.
 #' @param analyses Named list of analysis tables or other data objects.
 #'   Defaults to an empty list.
-#' @param corrections Optional audit table of the corrections applied to the
-#'   manifest, as [corrections_log()] returns it for a corrected manifest.
-#'   Stored in the cohort, so the audit survives [validate_manifest()].
-#'   Defaults to `NULL`, an empty audit.
+#' @param corrections Optional corrections log of the manifest, as
+#'   [corrections_log()] returns it for a corrected manifest. Stored in the
+#'   cohort, so the log survives [validate_manifest()]. Defaults to `NULL`,
+#'   an empty log.
 #' @param dictionary Optional data frame describing columns of the two
 #'   tables, with `column` and `type` and optionally `label`, `unit`, and
 #'   `values`. See [cohort_dictionary()]. Defaults to `NULL`, no dictionary.

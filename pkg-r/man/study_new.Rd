@@ -19,10 +19,10 @@ study_new(
 )
 }
 \arguments{
-\item{study_id}{Character scalar providing a unique identifier for the study.
-Must be at least 1 character long.}
+\item{study_id}{Character scalar with the study id, at least one character
+long.}
 
-\item{title}{Character scalar with the study name/title. Must be at least 1
+\item{title}{Character scalar with the study name or title, at least one
 character long.}
 
 \item{description}{Character scalar with an optional longer description of
@@ -32,41 +32,37 @@ Use \code{description_file} to read the text from a file instead.}
 \item{description_file}{Optional path to a text file whose content becomes
 \code{description}. When given, \code{description} is ignored. Defaults to NULL.}
 
-\item{hypotheses}{Character vector of research hypotheses. Accepts multiple
-hypotheses. Optional and defaults to empty vector.}
+\item{hypotheses}{Character vector of research hypotheses. Defaults to
+none.}
 
-\item{aims}{Character vector of specific research aims. Accepts multiple aims.
-Optional and defaults to empty vector.}
+\item{aims}{Character vector of research aims. Defaults to none.}
 
 \item{assays}{Character vector of assay types used in the study (e.g.,
-"WES", "snRNA-seq"). Optional and defaults to empty vector.}
+"WES", "snRNA-seq"). Defaults to none.}
 
-\item{genome_builds}{Named list mapping species names to genome build versions
-(e.g., \code{list(rat = "rn7", mouse = "mm10")}). Supports rn6, rn7 for rat;
-mm9, mm10, mm39 for mouse; hg19, hg38 for human. Optional and defaults to empty list.}
+\item{genome_builds}{Named list mapping species names to genome build
+versions (e.g., \code{list(rat = "rn7", mouse = "mm10")}). Any species name
+and any build string are accepted. Defaults to an empty list.}
 
-\item{created_at}{POSIXct timestamp for study creation. Defaults to current time.}
+\item{created_at}{POSIXct timestamp for study creation. Defaults to the
+current time.}
 
-\item{tags}{Character vector of arbitrary tags for categorization. Optional
-and defaults to empty vector.}
+\item{tags}{Character vector of tags for categorization. Defaults to none.}
 
 \item{extra}{A named list of free-form metadata, such as a license or a
 citation. The package stores it and never reads it. Defaults to an empty
 list.}
 }
 \value{
-A Study object containing the provided metadata.
+A Study object with the given metadata.
 }
 \description{
-Constructs a Study object to describe the overall research project, including
-study metadata, research hypotheses and aims, assay types, and genome build
-information. Studies serve as the container for cohorts and provide context
-for cross-species genomics analysis.
+Builds a \link{Study} that describes a research project: its id, title,
+hypotheses, aims, assay types, and genome builds. A \link{Cohort} can hold the
+Study in \code{cohort@study}.
 }
 \details{
-Study objects are S7 classes that immutably store research project metadata.
-They provide context for cohorts and support cross-species genomics analysis.
-The study_id and title are required; all other fields are optional.
+\code{study_id} and \code{title} are required; all other fields are optional.
 
 \code{description} is always plain text, never a path. To store the content of a
 README or protocol file, pass its path as \code{description_file}; the file is

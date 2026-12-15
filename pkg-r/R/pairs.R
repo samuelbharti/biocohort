@@ -35,8 +35,8 @@ NULL
 #'     names. Deprecated; they will be removed in the next release.
 #'
 #' Subjects lacking either role within an assay contribute no rows. When a
-#' subject has multiple tumor and/or normal samples in an assay, all
-#' tumor x normal combinations are enumerated.
+#' subject has more than one sample of `role_a` or `role_b` in an assay,
+#' every `role_a` x `role_b` combination is returned.
 #'
 #' @examples
 #' manifest <- data.frame(
@@ -58,7 +58,7 @@ NULL
 #' # Match a pipeline that names files tumor_vs_normal
 #' sample_pairs(parsed$sample_map, sep = "_vs_")
 #'
-#' # Any two roles, for example a later time point against baseline
+#' # The two roles named explicitly, here tumor against normal
 #' sample_pairs(parsed$sample_map, role_a = "tumor", role_b = "normal")
 #'
 #' @seealso [validate_manifest()] for producing a `sample_map`

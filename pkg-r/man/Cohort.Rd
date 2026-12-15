@@ -51,18 +51,19 @@ Defaults to an empty list.}
 \code{\link[=cohort_filter]{cohort_filter()}} on every structural change, since it holds state that
 can always be recomputed. Defaults to an empty list.}
 
-\item{qc}{A tibble recording every \code{\link[=cohort_qc]{cohort_qc()}} call (columns \code{scope},
-\code{id}, \code{action}, \code{reason}, \code{previous_status}, \code{timestamp}). Unlike
-\code{cache}, this is a durable record and is not cleared by
+\item{qc}{The QC log, a tibble recording every \code{\link[=cohort_qc]{cohort_qc()}} call (columns
+\code{scope}, \code{id}, \code{action}, \code{reason}, \code{previous_status}, \code{timestamp}).
+Unlike \code{cache}, this is a durable record and is not cleared by
 \code{\link[=cohort_filter]{cohort_filter()}}. Defaults to an empty table.}
 
-\item{derived}{A tibble recording every \code{\link[=cohort_derive]{cohort_derive()}} call (columns
-\code{name}, \code{from}, \code{level}, \code{cutoffs}, \code{n_derived}, \code{n_na}, \code{timestamp}).
-Durable in the same way as \code{qc}. Defaults to an empty table.}
+\item{derived}{The derive log, a tibble recording every \code{\link[=cohort_derive]{cohort_derive()}}
+call (columns \code{name}, \code{from}, \code{level}, \code{cutoffs}, \code{n_derived}, \code{n_na},
+\code{timestamp}). Durable in the same way as \code{qc}. Defaults to an empty
+table.}
 
-\item{corrections}{A tibble with the audit of the manifest corrections the
-cohort was built from, in the shape \code{\link[=corrections_log]{corrections_log()}} returns. Durable
-in the same way as \code{qc}. Defaults to an empty table.}
+\item{corrections}{The corrections log of the manifest the cohort was
+built from, in the shape \code{\link[=corrections_log]{corrections_log()}} returns. Durable in the
+same way as \code{qc}. Defaults to an empty table.}
 
 \item{dictionary}{A tibble describing columns of \code{subject_tbl} and
 \code{sample_map}: \code{column}, \code{type}, \code{label}, \code{unit}, and \code{values}. See
@@ -98,9 +99,9 @@ cohort@paths         # File paths
 cohort@analyses      # Stored analysis results
 cohort@registry      # Named list of AnalysisSpec objects
 cohort@cache         # Memoization cache
-cohort@qc            # QC audit log
-cohort@derived       # Derived-column provenance
-cohort@corrections   # Manifest corrections audit
+cohort@qc            # QC log
+cohort@derived       # Derive log
+cohort@corrections   # Corrections log
 cohort@dictionary    # Column types, labels, units, and allowed values
 cohort@contrasts     # Declared contrasts
 }\if{html}{\out{</div>}}

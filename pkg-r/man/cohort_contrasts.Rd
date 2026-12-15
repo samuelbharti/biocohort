@@ -9,7 +9,7 @@ cohort_contrasts(x, by = NULL)
 \arguments{
 \item{x}{Either a \link{Cohort} (then \code{by} is required, and \code{\link[=cohort_groups]{cohort_groups()}}
 runs internally) or the tibble \code{\link[=cohort_groups]{cohort_groups()}} already returned (then
-\code{by} must not be given).}
+giving \code{by} is an error).}
 
 \item{by}{Character vector of \code{subject_tbl} columns to group by. Only
 used when \code{x} is a Cohort.}
@@ -25,9 +25,8 @@ can turn each pair into a comparison (for example, filtering a cohort down
 to one side and diffing an analysis table against the other).
 }
 \details{
-This is deliberately minimal: it does not repeat the raw \code{by} values on
-each row. Join back to \code{\link[=cohort_groups]{cohort_groups()}}'s output on \code{group_label} for
-those.
+The result does not repeat the raw \code{by} values on each row. To get them,
+join it to the output of \code{\link[=cohort_groups]{cohort_groups()}} on \code{group_label}.
 }
 \examples{
 data(example_cohort)

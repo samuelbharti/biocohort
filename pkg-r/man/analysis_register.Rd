@@ -13,14 +13,12 @@ analysis_register(cohort, spec)
 the registry key.}
 }
 \value{
-A new Cohort object with the spec added to the registry.
-If a spec with the same name already exists, it is replaced. Note that this
-follows the immutable S7 pattern: the original cohort is not modified.
+A new Cohort object with the spec in its registry. S7 objects are
+copied on change, so the cohort passed in keeps its old registry.
 }
 \description{
-Registers an AnalysisSpec in a Cohort's registry, enabling standardized
-access and discovery of analysis specifications. Returns a new Cohort object
-with the spec added (immutable update pattern).
+Adds \code{spec} to \code{cohort@registry} under \code{spec@name}, replacing a spec of
+the same name, and returns the new cohort.
 }
 \details{
 Validates that:
@@ -30,7 +28,6 @@ Validates that:
 }
 }
 \examples{
-# Create a cohort
 study <- study_new(study_id = "STUDY001", title = "My Study")
 manifest <- data.frame(
   subject_id = c("S1", "S1", "S2", "S2"),

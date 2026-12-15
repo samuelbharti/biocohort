@@ -22,9 +22,9 @@ A list with \code{mapped} and \code{unmapped} tibbles.
 \description{
 Liftover backend that shells out to the external
 \href{https://crossmap.readthedocs.io/}{CrossMap} tool (\verb{CrossMap bed}).
-CrossMap must be installed and on the \code{PATH}. For most interval workflows the
-R-native \code{\link[=liftover_rtracklayer]{liftover_rtracklayer()}} backend is sufficient and easier to deploy;
-CrossMap is most valuable for allele-aware variant translation (see
+CrossMap needs to be installed and on the \code{PATH}. For most interval work
+the R-native \code{\link[=liftover_rtracklayer]{liftover_rtracklayer()}} backend is enough and easier to
+install. CrossMap also does allele-aware variant translation (see
 \code{\link[=liftover_vcf]{liftover_vcf()}}).
 }
 \examples{

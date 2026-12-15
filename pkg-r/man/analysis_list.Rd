@@ -14,7 +14,8 @@ A tibble with the following columns:
 \itemize{
 \item \code{name}: Analysis name (chr)
 \item \code{assay}: Assay type (chr)
-\item \code{level}: Data level: "subject", "sample", "pair", or "cohort" (chr)
+\item \code{level}: Data level: "subject", "sample", "pair", "contrast", or
+"cohort" (chr)
 \item \code{format}: File format (chr)
 \item \code{reader}: Reader function name (chr)
 \item \code{root_key}: Optional root path key (chr)
@@ -25,16 +26,13 @@ these columns.
 }
 \description{
 Returns a tibble with one row per registered AnalysisSpec in a Cohort.
-Summarizes key metadata for quick inspection of available analyses.
 }
 \details{
-The returned tibble includes only the most essential metadata fields
-for discovery and filtering. Use \code{\link[=analysis_spec]{analysis_spec()}} to retrieve the
-full AnalysisSpec object including description, path_template, and
-key_cols.
+The tibble holds six of the spec fields. Use \code{\link[=analysis_spec]{analysis_spec()}} to retrieve
+the full AnalysisSpec object, including \code{description}, \code{path_template},
+and \code{key_cols}.
 }
 \examples{
-# Create and register specs
 study <- study_new(study_id = "STUDY001", title = "My Study")
 manifest <- data.frame(
   subject_id = c("S1", "S1", "S2", "S2"),

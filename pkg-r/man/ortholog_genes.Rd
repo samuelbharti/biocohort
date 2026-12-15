@@ -15,17 +15,17 @@ ortholog_genes(
 )
 }
 \arguments{
-\item{features}{A data.frame or tibble with one column of gene identifiers
+\item{features}{A data.frame or tibble with one column of gene ids
 (\code{gene_col}). Other columns (e.g. expression values) are preserved on the
 \code{mapped} rows alongside the new \code{ortholog} column.}
 
 \item{from, to}{Character scalars naming the source and target species (e.g.
 \code{"human"}, \code{"mouse"}, \code{"rat"}). Both required.}
 
-\item{gene_col}{Name of the column in \code{features} holding gene identifiers.
+\item{gene_col}{Name of the column in \code{features} holding gene ids.
 Defaults to \code{"gene"}.}
 
-\item{id_type}{Identifier type: one of \code{"symbol"}, \code{"entrez"}, \code{"ensembl"}.}
+\item{id_type}{Id type: one of \code{"symbol"}, \code{"entrez"}, \code{"ensembl"}.}
 
 \item{backend}{Either the name of a registered backend (see
 \code{\link[=ortholog_backends]{ortholog_backends()}}) or a backend function. Defaults to \code{"babelgene"}.}
@@ -34,19 +34,19 @@ Defaults to \code{"gene"}.}
 }
 \value{
 A \link{TranslationResult}. \code{mapped} contains the input columns plus an
-\code{ortholog} column with target-species identifiers (one input gene may yield
+\code{ortholog} column with target-species ids (one input gene may yield
 multiple ortholog rows).
 }
 \description{
-Translates gene-level features (a table with a gene-identifier column) from
-one species to another via a pluggable ortholog backend. Returns a
+Translates gene-level features (a table with a gene id column) from one
+species to another via a registered ortholog backend. Returns a
 \link{TranslationResult} retaining both mapped and unmapped rows, so loss is
 explicit.
 }
 \details{
 Ortholog mapping is many-to-many in general: a gene may have zero, one, or
-several orthologs. Inspect \code{\link[=translation_stats]{translation_stats()}} and the \code{unmapped} table
-rather than assuming one-to-one correspondence.
+several orthologs. Check \code{\link[=translation_stats]{translation_stats()}} and the \code{unmapped} table
+instead of assuming a one-to-one match.
 }
 \examples{
 features <- data.frame(

@@ -22,9 +22,8 @@ Groups \code{cohort@subject_tbl} by the given columns and returns one row per
 combination that actually occurs, with the matching subject ids.
 }
 \details{
-Only combinations that occur in \code{subject_tbl} appear; this never invents
-a row for a combination of values that no subject has. An \code{NA} in a \code{by}
-column forms its own group rather than being dropped.
+Only combinations that occur in \code{subject_tbl} appear. An \code{NA} in a \code{by}
+column forms its own group.
 }
 \examples{
 data(example_cohort)

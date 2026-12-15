@@ -13,7 +13,7 @@ qc_log(cohort)
 \code{cohort@qc} as a tibble.
 }
 \description{
-A thin, named accessor for \code{cohort@qc}, the audit trail every
+A thin, named accessor for \code{cohort@qc}, the QC log that every
 \code{\link[=cohort_qc]{cohort_qc()}} call appends to.
 }
 \examples{

@@ -106,7 +106,7 @@ cohort_qc <- function(cohort, ids, scope, action, reason) {
 
 #' Read a cohort's QC log
 #'
-#' A thin, named accessor for `cohort@qc`, the audit trail every
+#' A thin, named accessor for `cohort@qc`, the QC log that every
 #' [cohort_qc()] call appends to.
 #'
 #' @param cohort A [Cohort] object.

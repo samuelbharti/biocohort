@@ -9,8 +9,8 @@
 #' @param assay Character scalar naming the assay to include.
 #' @param samples Optional character vector of sample ids, in the order they
 #'   should appear (matching, for example, the column order of a count
-#'   matrix). Every id must be one of the cohort's samples for `assay`;
-#'   otherwise this errors and lists the ones it could not find.
+#'   matrix). An id that is not one of the cohort's samples for `assay` is
+#'   an error, and the error lists the ids it could not find.
 #' @param rownames Character scalar naming the column to use as row names.
 #'   Default `"sample_id"`.
 #' @param ref Optional named list. Each name is a column to convert to a
@@ -120,7 +120,7 @@ as_coldata <- function(
 #'   (see `unique_by` in [validate_manifest()]), a join without `assay` is
 #'   an error, since one input row would match two samples.
 #' @param by Character scalar naming the sample id column to join on.
-#'   Default `"sample_id"`. For a data.frame, this must be a column of
+#'   Default `"sample_id"`. For a data.frame, this is a column of
 #'   `object`. For a `SummarizedExperiment` or a `Seurat` object, `by` names
 #'   the column of `samples(cohort, with_subjects = TRUE)` to match against
 #'   (see `col`).

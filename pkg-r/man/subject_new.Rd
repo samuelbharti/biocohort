@@ -16,45 +16,43 @@ subject_new(
 )
 }
 \arguments{
-\item{subject_id}{Character scalar providing a unique identifier for the subject.
-Must be at least 1 character long.}
+\item{subject_id}{Character scalar with the subject id, at least one
+character long.}
 
 \item{species}{Character scalar naming the species (e.g., "rat", "mouse",
 "human", "zebrafish"). Any value is allowed; it is stored lower-cased so
 that "Rat" and "rat" are the same species. Required.}
 
 \item{sex}{Character scalar indicating biological sex (e.g., "M", "F").
-Optional and defaults to NA.}
+Defaults to \code{NA}.}
 
-\item{strain}{Character scalar for strain or breed designation.
-Optional and defaults to NA.}
+\item{strain}{Character scalar for strain or breed designation. Defaults
+to \code{NA}.}
 
 \item{genotype}{Character scalar describing the genetic background or
-modification (e.g., "WT", "KO"). Optional and defaults to NA.}
+modification (e.g., "WT", "KO"). Defaults to \code{NA}.}
 
 \item{cohort}{Character scalar for cohort membership or treatment group.
-Optional and defaults to NA.}
+Defaults to \code{NA}.}
 
-\item{timepoint}{Character scalar indicating study timepoint or collection date.
-Optional and defaults to NA.}
+\item{timepoint}{Character scalar indicating study timepoint or collection
+date. Defaults to \code{NA}.}
 
 \item{notes}{Character scalar for additional metadata or observations.
-Optional and defaults to NA.}
+Defaults to \code{NA}.}
 }
 \value{
 A Subject object with the species stored lower-cased.
 }
 \description{
-Constructs a Subject object representing an individual animal or biological
-sample in a study. Subjects must have a unique identifier and a species.
-All other attributes are optional.
+Builds a \link{Subject} object for one organism in a study. \code{subject_id} and
+\code{species} are required; all other fields are optional.
 }
 \details{
-Subject objects are S7 classes for storing individual-level metadata in
-cross-species studies. The design is species-agnostic: \code{species} is a
-free-form value, lower-cased so that a study can group subjects by species
-without also matching on case. Individual subjects are typically read from
-a Cohort with \code{\link[=subject]{subject()}}.
+\code{species} is a free-form value. It is trimmed and lower-cased, so a study
+can group subjects by species without also matching on case. A cohort
+keeps its subjects as rows of \code{subject_tbl}; \code{\link[=subject]{subject()}} reads one row as
+a Subject.
 }
 \examples{
 # Create a rat subject

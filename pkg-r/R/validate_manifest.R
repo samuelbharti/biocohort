@@ -4,17 +4,17 @@ NULL
 #' Validate and structure a long-format sample manifest
 #'
 #' Validates a tidy, long-format manifest (one row per sample) and structures it
-#' into a subject metadata table and a canonical long-format sample map. The
-#' design is deliberately species- and assay-agnostic: any organism and any
-#' assay (WGS, WES, ATAC-seq, bulk RNA, single-cell, ...) are represented as
-#' values, never as bespoke columns or per-assay tables.
+#' into a subject metadata table and a canonical long-format sample map. Any
+#' organism and any assay (WGS, WES, ATAC-seq, bulk RNA, single-cell, ...) is
+#' a value in the `species` or `assay` column, and a new assay adds rows to
+#' the manifest.
 #'
-#' @param manifest A data.frame or tibble in **long format**, one row per
+#' @param manifest A data.frame or tibble in long format, one row per
 #'   sample. Required columns:
 #'   - `subject_id` (character; coerced): subject the sample belongs to.
 #'   - `assay` (character; coerced): assay type, e.g. `"wgs"`, `"wes"`,
 #'     `"atac"`, `"bulk_rna"`, `"scrna"`.
-#'   - `sample_id` (character; coerced): unique sample identifier.
+#'   - `sample_id` (character; coerced): unique sample id.
 #'
 #'   Optional sample-level columns:
 #'   - `role` (character): role of the sample within its assay, e.g. `"tumor"`,
@@ -22,12 +22,12 @@ NULL
 #'   - A column named in `sample_cols`, or recognized by name (see Details).
 #'
 #'   Any remaining columns (e.g. `species`, `sex`, `strain`, `genotype`,
-#'   `cohort`, `timepoint`, `notes`) are treated as **subject-level metadata**,
-#'   coerced to character, and must agree within a `subject_id` (see
+#'   `cohort`, `timepoint`, `notes`) are treated as subject-level metadata,
+#'   coerced to character, and have to agree within a `subject_id` (see
 #'   `missing_is_conflict`).
 #'
 #' @param sample_cols Optional character vector naming additional columns to
-#'   keep at the sample level (in `sample_map`) rather than treat as
+#'   keep at the sample level (in `sample_map`) instead of treating them as
 #'   subject-level metadata. Use it for a column that varies per sample but
 #'   is not one of the columns [validate_manifest()] already recognizes.
 #'
@@ -38,7 +38,7 @@ NULL
 #' @param allow_duplicates Logical. If `FALSE` (default), a repeated
 #'   `sample_id` raises an error. If `TRUE`, duplicates are kept.
 #'
-#' @param unique_by The columns that must identify a sample. `"sample_id"`
+#' @param unique_by The columns that identify a sample. `"sample_id"`
 #'   (default) means a sample id is unique across the whole manifest.
 #'   `c("assay", "sample_id")` lets one sample id repeat across assays, for
 #'   example the RNA and the protein sample of one draw, and still rejects a
@@ -61,7 +61,7 @@ NULL
 #' @details
 #' Every column is coerced to character, so a numeric, logical, or factor
 #' column never reaches [cohort_new()] in a form that would fail there.
-#' Empty strings are treated as missing. Every sample row must carry a
+#' Empty strings are treated as missing. Every sample row needs a
 #' non-missing `subject_id`, `assay`, and `sample_id`.
 #'
 #' Beyond the four canonical columns, these names are always kept at the
@@ -74,8 +74,7 @@ NULL
 #'
 #' `species`, when present (in the manifest or filled from the `species`
 #' argument), is lower-cased so that `"Rat"` and `"rat"` are the same
-#' subject-level value. Any species value is allowed; the manifest layer
-#' does not restrict it to a fixed list of organisms.
+#' subject-level value. Any species value is allowed.
 #'
 #' A subject-level column may be missing in some rows of a subject, for
 #' example when the manifest was stacked from sheets that do not all carry
@@ -89,12 +88,13 @@ NULL
 #' or role. Nothing is rewritten, since analysis specs and sample sheet
 #' templates match these values as written.
 #'
-#' `sample_id` must be unique across the whole manifest, not only within a
-#' subject or assay, unless `unique_by = c("assay", "sample_id")` lets it
-#' repeat across assays, or `allow_duplicates = TRUE` turns the check off.
+#' By default, a `sample_id` that appears twice anywhere in the manifest is
+#' an error, even under two subjects or two assays.
+#' `unique_by = c("assay", "sample_id")` lets it repeat across assays, and
+#' `allow_duplicates = TRUE` turns the check off.
 #'
-#' Per-assay wide views (e.g. tumor/normal pairs) are not part of the core
-#' contract; derive them on demand from `sample_map` with [sample_pairs()].
+#' [sample_pairs()] derives pairs of samples, such as tumor and normal, from
+#' `sample_map` when they are needed.
 #'
 #' @examples
 #' manifest <- data.frame(
@@ -452,9 +452,9 @@ validate_manifest <- function(
   )
 }
 
-# A sample must be unique by `unique_by` unless duplicates are explicitly
-# allowed. Names the duplicated ids, and the subjects involved when the same
-# sample_id sits under more than one subject.
+# Error when a sample is not unique by `unique_by`, unless duplicates are
+# explicitly allowed. Names the duplicated ids, and the subjects involved
+# when the same sample_id sits under more than one subject.
 .check_sample_duplicates <- function(
   sample_map,
   allow_duplicates,
