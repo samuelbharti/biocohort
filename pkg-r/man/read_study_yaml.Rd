@@ -65,6 +65,11 @@ different places.
 
 The audit of a \code{corrections} file is kept in the cohort, after the audit
 read from \code{logs}, so \code{\link[=corrections_log]{corrections_log()}} shows both.
+
+A JSON Schema for the file ships with the package, so a study file can be
+checked without R, for example in a commit hook or from Python. Find it
+with \code{system.file("schema", "study.schema.json", package = "biocohort")}.
+The manifest format is described next to it, in \code{manifest.md}.
 }
 \examples{
 dir <- tempfile()

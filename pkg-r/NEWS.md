@@ -105,6 +105,13 @@
   environment, and stops when the variable is not set. It also reads a
   `description_file` relative to the study file, as it does every other
   path (#83).
+- The package ships a JSON Schema for the study YAML,
+  `system.file("schema", "study.schema.json", package = "biocohort")`, and
+  a description of the manifest format, `manifest.md`, in the same folder.
+  A tool in another language, or a commit hook, can now check a study file
+  without R. A test compares the schema with the code. `read_study_yaml()`
+  now names `created_at` as an unknown key of the `study` block; it failed
+  with a type error before (#90).
 
 # biocohort 0.1.1
 

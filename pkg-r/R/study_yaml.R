@@ -69,6 +69,11 @@
 #' The audit of a `corrections` file is kept in the cohort, after the audit
 #' read from `logs`, so [corrections_log()] shows both.
 #'
+#' A JSON Schema for the file ships with the package, so a study file can be
+#' checked without R, for example in a commit hook or from Python. Find it
+#' with `system.file("schema", "study.schema.json", package = "biocohort")`.
+#' The manifest format is described next to it, in `manifest.md`.
+#'
 #' @examples
 #' dir <- tempfile()
 #' dir.create(dir)
@@ -128,7 +133,7 @@ read_study_yaml <- function(path, strict = TRUE) {
   parsed <- manifest$parsed
 
   study <- if (!is.null(doc$study)) {
-    fields <- .check_fields(doc$study, study_new, "study")
+    fields <- .check_fields(doc$study, study_new, "study", skip = "created_at")
     if (!is.null(fields$description_file)) {
       fields$description_file <- as.character(
         .study_path(fields$description_file, base_dir)
@@ -266,10 +271,12 @@ read_study_yaml <- function(path, strict = TRUE) {
   paths
 }
 
-# Error when a block of the YAML file has a key that `fn` does not take,
-# pointing to `extra` for free-form metadata.
-.check_fields <- function(fields, fn, block) {
-  unknown <- setdiff(names(fields), names(formals(fn)))
+# Error when a block of the YAML file has a key that `fn` does not take, or
+# one named in `skip`, pointing to `extra` for free-form metadata. A study's
+# created_at is skipped: it is the time the object was built, and the file
+# holds no time for it.
+.check_fields <- function(fields, fn, block, skip = character()) {
+  unknown <- setdiff(names(fields), setdiff(names(formals(fn)), skip))
   if (length(unknown) > 0) {
     cli::cli_abort(
       c(
