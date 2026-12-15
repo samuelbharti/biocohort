@@ -16,7 +16,9 @@ liftover_intervals(
 \arguments{
 \item{intervals}{A data.frame or tibble of intervals. Required columns:
 \code{seqnames} (character), \code{start} (integer), \code{end} (integer). Optional
-\code{strand}; any additional columns are preserved on \code{unmapped} rows.}
+\code{strand}. Every other column is kept: on a mapped row next to the new
+coordinates, and on an unmapped row as it was. A \code{.feature_id} column
+is replaced by the row number, which links each output row to its input.}
 
 \item{chain}{Path to a chain file (e.g. a UCSC \code{.chain}/\code{.chain.gz}), or a
 backend-specific chain object. Cross-species chains (e.g. rat-to-human)

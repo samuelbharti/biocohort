@@ -200,6 +200,9 @@ ortholog_genes <- function(
 #'   given, a gene already in the file is read from there instead of
 #'   queried again, and a newly queried gene is appended for next time. The
 #'   cache is shared across `from`/`to`/`id_type` combinations in one file.
+#'   A cache from biocohort 0.1.1 holds human ids for a mapping between two
+#'   non-human species. Those rows are ignored with a warning, looked up
+#'   again, and dropped from the file on the next write.
 #' @param ... Passed to [babelgene::orthologs()] (e.g. `min_support`, `top`).
 #'
 #' @return A list with `mapped` and `unmapped` tibbles.
@@ -292,6 +295,15 @@ ortholog_babelgene <- function(
 
 .babelgene_cache_cols <- c("from", "to", "id_type", "input_id", "target_id")
 
+# Written in a `version` column of the cache. Files from biocohort 0.1.1 have
+# no such column, and their rows for a pair of non-human species hold human
+# ids, so those rows are never reused.
+.babelgene_cache_version <- "2"
+
+.is_model_pair <- function(from, to) {
+  tolower(from) != "human" & tolower(to) != "human"
+}
+
 .read_babelgene_cache <- function(path, from, to, id_type) {
   if (!fs::file_exists(path)) {
     return(.empty_babelgene_map())
@@ -312,10 +324,25 @@ ortholog_babelgene <- function(
   }
   cached <- cached[
     cached$from == from & cached$to == to & cached$id_type == id_type,
-    c("input_id", "target_id"),
+    ,
     drop = FALSE
   ]
-  tibble::as_tibble(cached)
+  if (!"version" %in% names(cached)) {
+    cached$version <- rep(NA_character_, nrow(cached))
+  }
+  stale <- is.na(cached$version) & .is_model_pair(from, to)
+  if (any(stale)) {
+    cli::cli_warn(
+      c(
+        "Ignoring {sum(stale)} cached row{?s} for {from} to {to} in
+         {.path {path}}.",
+        "i" = "biocohort 0.1.1 cached human ids for a mapping between two
+               non-human species. These genes are looked up again."
+      )
+    )
+    cached <- cached[!stale, , drop = FALSE]
+  }
+  tibble::as_tibble(cached[, c("input_id", "target_id"), drop = FALSE])
 }
 
 .write_babelgene_cache <- function(path, from, to, id_type, fresh) {
@@ -324,13 +351,51 @@ ortholog_babelgene <- function(
     to = to,
     id_type = id_type,
     input_id = fresh$input_id,
-    target_id = fresh$target_id
+    target_id = fresh$target_id,
+    version = .babelgene_cache_version
   )
-  readr::write_tsv(rows, path, append = fs::file_exists(path))
+  if (!fs::file_exists(path)) {
+    readr::write_tsv(rows, path)
+    return(invisible(path))
+  }
+  old <- readr::read_tsv(
+    path,
+    col_types = readr::cols(.default = readr::col_character()),
+    show_col_types = FALSE
+  )
+  had_version <- "version" %in% names(old)
+  if (!had_version) {
+    old$version <- rep(NA_character_, nrow(old))
+  }
+  stale <- is.na(old$version) & .is_model_pair(old$from, old$to)
+  if (had_version && !any(stale)) {
+    readr::write_tsv(rows, path, append = TRUE)
+    return(invisible(path))
+  }
+  # Drop the rows that biocohort 0.1.1 cached with human ids, which a file
+  # from 0.1.1 holds and 0.1.1 can still append to a newer file, and write
+  # the file again with a version column.
+  old <- old[!stale, c(.babelgene_cache_cols, "version")]
+  readr::write_tsv(dplyr::bind_rows(old, rows), path, na = "")
+  invisible(path)
 }
 
 .empty_babelgene_map <- function() {
   tibble::tibble(input_id = character(), target_id = character())
+}
+
+# Join a from -> human map to a human -> to map, giving from -> to. The
+# human ids get their own name first, so the result never carries the human
+# id in `target_id`.
+.chain_maps <- function(a, b) {
+  names(a) <- c("input_id", "human_id")
+  names(b) <- c("human_id", "target_id")
+  m <- merge(a, b, by = "human_id")
+  unique(data.frame(
+    input_id = as.character(m$input_id),
+    target_id = as.character(m$target_id),
+    stringsAsFactors = FALSE
+  ))
 }
 
 # Map a set of gene ids from `from` to `to` via babelgene, returning a
@@ -383,11 +448,6 @@ ortholog_babelgene <- function(
       ...
     )
     b <- pull(s2, hcol, col) # human -> model(to)
-    m <- merge(a, b, by.x = "target_id", by.y = "input_id")
-    unique(data.frame(
-      input_id = m$input_id,
-      target_id = m$target_id,
-      stringsAsFactors = FALSE
-    ))
+    .chain_maps(a, b)
   }
 }

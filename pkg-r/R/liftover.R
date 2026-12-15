@@ -16,7 +16,8 @@ NULL
 #' @param fn A function with signature `function(intervals, chain, ...)` that
 #'   returns a list with two tibbles:
 #'   - `mapped`: translated features, including a `.feature_id` column linking
-#'     each output row to its input row in `intervals`.
+#'     each output row to its input row in `intervals`. The new coordinates
+#'     are enough: [liftover_intervals()] adds the other input columns.
 #'   - `unmapped`: the input rows (carrying `.feature_id`) that produced no
 #'     output.
 #'
@@ -95,7 +96,9 @@ liftover_backends <- function() {
 #'
 #' @param intervals A data.frame or tibble of intervals. Required columns:
 #'   `seqnames` (character), `start` (integer), `end` (integer). Optional
-#'   `strand`; any additional columns are preserved on `unmapped` rows.
+#'   `strand`. Every other column is kept: on a mapped row next to the new
+#'   coordinates, and on an unmapped row as it was. A `.feature_id` column
+#'   is replaced by the row number, which links each output row to its input.
 #' @param chain Path to a chain file (e.g. a UCSC `.chain`/`.chain.gz`), or a
 #'   backend-specific chain object. Cross-species chains (e.g. rat-to-human)
 #'   enable cross-species liftover where synteny permits.
@@ -183,7 +186,16 @@ liftover_intervals <- function(
   }
 
   mapped <- tibble::as_tibble(out$mapped)
-  unmapped <- tibble::as_tibble(out$unmapped)
+  if ("width" %in% names(intervals) && !"width" %in% names(mapped)) {
+    # A lifted interval can change length, so its width is counted again.
+    mapped$width <- as.integer(mapped$end - mapped$start + 1)
+  }
+  mapped <- .add_input_cols(
+    mapped,
+    intervals,
+    skip = c("seqnames", "start", "end", "strand")
+  )
+  unmapped <- .add_input_cols(tibble::as_tibble(out$unmapped), intervals)
 
   n_input <- nrow(intervals)
   mapped_ids <- unique(mapped$.feature_id)
@@ -206,6 +218,23 @@ liftover_intervals <- function(
     backend = backend_name,
     stats = stats
   )
+}
+
+# Add the columns of `intervals` that a backend's output lacks, matched by
+# `.feature_id`, and order the columns as in `intervals`. A column in `skip`
+# is never copied, so a lifted row does not get the input strand back when
+# the backend leaves strand out.
+.add_input_cols <- function(out, intervals, skip = character()) {
+  if (!".feature_id" %in% names(out)) {
+    return(out)
+  }
+  add <- setdiff(names(intervals), c(names(out), skip))
+  idx <- match(out$.feature_id, intervals$.feature_id)
+  for (col in add) {
+    out[[col]] <- intervals[[col]][idx]
+  }
+  first <- intersect(names(intervals), names(out))
+  out[, c(first, setdiff(names(out), first)), drop = FALSE]
 }
 
 #' Liftover backend backed by rtracklayer

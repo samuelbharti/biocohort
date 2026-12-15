@@ -117,6 +117,36 @@ test_that("orthologize(cohort) translates each analysis per its spec", {
   expect_identical(out@subject_tbl, coh@subject_tbl)
 })
 
+test_that("translate(cohort) keeps the other columns of an interval table", {
+  coh <- make_cohort(
+    analyses = list(
+      somatic = data.frame(
+        pair_id = c("T1__N1", "T2__N2"),
+        seqnames = "chr1",
+        start = c(100, 5000),
+        end = c(200, 5100),
+        vaf = c(0.4, 0.1)
+      ),
+      expr = data.frame(gene = c("TP53", "MYC"), value = c(1, 2))
+    )
+  )
+
+  out <- translate(
+    coh,
+    to = "human",
+    from = "rat",
+    chain = "none",
+    liftover_backend = lift_mock,
+    ortholog_backend = gene_mock
+  )
+
+  somatic <- out@analyses$somatic
+  expect_equal(somatic$pair_id, c("T1__N1", "T2__N2"))
+  expect_equal(somatic$vaf, c(0.4, 0.1))
+  expect_equal(somatic$start, c(101L, 5001L))
+  expect_equal(unique(somatic$seqnames), "chrH")
+})
+
 test_that("translation_report exposes per-analysis results", {
   coh <- make_cohort()
   out <- orthologize(

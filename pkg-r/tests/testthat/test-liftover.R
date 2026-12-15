@@ -49,6 +49,55 @@ test_that("liftover_intervals accounts for mapped/unmapped/multi via backend", {
   expect_equal(res@to, "human")
 })
 
+test_that("liftover_intervals keeps the other input columns", {
+  ints <- data.frame(
+    gene = c("a", "b", "c"),
+    seqnames = "chr1",
+    start = c(1, 10, 20),
+    end = c(5, 15, 25),
+    strand = "+",
+    score = c(0.1, 0.2, 0.3),
+    .feature_id = c(99L, 98L, 97L)
+  )
+  # Maps row 1 twice and row 3 once, returns no strand, and returns only the
+  # key for the unmapped row.
+  backend <- function(intervals, chain, ...) {
+    list(
+      mapped = tibble::tibble(
+        .feature_id = c(1L, 1L, 3L),
+        seqnames = "chrX",
+        start = c(100L, 200L, 300L),
+        end = c(105L, 205L, 305L)
+      ),
+      unmapped = intervals[2, ".feature_id", drop = FALSE]
+    )
+  }
+
+  res <- liftover_intervals(ints, chain = "none", backend = backend)
+
+  expect_equal(
+    names(res@mapped),
+    c("gene", "seqnames", "start", "end", "score", ".feature_id")
+  )
+  expect_equal(res@mapped$gene, c("a", "a", "c"))
+  expect_equal(res@mapped$score, c(0.1, 0.1, 0.3))
+  expect_equal(res@mapped$start, c(100L, 200L, 300L))
+  expect_equal(unique(res@mapped$seqnames), "chrX")
+  expect_equal(res@unmapped$gene, "b")
+  expect_equal(res@unmapped$strand, "+")
+  expect_equal(res@unmapped$start, 10L)
+})
+
+test_that("a backend's own coordinates win over the input's", {
+  res <- liftover_intervals(
+    make_intervals(4),
+    chain = "none",
+    backend = mock_backend
+  )
+  expect_equal(unique(res@mapped$seqnames), "chrT")
+  expect_equal(res@mapped$strand, rep("*", 3))
+})
+
 test_that("printing a TranslationResult works and is informative", {
   res <- liftover_intervals(
     make_intervals(4),
@@ -157,4 +206,23 @@ test_that("CrossMap backend errors clearly when binary is absent", {
     liftover_intervals(make_intervals(), chain = chain, backend = "crossmap"),
     "CrossMap executable not found"
   )
+})
+
+test_that("a lifted row gets the width of its new coordinates", {
+  ints <- data.frame(seqnames = "chr1", start = 1L, end = 5L, width = 5L)
+  backend <- function(intervals, chain, ...) {
+    list(
+      mapped = tibble::tibble(
+        .feature_id = intervals$.feature_id,
+        seqnames = "chrX",
+        start = 100L,
+        end = 119L
+      ),
+      unmapped = intervals[0, ".feature_id", drop = FALSE]
+    )
+  }
+
+  res <- liftover_intervals(ints, chain = "none", backend = backend)
+
+  expect_equal(res@mapped$width, 20L)
 })

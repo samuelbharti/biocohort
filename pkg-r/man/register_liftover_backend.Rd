@@ -13,7 +13,8 @@ register_liftover_backend(name, fn)
 returns a list with two tibbles:
 \itemize{
 \item \code{mapped}: translated features, including a \code{.feature_id} column linking
-each output row to its input row in \code{intervals}.
+each output row to its input row in \code{intervals}. The new coordinates
+are enough: \code{\link[=liftover_intervals]{liftover_intervals()}} adds the other input columns.
 \item \code{unmapped}: the input rows (carrying \code{.feature_id}) that produced no
 output.
 }}
