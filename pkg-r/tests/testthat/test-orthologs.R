@@ -79,6 +79,27 @@ test_that("ortholog_babelgene pivots model-to-model through human", {
 
   expect_true(S7::S7_inherits(res, TranslationResult))
   expect_true(nrow(res@mapped) >= 1)
+  # The rat id, not the human TP53 it went through.
+  expect_true("Tp53" %in% res@mapped$ortholog)
+  expect_false("TP53" %in% res@mapped$ortholog)
+})
+
+test_that("a model-to-model map keeps the target ids, not the human ids", {
+  rat_to_human <- data.frame(
+    input_id = c("Tp53", "Brca1"),
+    target_id = c("TP53", "BRCA1")
+  )
+  human_to_mouse <- data.frame(
+    input_id = c("TP53", "BRCA1"),
+    target_id = c("Trp53", "Brca1")
+  )
+
+  out <- .chain_maps(rat_to_human, human_to_mouse)
+  out <- out[order(out$input_id), ]
+
+  expect_named(out, c("input_id", "target_id"))
+  expect_equal(out$input_id, c("Brca1", "Tp53"))
+  expect_equal(out$target_id, c("Brca1", "Trp53"))
 })
 
 # --- babelgene file cache ---------------------------------------------------
@@ -95,9 +116,56 @@ test_that("ortholog_babelgene writes new lookups to the cache file", {
   written <- readr::read_tsv(cache, show_col_types = FALSE)
   expect_setequal(
     names(written),
-    c("from", "to", "id_type", "input_id", "target_id")
+    c("from", "to", "id_type", "input_id", "target_id", "version")
   )
   expect_true("TP53" %in% written$input_id)
+})
+
+test_that("cached model-to-model rows from 0.1.1 are not reused", {
+  cache <- tempfile(fileext = ".tsv")
+  on.exit(unlink(cache), add = TRUE)
+  # The 0.1.1 layout: no version column, and a human id cached for rat to
+  # mouse.
+  readr::write_tsv(
+    tibble::tibble(
+      from = c("rat", "human"),
+      to = c("mouse", "mouse"),
+      id_type = "symbol",
+      input_id = c("Tp53", "TP53"),
+      target_id = c("TP53", "Trp53")
+    ),
+    cache
+  )
+
+  expect_warning(
+    cached <- .read_babelgene_cache(cache, "rat", "mouse", "symbol"),
+    "Ignoring 1 cached row"
+  )
+  expect_equal(nrow(cached), 0)
+  expect_no_warning(
+    human <- .read_babelgene_cache(cache, "human", "mouse", "symbol")
+  )
+  expect_equal(human$target_id, "Trp53")
+
+  .write_babelgene_cache(
+    cache,
+    "rat",
+    "mouse",
+    "symbol",
+    data.frame(input_id = "Tp53", target_id = "Trp53")
+  )
+  written <- readr::read_tsv(
+    cache,
+    col_types = readr::cols(.default = "c"),
+    show_col_types = FALSE
+  )
+  expect_true("version" %in% names(written))
+  expect_equal(nrow(written), 2)
+  expect_false("TP53" %in% written$target_id[written$from == "rat"])
+  expect_no_warning(
+    again <- .read_babelgene_cache(cache, "rat", "mouse", "symbol")
+  )
+  expect_equal(again$target_id, "Trp53")
 })
 
 test_that("ortholog_babelgene reads a cached mapping instead of querying again", {
@@ -188,4 +256,37 @@ test_that("ortholog_babelgene errors on a file that is not a cache", {
     ),
     "not a babelgene cache file"
   )
+})
+
+test_that("a stale row in a cache with a version column goes on write", {
+  cache <- tempfile(fileext = ".tsv")
+  on.exit(unlink(cache), add = TRUE)
+  readr::write_tsv(
+    tibble::tibble(
+      from = c("rat", "human"),
+      to = "mouse",
+      id_type = "symbol",
+      input_id = c("Tp53", "TP53"),
+      target_id = c("TP53", "Trp53"),
+      version = c(NA, "2")
+    ),
+    cache,
+    na = ""
+  )
+
+  .write_babelgene_cache(
+    cache,
+    "rat",
+    "mouse",
+    "symbol",
+    data.frame(input_id = "Brca1", target_id = "Brca1")
+  )
+
+  written <- readr::read_tsv(
+    cache,
+    col_types = readr::cols(.default = "c"),
+    show_col_types = FALSE
+  )
+  expect_equal(written$input_id, c("TP53", "Brca1"))
+  expect_false(anyNA(written$version))
 })

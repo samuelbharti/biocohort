@@ -46,24 +46,55 @@ NULL
   }
   fn <- .resolve_reader(reader)
   if (is.character(reader) && reader %in% .quiet_readers) {
-    return(.quiet(fn))
+    return(.quiet(fn, ids = unique(c(.unit_id_cols, spec@key_cols))))
   }
   fn
 }
+
+# Id columns a loaded file can hold. The default readers read them as text,
+# so a subject id such as 100000 or 007 keeps the form it has in the file.
+.unit_id_cols <- c(
+  "subject_id",
+  "sample_id",
+  "sample_id_a",
+  "sample_id_b",
+  "pair_id",
+  "contrast_id",
+  "assay",
+  "role"
+)
 
 # readr readers named by their text name. They print a column summary and a
 # progress bar for every file unless told not to.
 .quiet_readers <- c("readr::read_csv", "readr::read_tsv", "readr::read_delim")
 
-# `fn` with the column summary and the progress bar turned off. An argument
-# the caller passes still wins.
-.quiet <- function(fn) {
+# `fn` with the column summary and the progress bar turned off, and the
+# columns in `ids` that the file has read as text. An argument the caller
+# passes still wins.
+.quiet <- function(fn, ids = character()) {
   function(file, ...) {
     args <- list(...)
     args$show_col_types <- args$show_col_types %||% FALSE
     args$progress <- args$progress %||% FALSE
+    if (is.null(args$col_types) && length(ids) > 0) {
+      args$col_types <- .id_col_types(fn, file, args, ids)
+    }
     do.call(fn, c(list(file), args))
   }
+}
+
+# Column types that read the id columns of `file` as text and guess the
+# rest. Reads the header only, to learn which ids the file has.
+.id_col_types <- function(fn, file, args, ids) {
+  header_args <- args
+  header_args$n_max <- 0
+  header_args$col_types <- readr::cols(.default = readr::col_character())
+  present <- intersect(ids, names(do.call(fn, c(list(file), header_args))))
+  text <- rep(list(readr::col_character()), length(present))
+  do.call(
+    readr::cols,
+    c(list(.default = readr::col_guess()), stats::setNames(text, present))
+  )
 }
 
 # Substitute {token} placeholders in a path template; error on anything left.
@@ -261,7 +292,7 @@ NULL
 .add_unit_keys <- function(data, keys, path) {
   for (k in names(keys)) {
     if (k %in% names(data)) {
-      given <- as.character(data[[k]])
+      given <- .as_chr_na(data[[k]])
       differs <- !is.na(given) & given != keys[[k]]
       if (any(differs)) {
         kept <- paste0("file_", k)

@@ -16,7 +16,9 @@ and \code{reason}, plus any other column in the file.
 \description{
 Reads a CSV or TSV file, chosen by extension, with every column as
 character, and checks that the columns \code{\link[=apply_corrections]{apply_corrections()}} needs are
-present. An empty value or \code{NA} in the file becomes \code{NA}.
+present. An empty value or \code{NA} in the file becomes \code{NA}. Other values are
+kept as written, with no space removed, so an id finds its row only when
+it is spelled as in the manifest.
 }
 \examples{
 path <- tempfile(fileext = ".csv")

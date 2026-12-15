@@ -17,8 +17,18 @@
 # Coerce a manifest column to character, treating an empty string as missing.
 # Handles factor, logical (all-NA columns readr reads as logical), and
 # numeric columns without changing a value that is already a valid string,
-# so an id such as "007" is never turned into a number and back.
+# so an id such as "007" is never turned into a number and back. A whole
+# number below 2^53, which a double holds exactly, is written with every
+# digit, so 100000 becomes "100000" and not "1e+05", and a 16-digit id
+# keeps its last digit.
 .as_chr_na <- function(x) {
+  if (is.double(x) && !is.object(x)) {
+    whole <- is.finite(x) & x == trunc(x) & abs(x) < 2^53
+    out <- as.character(x)
+    out[whole] <- sprintf("%.0f", x[whole])
+    out[is.na(x)] <- NA_character_
+    x <- out
+  }
   x <- as.character(x)
   x[!is.na(x) & x == ""] <- NA_character_
   x

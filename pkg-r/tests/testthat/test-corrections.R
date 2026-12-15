@@ -284,3 +284,23 @@ test_that("cohort_filter keeps the corrections audit", {
 
   expect_equal(nrow(corrections_log(out)), 1)
 })
+
+test_that("read_corrections keeps a space in a value as written", {
+  path <- write_corrections_file(
+    c(
+      "level,id,column,value,reason",
+      "subject, R1,genotype, KO,typed with a space"
+    ),
+    ".csv"
+  )
+
+  fixes <- read_corrections(path)
+
+  expect_equal(fixes$id, " R1")
+  expect_equal(fixes$value, " KO")
+  expect_error(
+    apply_corrections(make_manifest(), fixes),
+    " R1",
+    fixed = TRUE
+  )
+})

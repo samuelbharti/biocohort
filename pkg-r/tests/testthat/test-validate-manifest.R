@@ -591,3 +591,20 @@ test_that("join_metadata asks for an assay when a sample id repeats", {
   expect_error(join_metadata(counts, cohort), "Pass")
   expect_equal(nrow(join_metadata(counts, cohort, assay = "bulk_rna")), 1)
 })
+
+test_that("a numeric id is kept in full, not in scientific notation", {
+  manifest <- data.frame(
+    subject_id = c(100000, 2),
+    species = "rat",
+    assay = "wes",
+    sample_id = c(1e6, 3)
+  )
+  parsed <- validate_manifest(manifest)
+  expect_equal(parsed$subject_tbl$subject_id, c("100000", "2"))
+  expect_equal(parsed$sample_map$sample_id, c("1000000", "3"))
+  expect_equal(.as_chr_na(c(1.5, NA, 0.1)), c("1.5", NA, "0.1"))
+  expect_equal(
+    .as_chr_na(c(1234567890123456, 1234567890123457)),
+    c("1234567890123456", "1234567890123457")
+  )
+})

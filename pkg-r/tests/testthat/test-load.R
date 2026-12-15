@@ -937,3 +937,49 @@ test_that("a file key column that matches stays silent", {
   expect_no_warning(loaded <- load_analysis(cohort, "gene_counts"))
   expect_false("file_sample_id" %in% names(loaded$data))
 })
+
+test_that("the default readers keep id columns as written", {
+  root <- withr::local_tempdir()
+  manifest <- data.frame(
+    subject_id = c("100000", "007"),
+    species = "human",
+    assay = "rna",
+    sample_id = c("x1", "x2"),
+    stringsAsFactors = FALSE
+  )
+  coh <- make_cohort(manifest, root, "rna_root")
+  writeLines(
+    c("subject_id,score", "100000,1.5", "007,2"),
+    file.path(root, "scores.csv")
+  )
+  writeLines(
+    c("subject_id,gene,value", "100000,TP53,1"),
+    file.path(root, "100000.csv")
+  )
+  writeLines(
+    c("subject_id,gene,value", "007,TP53,2"),
+    file.path(root, "007.csv")
+  )
+  whole <- analysis_spec_new(
+    name = "scores",
+    assay = "rna",
+    level = "cohort",
+    path_template = "{root}/scores.csv",
+    root_key = "rna_root",
+    key_cols = "subject_id"
+  )
+  per_subject <- analysis_spec_new(
+    name = "expr",
+    assay = "rna",
+    level = "subject",
+    path_template = "{root}/{subject_id}.csv",
+    root_key = "rna_root"
+  )
+
+  res <- load_analysis(coh, whole)
+  expect_equal(res$data$subject_id, c("100000", "007"))
+  expect_type(res$data$score, "double")
+
+  expect_no_warning(res <- load_analysis(coh, per_subject))
+  expect_equal(res$data$subject_id, c("100000", "007"))
+})

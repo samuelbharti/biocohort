@@ -13,6 +13,10 @@
       "$ref": "#/$defs/names"
     },
     "unique_by": { "$ref": "#/$defs/unique_by" },
+    "allow_duplicates": {
+      "description": "Allows a sample id to repeat within an assay. Off by default.",
+      "type": "boolean"
+    },
     "species": {
       "description": "Fills a species column when the manifest has none.",
       "type": "string",

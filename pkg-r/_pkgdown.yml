@@ -112,6 +112,7 @@ reference:
   - write_manifest
   - cohort_save
   - cohort_read
+  - cohort_upgrade
 - title: Analysis registry
   desc: Register and list analyses
   contents:
