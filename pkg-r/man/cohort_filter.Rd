@@ -41,8 +41,10 @@ data or a translation result computed for the full set of subjects.
 \description{
 Filters a cohort's subject table and sample map together, so the result
 stays a valid \link{Cohort}. Any loaded analysis table that has a \code{subject_id}
-column is filtered to match. A table whose registered spec has
-\code{level = "sample"} is also filtered to the kept samples by \code{sample_id}.
+column is filtered to match. A table keyed by sample is also filtered to
+the kept samples by \code{sample_id}: one whose registered spec has
+\code{level = "sample"}, or one whose \code{sample_id} values are all sample ids of
+the cohort. A \code{sample_id} column that holds other values is left alone.
 A lazy arrow table from \code{load_analysis(lazy = TRUE)} is filtered by
 \code{subject_id} without a read. The registry and paths are kept as they are.
 }
