@@ -3,7 +3,7 @@
 ``` r
 
 library(biocohort)
-#> biocohort version 0.2.0
+#> biocohort version 0.2.0.9000
 #> Cohort Objects for Subjects and Samples in Omics Studies
 #> Documentation: https://www.samuelbharti.com/biocohort/
 ```
