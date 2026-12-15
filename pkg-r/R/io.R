@@ -516,6 +516,7 @@ cohort_read <- function(path) {
   }
 
   cohort <- .rename_old_qc_cols(.fill_missing_props(wrapper$cohort))
+  cohort <- .upgrade_registry(cohort)
   validate_cohort(cohort)
   cohort
 }
@@ -529,6 +530,24 @@ cohort_read <- function(path) {
       attr(cohort, nm) <- S7::prop(defaults, nm)
     }
   }
+  cohort
+}
+
+# Specs saved by biocohort 0.1.x name the pair roles tumor_role and
+# normal_role. Move them to role_a and role_b, the names used now.
+.upgrade_registry <- function(cohort) {
+  registry <- lapply(cohort@registry, function(spec) {
+    if (is.null(attr(spec, "role_a", exact = TRUE))) {
+      attr(spec, "role_a") <- attr(spec, "tumor_role", exact = TRUE) %||%
+        "tumor"
+      attr(spec, "role_b") <- attr(spec, "normal_role", exact = TRUE) %||%
+        "normal"
+      attr(spec, "tumor_role") <- NULL
+      attr(spec, "normal_role") <- NULL
+    }
+    spec
+  })
+  attr(cohort, "registry") <- registry
   cohort
 }
 

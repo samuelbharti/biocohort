@@ -225,8 +225,8 @@ test_that("load_analysis warns and returns empty tables when no unit matches", {
     path_template = "{root}/{pair_id}.csv",
     root_key = "root",
     reader = "read.csv",
-    tumor_role = "case",
-    normal_role = "control"
+    role_a = "case",
+    role_b = "control"
   )
   expect_warning(res <- load_analysis(coh, no_pair), "pair")
   expect_equal(nrow(res$files), 0)
@@ -254,8 +254,8 @@ test_that("load_analysis pairs with the spec roles and separator", {
     path_template = "{root}/{pair_id}.csv",
     root_key = "wgs_root",
     reader = "read.csv",
-    tumor_role = "case",
-    normal_role = "control",
+    role_a = "case",
+    role_b = "control",
     pair_sep = "_vs_"
   )
   write_rows(root, "C1_vs_B1.csv", seqnames = "chr1", start = 1, end = 9)

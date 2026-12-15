@@ -50,15 +50,16 @@ subjects with at least one sample of that assay. A sample-level spec
 enumerates every sample of that assay in \code{sample_map}, so a sample removed
 by \code{\link[=cohort_qc]{cohort_qc()}} gives no unit and a flagged sample still does. A
 pair-level spec calls
-\code{\link[=sample_pairs]{sample_pairs()}} with the spec's \code{assay}, \code{tumor_role}, \code{normal_role}, and
+\code{\link[=sample_pairs]{sample_pairs()}} with the spec's \code{assay}, \code{role_a}, \code{role_b}, and
 \code{pair_sep}. When no subject, sample, or pair matches, the function warns
 and returns empty tables. Two units that resolve to the same file are an
 error, since the file would be read once per unit under different keys.
 
 Path tokens supported: \code{{root}} (from \code{cohort@paths[[root_key]]}),
 \code{{subject_id}}, for sample-level specs \code{{sample_id}} and \code{{role}} (only
-when the sample has a role), and for pair-level specs \code{{tumor_sample_id}},
-\code{{normal_sample_id}}, \code{{pair_id}} (derived via \code{\link[=sample_pairs]{sample_pairs()}}). Missing
+when the sample has a role), and for pair-level specs \code{{sample_id_a}},
+\code{{sample_id_b}}, \code{{pair_id}} (derived via \code{\link[=sample_pairs]{sample_pairs()}}). The old
+tokens \code{{tumor_sample_id}} and \code{{normal_sample_id}} still work. Missing
 files are skipped (with a warning) and recorded in \code{files}, so loading is
 never silently partial.
 

@@ -85,7 +85,7 @@ read:
 
 Tumor and normal **pairs** are not stored in `sample_map`. Derive them on
 demand with `sample_pairs()`, which builds a `pair_id` of
-`{tumor_sample_id}__{normal_sample_id}`, for example `"wes_T101__wes_N101"`.
+`{sample_id_a}__{sample_id_b}`, for example `"wes_T101__wes_N101"`.
 
 ## Object names
 

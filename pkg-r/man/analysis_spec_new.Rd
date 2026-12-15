@@ -17,9 +17,11 @@ analysis_spec_new(
   feature_type = NA_character_,
   gene_col = NA_character_,
   id_type = NA_character_,
-  tumor_role = "tumor",
-  normal_role = "normal",
-  pair_sep = "__"
+  role_a = "tumor",
+  role_b = "normal",
+  pair_sep = "__",
+  tumor_role = NULL,
+  normal_role = NULL
 )
 }
 \arguments{
@@ -33,7 +35,7 @@ sample, and pair units are enumerated from the samples with this assay.}
 \item{level}{Character scalar for the granularity at which the analysis
 produces results. Must be one of \code{"subject"} (one result per subject),
 \code{"sample"} (one result per sample of \code{assay}),
-\code{"pair"} (one result per tumor/normal pair, see \code{\link[=sample_pairs]{sample_pairs()}}), or
+\code{"pair"} (one result per pair of samples, see \code{\link[=sample_pairs]{sample_pairs()}}), or
 \code{"cohort"} (a single result for the whole cohort). Required.}
 
 \item{format}{Character scalar for file format (e.g., "rds", "tsv", "txt").
@@ -45,8 +47,8 @@ Optional, defaults to NA.}
 
 \item{path_template}{Character scalar for templated file path. Supports
 tokens: \code{{root}} (from \code{root_key}), \code{{subject_id}}, the sample tokens
-\code{{sample_id}} and \code{{role}}, and the pair tokens \code{{tumor_sample_id}},
-\code{{normal_sample_id}}, \code{{pair_id}} (from \code{\link[=sample_pairs]{sample_pairs()}}). Optional,
+\code{{sample_id}} and \code{{role}}, and the pair tokens \code{{sample_id_a}},
+\code{{sample_id_b}}, \code{{pair_id}} (from \code{\link[=sample_pairs]{sample_pairs()}}). Optional,
 defaults to NA.}
 
 \item{root_key}{Character scalar for key in cohort@paths to use as \code{{root}}.
@@ -81,17 +83,20 @@ used when \code{feature_type = "gene"}. Defaults to NA (treated as \code{"gene"}
 of \code{"symbol"}, \code{"entrez"}, \code{"ensembl"}. Defaults to NA (treated as
 \code{"symbol"}).}
 
-\item{tumor_role}{Character scalar naming the sample role on the tumor (or
-case) side of a pair. Passed to \code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}.
-Default \code{"tumor"}.}
+\item{role_a}{Character scalar naming the sample role on the first side
+of a pair, such as the tumor or the case. Passed to \code{\link[=sample_pairs]{sample_pairs()}}
+for \code{level = "pair"}. Default \code{"tumor"}.}
 
-\item{normal_role}{Character scalar naming the sample role on the normal (or
-control) side of a pair. Passed to \code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}.
-Default \code{"normal"}.}
+\item{role_b}{Character scalar naming the sample role on the second side
+of a pair, such as the normal or the control. Passed to
+\code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}. Default \code{"normal"}.}
 
 \item{pair_sep}{Character scalar placed between the two sample ids in
 \code{pair_id}. Passed to \code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}. Default
 \code{"__"}.}
+
+\item{tumor_role, normal_role}{Deprecated names of \code{role_a} and \code{role_b}.
+They still work in this release, with a warning.}
 }
 \value{
 An AnalysisSpec object with validated fields.
@@ -112,7 +117,7 @@ This constructor validates that:
 pair specs
 \item \code{feature_type}, if given, is one of "interval" or "gene"
 \item \code{id_type}, if given, is one of "symbol", "entrez", "ensembl"
-\item \code{tumor_role}, \code{normal_role}, and \code{pair_sep} are non-empty strings
+\item \code{role_a}, \code{role_b}, and \code{pair_sep} are non-empty strings
 }
 }
 \examples{
@@ -150,8 +155,8 @@ spec_cc <- analysis_spec_new(
   level = "pair",
   path_template = "{root}/{pair_id}.csv",
   root_key = "wgs_root",
-  tumor_role = "case",
-  normal_role = "control",
+  role_a = "case",
+  role_b = "control",
   pair_sep = "_vs_"
 )
 

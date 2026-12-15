@@ -94,20 +94,20 @@ test_that("analysis_spec_new reads positional arguments in the documented order"
 
 test_that("analysis_spec_new stores pair roles and separator", {
   spec <- analysis_spec_new(name = "a", assay = "wes", level = "pair")
-  expect_equal(spec@tumor_role, "tumor")
-  expect_equal(spec@normal_role, "normal")
+  expect_equal(spec@role_a, "tumor")
+  expect_equal(spec@role_b, "normal")
   expect_equal(spec@pair_sep, "__")
 
   custom <- analysis_spec_new(
     name = "a",
     assay = "wes",
     level = "pair",
-    tumor_role = "case",
-    normal_role = "control",
+    role_a = "case",
+    role_b = "control",
     pair_sep = "_vs_"
   )
-  expect_equal(custom@tumor_role, "case")
-  expect_equal(custom@normal_role, "control")
+  expect_equal(custom@role_a, "case")
+  expect_equal(custom@role_b, "control")
   expect_equal(custom@pair_sep, "_vs_")
 })
 
@@ -150,8 +150,8 @@ test_that("analysis_spec_new names the failing string argument", {
   expect_error(bad(format = ""), "format")
   expect_error(bad(reader = ""), "reader")
   expect_error(bad(path_template = ""), "path_template")
-  expect_error(bad(tumor_role = ""), "tumor_role")
-  expect_error(bad(normal_role = ""), "normal_role")
+  expect_error(bad(role_a = ""), "role_a")
+  expect_error(bad(role_b = ""), "role_b")
   expect_error(bad(pair_sep = ""), "pair_sep")
 })
 
