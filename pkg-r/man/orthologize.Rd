@@ -23,7 +23,7 @@ directly when the cohort has one species, or resolved per analysis
 (and, for an analysis with a \code{subject_id} column, per subject) when it
 has more than one. Give it explicitly to override inference.}
 
-\item{...}{Strategy-specific arguments. For a \strong{feature table}:
+\item{...}{Strategy-specific arguments. For a feature table:
 \itemize{
 \item \code{strategy}: \code{"liftover"} (coordinate features; see \code{\link[=liftover_intervals]{liftover_intervals()}})
 or \code{"ortholog"} (gene features; see \code{\link[=ortholog_genes]{ortholog_genes()}}).
@@ -33,7 +33,7 @@ or \code{"ortholog"} (gene features; see \code{\link[=ortholog_genes]{ortholog_g
 \item plus backend arguments such as \code{gene_col}/\code{id_type} for orthologs.
 }
 
-For a \strong{Cohort}:
+For a Cohort:
 \itemize{
 \item \code{chain}: chain-file path used for any \code{feature_type = "interval"}
 analysis. A cohort translated from more than one source species can

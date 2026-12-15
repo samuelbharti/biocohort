@@ -20,7 +20,7 @@ unique across the whole cohort. When a sample id repeats across assays
 an error, since one input row would match two samples.}
 
 \item{by}{Character scalar naming the sample id column to join on.
-Default \code{"sample_id"}. For a data.frame, this must be a column of
+Default \code{"sample_id"}. For a data.frame, this is a column of
 \code{object}. For a \code{SummarizedExperiment} or a \code{Seurat} object, \code{by} names
 the column of \code{samples(cohort, with_subjects = TRUE)} to match against
 (see \code{col}).}

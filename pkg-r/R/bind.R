@@ -5,8 +5,8 @@
 #' to place several studies of different people side by side.
 #'
 #' @param ... Two or more named [Cohort] objects, for example
-#'   `seq = cohort_seq, clinic = cohort_clinic`. The names must be unique.
-#'   Each name is written to a `source` column.
+#'   `seq = cohort_seq, clinic = cohort_clinic`. Each cohort needs a unique
+#'   name, and each name is written to a `source` column.
 #' @param links Optional data frame that maps the subject ids of each cohort
 #'   to one id per person, with the columns `cohort` (a name from `...`),
 #'   `from` (the id in that cohort), and `subject_id` (the new id). Every
@@ -28,10 +28,10 @@
 #' id from `links` when a row names it, and keeps its old id otherwise.
 #'
 #' The rules:
-#' - Sample ids must be unique within an assay across the cohorts. One
-#'   sample id may appear in two assays, as `unique_by` in
+#' - A sample id that repeats within an assay across the cohorts is an
+#'   error. One sample id may appear in two assays, as `unique_by` in
 #'   [validate_manifest()] allows.
-#' - Two subjects of one cohort must not get the same new id. With
+#' - Two subjects of one cohort cannot get the same new id. With
 #'   `separate = TRUE`, no new id may appear in two cohorts either.
 #' - When one person is in two cohorts, their subject rows are merged. A
 #'   missing value is no conflict and the given value fills it. Two
@@ -39,8 +39,8 @@
 #' - `sample_map` gets a `source` column with the cohort name. A cohort that
 #'   already has a `source` column is an error.
 #' - The QC, derive, and corrections logs are stacked with a `source` column.
-#' - Registered and loaded analyses, and contrasts, keep their names. A name used in two
-#'   cohorts is an error. So is a path name with two different values.
+#' - Registered and loaded analyses, and contrasts, keep their names. A name
+#'   used in two cohorts is an error. So is a path name with two different values.
 #' - Column dictionaries are stacked. A column described two different ways
 #'   is an error.
 #' - The cache starts empty.
@@ -169,9 +169,9 @@ cohort_bind <- function(..., links = NULL, separate = FALSE, study = NULL) {
   }
 }
 
-# Two subjects of one cohort must not get the same new id, or they would
-# merge into one person. With `across = TRUE` (separate people), no new id
-# may appear in two cohorts either.
+# Error when two subjects of one cohort get the same new id, since they
+# would merge into one person. With `across = TRUE` (separate people), a new
+# id in two cohorts is an error too.
 .check_new_ids <- function(cohorts, maps, across) {
   new_ids <- lapply(names(cohorts), function(nm) {
     maps[[nm]](cohorts[[nm]]@subject_tbl$subject_id)

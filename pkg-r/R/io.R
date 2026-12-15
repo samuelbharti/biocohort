@@ -28,7 +28,7 @@
 #'   `sample_map`, and `completeness_tbl`.
 #'
 #' @details
-#' The file must be in long format with one row per sample. See
+#' The file is in long format, with one row per sample. See
 #' [validate_manifest()] for the required columns and the full validation
 #' rules. Reading an Excel file needs the \pkg{readxl} package.
 #'
@@ -581,7 +581,7 @@ cohort_read <- function(path) {
 #' [validate_manifest()] for validation and structuring.
 #'
 #' @param path Character scalar with file path to a CSV manifest file.
-#'   Path must exist and the file must be readable.
+#'   The file needs to exist and be readable.
 #' @param ... Additional named arguments passed to [readr::read_csv()],
 #'   such as `col_types`, `skip`, `comment`, etc.
 #' @param allow_duplicates Logical. If `TRUE`, a repeated `sample_id` is

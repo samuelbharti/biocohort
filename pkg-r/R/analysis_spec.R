@@ -1,14 +1,14 @@
 #' S7 AnalysisSpec class
 #'
-#' An immutable S7 class for defining analysis specifications in a Cohort.
-#' AnalysisSpec objects describe how to locate, read, and interpret analysis
-#' output files with templated paths and standardized readers.
+#' An S7 class that records where one analysis writes its files (one per
+#' subject, sample, pair, or contrast, or one for the whole cohort) and how to
+#' read them back. A [Cohort] keeps its specs in `cohort@registry`.
 #'
 #' @param name Character scalar for unique analysis name (key in registry).
 #' @param assay Character scalar for the assay label, spelled as in the
 #'   cohort's `sample_map` (e.g., "wes", "wgs", "scrna"). Required.
 #' @param level Character scalar for the granularity at which the analysis
-#'   produces results. Must be one of:
+#'   produces results. One of:
 #'   - `"subject"`: one result per subject.
 #'   - `"sample"`: one result per sample of the spec's assay.
 #'   - `"pair"`: one result per pair of samples (tumor and normal, case and
@@ -23,31 +23,31 @@
 #'   Optional. [analysis_spec_new()] fills it from the `path_template`
 #'   extension. NA when unknown.
 #' @param description Character scalar for human-readable description of the
-#'   analysis. Optional, defaults to NA.
+#'   analysis. Defaults to NA.
 #' @param path_template Character scalar for templated path to analysis output.
 #'   Supports substitution tokens: `{root}` (from `root_key`), `{subject_id}`,
 #'   the sample tokens `{sample_id}` and `{role}` (for `level = "sample"`),
-#'   and the pair tokens `{sample_id_a}`, `{sample_id_b}`, `{pair_id}`
-#'   (the latter three supplied by [sample_pairs()] for `level = "pair"`).
+#'   the pair tokens `{sample_id_a}`, `{sample_id_b}`, `{pair_id}`
+#'   (the latter three supplied by [sample_pairs()] for `level = "pair"`),
+#'   and the contrast token `{contrast_id}` (for `level = "contrast"`).
 #'   The old pair tokens `{tumor_sample_id}` and `{normal_sample_id}` still
-#'   work in this release.
-#'   Optional, defaults to NA.
+#'   work in this release. Defaults to NA.
 #' @param root_key Character scalar for key in cohort@paths list to use as
 #'   the `{root}` template value (e.g., "msi_root", "sig_root", "wes_root").
-#'   Optional, defaults to NA.
+#'   Defaults to NA.
 #' @param reader Character scalar for function name to read files matching
 #'   this spec (e.g., "readr::read_tsv", "read.csv"). Optional.
 #'   [analysis_spec_new()] fills it from `format`. NA when unknown.
-#' @param key_cols Character vector of column names that must be present in
-#'   the loaded analysis table. [load_analysis()] checks them after reading.
+#' @param key_cols Character vector of column names that the loaded analysis
+#'   table needs to have. [load_analysis()] checks them after reading.
 #'   Optional. [analysis_spec_new()] fills it by `level`.
-#' @param feature_type Optional character scalar declaring how this analysis's
+#' @param feature_type Character scalar declaring how this analysis's
 #'   features translate across species in [translate()]: `"interval"`
-#'   (liftover) or `"gene"` (ortholog mapping). Optional, defaults to NA.
-#' @param gene_col Optional character scalar naming the gene-identifier column
-#'   for `feature_type = "gene"`. Optional, defaults to NA.
-#' @param id_type Optional gene identifier type for `feature_type = "gene"`:
-#'   `"symbol"`, `"entrez"`, or `"ensembl"`. Optional, defaults to NA.
+#'   (liftover) or `"gene"` (ortholog mapping). Defaults to NA.
+#' @param gene_col Character scalar naming the gene id column for
+#'   `feature_type = "gene"`. Defaults to NA.
+#' @param id_type Gene id type for `feature_type = "gene"`: `"symbol"`,
+#'   `"entrez"`, or `"ensembl"`. Defaults to NA.
 #' @param role_a Character scalar naming the sample role on the first side
 #'   of a pair. Used for `level = "pair"`. Default `"tumor"`.
 #' @param role_b Character scalar naming the sample role on the second side
@@ -253,18 +253,18 @@ AnalysisSpec <- S7::new_class(
 
 #' Create an AnalysisSpec object
 #'
-#' Constructs an AnalysisSpec object that defines how to locate, read, and
-#' interpret a specific analysis output. Validates all required fields and
-#' fills `format`, `reader`, and `key_cols` with defaults when they are not
-#' given.
+#' Builds an [AnalysisSpec]: where one analysis writes its files (one per
+#' subject, sample, pair, or contrast, or one for the whole cohort) and how
+#' to read them back. Checks the fields and fills `format`, `reader`, and
+#' `key_cols` with defaults when they are not given.
 #'
-#' @param name Character scalar for unique analysis name. Must be at least
-#'   1 character long. Serves as key in the cohort registry.
+#' @param name Character scalar with the analysis name, at least one
+#'   character long. It is the key in the cohort registry.
 #' @param assay Character scalar for the assay label, spelled as in the
 #'   cohort's `sample_map` (e.g., "wes", "wgs", "scrna"). Required. Subject,
 #'   sample, and pair units are enumerated from the samples with this assay.
 #' @param level Character scalar for the granularity at which the analysis
-#'   produces results. Must be one of `"subject"` (one result per subject),
+#'   produces results. One of `"subject"` (one result per subject),
 #'   `"sample"` (one result per sample of `assay`),
 #'   `"pair"` (one result per pair of samples, see [sample_pairs()]),
 #'   `"contrast"` (one result per registered contrast, see
@@ -291,8 +291,8 @@ AnalysisSpec <- S7::new_class(
 #'   `format = "parquet_dataset"` for a folder.
 #'   [load_analysis()] errors when neither the spec nor its `reader` argument
 #'   names a reader.
-#' @param key_cols Character vector of column names that must be present in
-#'   the loaded table. Optional. Defaults by `level`: `"subject_id"` for
+#' @param key_cols Character vector of column names that the loaded table
+#'   needs to have. Optional. Defaults by `level`: `"subject_id"` for
 #'   subject, `c("subject_id", "sample_id")` for sample,
 #'   `c("subject_id", "pair_id")` for pair, `"contrast_id"` for contrast,
 #'   and none for cohort. Every level but cohort needs at least one key
@@ -302,9 +302,9 @@ AnalysisSpec <- S7::new_class(
 #'   `"interval"` (coordinate features, translated by liftover) or `"gene"`
 #'   (gene-level features, translated by ortholog mapping). Defaults to NA
 #'   (analysis is skipped by cohort-level translation).
-#' @param gene_col Optional character scalar naming the gene-identifier column,
+#' @param gene_col Optional character scalar naming the gene id column,
 #'   used when `feature_type = "gene"`. Defaults to NA (treated as `"gene"`).
-#' @param id_type Optional gene identifier type for `feature_type = "gene"`: one
+#' @param id_type Optional gene id type for `feature_type = "gene"`: one
 #'   of `"symbol"`, `"entrez"`, `"ensembl"`. Defaults to NA (treated as
 #'   `"symbol"`).
 #' @param role_a Character scalar naming the sample role on the first side
@@ -327,10 +327,9 @@ AnalysisSpec <- S7::new_class(
 #' @details
 #' This constructor validates that:
 #' - `name` and `assay` are non-empty strings
-#' - `level` is one of: "subject", "sample", "pair", "cohort"
+#' - `level` is one of: "subject", "sample", "pair", "contrast", "cohort"
 #' - `format` and `reader`, if given, are non-empty strings
-#' - `key_cols` is a character vector, non-empty for subject, sample, and
-#'   pair specs
+#' - `key_cols` is a character vector, non-empty for every level but cohort
 #' - `feature_type`, if given, is one of "interval" or "gene"
 #' - `id_type`, if given, is one of "symbol", "entrez", "ensembl"
 #' - `role_a`, `role_b`, and `pair_sep` are non-empty strings

@@ -18,9 +18,9 @@
 #' @return A `TranslationResult` object with the given properties.
 #'
 #' @details
-#' Construct these via [liftover_intervals()] or [translate()] rather than
-#' directly. Access the pieces with `result@mapped`, `result@unmapped`, and
-#' [translation_stats()].
+#' Build these with [liftover_intervals()], [ortholog_genes()], or
+#' [translate()] instead of calling the constructor directly. Access the
+#' pieces with `result@mapped`, `result@unmapped`, and [translation_stats()].
 #'
 #' @examples
 #' # Built by hand here to show the shape; translate() builds them for you.

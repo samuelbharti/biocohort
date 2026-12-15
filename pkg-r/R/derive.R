@@ -1,8 +1,9 @@
 #' Derive a column from cutoffs on an existing numeric column
 #'
 #' Bins an existing numeric column into named groups at one or more cutoff
-#' values, and writes the result as a new column, so a rule like "early
-#' onset is 120 days or under" is a value you pass in, not code you write.
+#' values, and writes the result as a new column. A rule such as "early onset
+#' is 120 days or under" is passed in the `cutoffs` argument, and the derive
+#' log records it. [derive_log()] returns that log.
 #'
 #' @param cohort A [Cohort] object.
 #' @param name Character scalar naming the new column.
@@ -10,7 +11,7 @@
 #'   numeric-coercible) column to bin.
 #' @param cutoffs A named numeric vector. Sorted internally, so the order
 #'   given does not matter. See Details for how names become bins. A name
-#'   must not contain `|`, which the saved derive log uses between cutoffs.
+#'   cannot contain `|`, which the saved derive log uses between cutoffs.
 #' @param level One of `"subject"` or `"sample"`: whether `from` and `name`
 #'   act on `subject_tbl` or `sample_map`. No default.
 #'
@@ -23,17 +24,17 @@
 #' name, in which case that bin is fully covered.
 #'
 #' So `cutoffs = c(early_onset = 120)` gives two groups: `"early_onset"` for
-#' values at or under 120, and `NA` above it, a legitimate pattern when only
-#' the named group matters. To cover every value, name the top bin too:
-#' `cutoffs = c(early_onset = 120, late_onset = Inf)`. More than one real
-#' cutoff works the same way, at no extra cost.
+#' values at or under 120, and `NA` above it, which fits a study where only
+#' the named group is of interest. To cover every value, name the top bin
+#' too: `cutoffs = c(early_onset = 120, late_onset = Inf)`. More than one
+#' real cutoff works the same way.
 #'
 #' A value in `from` that is not already missing but fails to parse as
 #' numeric is an error naming the offending ids, never a silent `NA`. A
 #' value that was already missing stays `NA` in the derived column.
 #'
-#' `name` must not be a column of the other level's table, since the two
-#' tables are joined into one manifest by [write_manifest()] and
+#' A `name` that is a column of the other level's table is an error, since
+#' the two tables are joined into one manifest by [write_manifest()] and
 #' [samples()].
 #'
 #' Re-deriving with the same `name` overwrites the column, the same way
@@ -119,9 +120,9 @@ cohort_derive <- function(cohort, name, from, cutoffs, level) {
   S7::set_props(cohort, derived = dplyr::bind_rows(cohort@derived, log_row))
 }
 
-#' Read a cohort's derived-column log
+#' Read a cohort's derive log
 #'
-#' A thin, named accessor for `cohort@derived`, the provenance every
+#' A thin, named accessor for `cohort@derived`, the derive log that every
 #' [cohort_derive()] call appends to.
 #'
 #' @param cohort A [Cohort] object.
@@ -162,8 +163,8 @@ derive_log <- function(cohort) {
   }
 }
 
-# Coerce `raw` to numeric and bin it, erroring when a non-missing value
-# fails to parse rather than turning it into a silent NA.
+# Coerce `raw` to numeric and bin it. A non-missing value that fails to
+# parse is an error, never a silent NA.
 .derive_column <- function(raw, cutoffs, from, level, tbl) {
   numeric_x <- suppressWarnings(as.numeric(raw))
   was_missing <- is.na(raw) | (is.character(raw) & !nzchar(trimws(raw)))

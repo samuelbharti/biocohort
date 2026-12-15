@@ -1,34 +1,32 @@
 ---
-name: Bug Report
+name: Bug report
 about: Report a bug or unexpected behavior
 title: ""
 labels: bug
 assignees: ""
 ---
 
-## Description
-Brief description of the bug.
+## Problem
 
-## Steps to Reproduce
-1. Load data: ...
-2. Create object: ...
-3. Expected behavior: ...
-4. Actual behavior: ...
+What happened, and what you expected instead.
 
-## Example Code
+## Reprex
+
+A small example that shows the bug, with synthetic data only. Never paste a
+real manifest or patient data.
+
 ```r
-# Minimal reproducible example
 library(biocohort)
 
-# Code that triggers the bug
 ```
 
-## Environment
-- biocohort version:
-- R version:
-- OS:
+## Error
 
-## Error Message
 ```
-Copy full error message here
+Paste the full error or warning here.
 ```
+
+## Session info
+
+Paste the output of `sessionInfo()`, or name the biocohort version, the R
+version, and the operating system.

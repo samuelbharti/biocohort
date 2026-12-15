@@ -1,16 +1,14 @@
 #' Register an analysis specification in a cohort
 #'
-#' Registers an AnalysisSpec in a Cohort's registry, enabling standardized
-#' access and discovery of analysis specifications. Returns a new Cohort object
-#' with the spec added (immutable update pattern).
+#' Adds `spec` to `cohort@registry` under `spec@name`, replacing a spec of
+#' the same name, and returns the new cohort.
 #'
 #' @param cohort A Cohort object to update.
 #' @param spec An AnalysisSpec object to register. The spec name is used as
 #'   the registry key.
 #'
-#' @return A new Cohort object with the spec added to the registry.
-#'   If a spec with the same name already exists, it is replaced. Note that this
-#'   follows the immutable S7 pattern: the original cohort is not modified.
+#' @return A new Cohort object with the spec in its registry. S7 objects are
+#'   copied on change, so the cohort passed in keeps its old registry.
 #'
 #' @details
 #' Validates that:
@@ -18,7 +16,6 @@
 #' - `spec` is an AnalysisSpec object
 #'
 #' @examples
-#' # Create a cohort
 #' study <- study_new(study_id = "STUDY001", title = "My Study")
 #' manifest <- data.frame(
 #'   subject_id = c("S1", "S1", "S2", "S2"),
@@ -63,21 +60,20 @@ analysis_register <- function(cohort, spec) {
   new_registry <- cohort@registry
   new_registry[[spec@name]] <- spec
 
-  # Return a new cohort with the updated registry. The input is unchanged.
   S7::set_props(cohort, registry = new_registry)
 }
 
 #' List registered analysis specifications
 #'
 #' Returns a tibble with one row per registered AnalysisSpec in a Cohort.
-#' Summarizes key metadata for quick inspection of available analyses.
 #'
 #' @param cohort A Cohort object.
 #'
 #' @return A tibble with the following columns:
 #'   - `name`: Analysis name (chr)
 #'   - `assay`: Assay type (chr)
-#'   - `level`: Data level: "subject", "sample", "pair", or "cohort" (chr)
+#'   - `level`: Data level: "subject", "sample", "pair", "contrast", or
+#'     "cohort" (chr)
 #'   - `format`: File format (chr)
 #'   - `reader`: Reader function name (chr)
 #'   - `root_key`: Optional root path key (chr)
@@ -86,13 +82,11 @@ analysis_register <- function(cohort, spec) {
 #' these columns.
 #'
 #' @details
-#' The returned tibble includes only the most essential metadata fields
-#' for discovery and filtering. Use [analysis_spec()] to retrieve the
-#' full AnalysisSpec object including description, path_template, and
-#' key_cols.
+#' The tibble holds six of the spec fields. Use [analysis_spec()] to retrieve
+#' the full AnalysisSpec object, including `description`, `path_template`,
+#' and `key_cols`.
 #'
 #' @examples
-#' # Create and register specs
 #' study <- study_new(study_id = "STUDY001", title = "My Study")
 #' manifest <- data.frame(
 #'   subject_id = c("S1", "S1", "S2", "S2"),
@@ -180,9 +174,8 @@ analysis_list <- function(cohort) {
 
 #' Retrieve an analysis specification from registry
 #'
-#' Retrieves a fully-specified AnalysisSpec object from a Cohort's registry
-#' by name. Useful for accessing all properties of a registered analysis
-#' (description, path_template, key_cols, etc.).
+#' Returns the AnalysisSpec registered in a Cohort under `name`, with all its
+#' properties (`description`, `path_template`, `key_cols`, and the rest).
 #'
 #' @param cohort A Cohort object.
 #' @param name Character scalar with the name of the AnalysisSpec to retrieve.
@@ -190,10 +183,10 @@ analysis_list <- function(cohort) {
 #' @return The AnalysisSpec object if found.
 #'
 #' @details
-#' Raises an informative error if the spec name is not found in the registry.
+#' A name that is not in the registry is an error. The error lists the names
+#' the registry does have.
 #'
 #' @examples
-#' # Create and register a spec
 #' study <- study_new(study_id = "STUDY001", title = "My Study")
 #' manifest <- data.frame(
 #'   subject_id = c("S1", "S1", "S2", "S2"),
@@ -220,7 +213,6 @@ analysis_list <- function(cohort) {
 #'
 #' cohort_with_spec <- analysis_register(cohort, spec)
 #'
-#' # Retrieve the spec
 #' retrieved_spec <- analysis_spec(cohort_with_spec, "somatic_vars")
 #' print(retrieved_spec@reader)  # "read_tsv"
 #'

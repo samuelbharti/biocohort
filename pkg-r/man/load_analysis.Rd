@@ -7,8 +7,9 @@
 load_analysis(cohort, spec, reader = NULL, checksum = FALSE, lazy = FALSE)
 }
 \arguments{
-\item{cohort}{A \link{Cohort} providing \code{paths} (for \code{{root}}), subjects, and the
-sample map (for subject, sample, and pair enumeration).}
+\item{cohort}{A \link{Cohort} providing \code{paths} (for \code{{root}}), subjects, the
+sample map (for subject, sample, and pair enumeration), and the
+registered contrasts (for contrast enumeration).}
 
 \item{spec}{An \link{AnalysisSpec} or the name of one registered in \code{cohort}.}
 
@@ -39,10 +40,10 @@ modified time of the files in it, and no checksum.
 }
 \description{
 Resolves an \link{AnalysisSpec}'s \code{path_template} for each unit implied by its
-\code{level} (one file per subject, per sample, per pair, or one for the whole
-cohort), reads the existing files with the spec's \code{reader}, and row-binds
-them into a single feature table annotated with provenance keys
-(\code{subject_id}, and \code{sample_id} or \code{pair_id}).
+\code{level} (one file per subject, sample, pair, or contrast, or one for the
+whole cohort), reads the existing files with the spec's \code{reader}, and
+row-binds them into a single feature table annotated with provenance keys
+(\code{subject_id} with \code{sample_id} or \code{pair_id}, or \code{contrast_id}).
 }
 \details{
 Units follow the spec's \code{assay}. A subject-level spec enumerates only the
@@ -51,17 +52,19 @@ enumerates every sample of that assay in \code{sample_map}, so a sample removed
 by \code{\link[=cohort_qc]{cohort_qc()}} gives no unit and a flagged sample still does. A
 pair-level spec calls
 \code{\link[=sample_pairs]{sample_pairs()}} with the spec's \code{assay}, \code{role_a}, \code{role_b}, and
-\code{pair_sep}. When no subject, sample, or pair matches, the function warns
-and returns empty tables. Two units that resolve to the same file are an
-error, since the file would be read once per unit under different keys.
+\code{pair_sep}. A contrast-level spec has one unit per contrast registered in
+the cohort. When no subject, sample, pair, or contrast matches, the
+function warns and returns empty tables. Two units that resolve to the
+same file are an error, since the file would be read once per unit under
+different keys.
 
 Path tokens supported: \code{{root}} (from \code{cohort@paths[[root_key]]}),
 \code{{subject_id}}, for sample-level specs \code{{sample_id}} and \code{{role}} (only
-when the sample has a role), and for pair-level specs \code{{sample_id_a}},
-\code{{sample_id_b}}, \code{{pair_id}} (derived via \code{\link[=sample_pairs]{sample_pairs()}}). The old
-tokens \code{{tumor_sample_id}} and \code{{normal_sample_id}} still work. Missing
-files are skipped (with a warning) and recorded in \code{files}, so loading is
-never silently partial.
+when the sample has a role), for pair-level specs \code{{sample_id_a}},
+\code{{sample_id_b}}, \code{{pair_id}} (derived via \code{\link[=sample_pairs]{sample_pairs()}}), and for
+contrast-level specs \code{{contrast_id}}. The old tokens \code{{tumor_sample_id}}
+and \code{{normal_sample_id}} still work. Missing files are skipped (with a
+warning) and recorded in \code{files}, so loading is never silently partial.
 
 The unit keys are written into every loaded row. When a file already has
 a key column, such as its own \code{sample_id}, and a value differs from the
@@ -69,9 +72,9 @@ unit key, the file's values are kept in \code{file_sample_id} (and so on) and
 the function warns.
 
 The reader comes from the \code{reader} argument, else from the spec. The
-function errors when neither names one. After each file is read, the spec's
-\code{key_cols} must be present in the table (the provenance keys count), or the
-function errors and names the missing columns.
+function errors when neither names one. After each file is read, the
+function checks that the table has the spec's \code{key_cols} (the provenance
+keys count), and errors naming any missing column.
 
 A table larger than memory, such as variant calls kept as a parquet folder,
 can load lazily. With \code{lazy = TRUE} and \code{format = "parquet_dataset"}, the
@@ -79,8 +82,8 @@ data is an arrow Dataset: \code{key_cols} are checked against its column names
 and nothing is read until \code{dplyr::collect()}. \code{\link[=cohort_filter]{cohort_filter()}} filters a
 lazy arrow table by \code{subject_id} and it stays lazy. A lazy table holds a
 handle to files on disk, so it does not survive \code{\link[=cohort_save]{cohort_save()}}. Files per
-subject, sample, or pair cannot load lazily, because each file would need
-its key columns added without a read.
+subject, sample, pair, or contrast cannot load lazily, because each file
+would need its key columns added without a read.
 }
 \examples{
 # Write a per-subject CSV, then load it.

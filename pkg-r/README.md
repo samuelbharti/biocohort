@@ -10,13 +10,12 @@
 <!-- badges: end -->
 
 biocohort keeps the subjects, samples, and analysis outputs of a study in
-one validated object. Species and assays are values in the data, not
-columns or classes, so the same functions work for any organism and any
-omics assay.
+one validated object. Species and assay are ordinary values in the data, so
+the same functions work for any organism and any omics assay.
 
-Bioconductor already has `MultiAssayExperiment` for lining up data that is
-already loaded. biocohort sits one step earlier, before anything is loaded: the
-manifest, the file paths, the sample sheet, and the record of every manual fix.
+Bioconductor's `MultiAssayExperiment` lines up data that is already loaded.
+biocohort works one step earlier, before anything is loaded: the manifest, the
+file paths, the sample sheet, and the record of each manual fix.
 
 ## Installation
 
@@ -40,8 +39,8 @@ install.packages("biocohort", repos = "https://samuelbharti.r-universe.dev")
 
 ## Quick start
 
-A manifest is one long-format table, one row per sample. Four columns carry
-the shape of the study: `subject_id`, `assay`, `sample_id`, `role`. Every
+A manifest is one long-format table, one row per sample. Four columns give
+the study its structure: `subject_id`, `assay`, `sample_id`, and `role`. Every
 other column is metadata.
 
 ```csv
@@ -79,47 +78,30 @@ id_cols <- data.frame(
 long <- manifest_from_wide(wide_table, id_cols)
 ```
 
-## What it does
+## Functions
 
-- **Read a manifest.** `read_manifest()` reads CSV, TSV, or Excel, always as
-  text, so an id like `007` keeps its leading zero. `validate_manifest()`
-  checks it and splits subject-level columns from sample-level ones.
-- **Hold a cohort.** `cohort_new()` builds a `Cohort`: one table of
-  subjects, one long table of samples, an optional `Study`, and a registry
-  of analyses.
-- **Read it back.** `subjects()`, `samples()`, `completeness()`, and
-  `sample_pairs()` return plain tibbles. `cohort_filter()` keeps a subset
-  and stays valid.
-- **Flag or drop for QC.** `cohort_qc()` flags or drops subjects or samples
-  with a required reason. `qc_log()` reads the audit trail, which survives
-  later `cohort_filter()` calls.
-- **Group and contrast.** `cohort_groups()` groups subjects by one or more
-  columns. `cohort_contrasts()` enumerates every pairwise contrast between
-  those groups.
-- **Derive a column from cutoffs.** `cohort_derive()` bins an existing
-  numeric column at named cutoffs, so a cutoff is a value passed in, not
-  code. `derive_log()` reads its provenance.
-- **Write files for other tools.** `sample_sheet()` writes the sample list
-  a pipeline expects. `as_coldata()` and `join_metadata()` carry cohort
-  metadata into a `SummarizedExperiment`, a Seurat object, or a data frame.
-- **Track analysis outputs.** `analysis_spec_new()` and `load_analysis()`
-  resolve a path template per subject or pair, read the files, and record
-  which ones were found.
-- **Keep a record of manual fixes.** `apply_corrections()` applies a table
-  of documented overrides to a manifest and keeps an audit trail, instead
-  of a value changing quietly inside a script.
-- **Translate across species.** `translate()` moves a feature table across
-  genome builds or species, through a liftover or an ortholog backend.
-- **Keep a study in one file.** `read_study_yaml()` builds a cohort from a
-  YAML file that names the study, the manifest, the paths, and the
-  registered analyses.
+| Task | Functions |
+|---|---|
+| Read and check a manifest | `read_manifest()` reads CSV, TSV, or Excel as text, so `007` keeps its leading zero, and stacks several files into one. `validate_manifest()` splits subject columns from sample columns. `manifest_problems()` lists every problem as a table. |
+| Build and read a cohort | `cohort_new()`, `subjects()`, `samples()`, `completeness()`, `sample_pairs()`. Each accessor returns a tibble. |
+| Subset and combine | `cohort_filter()` keeps a subset and every table in step. `cohort_bind()` combines two or more cohorts. |
+| Quality control | `cohort_qc()` flags or drops subjects or samples with a reason, and `qc_log()` lists each call. |
+| Groups and contrasts | `cohort_groups()` and `cohort_contrasts()` list groups and every pairwise comparison. `contrast_new()` and `contrast_register()` keep the comparisons a study declared. |
+| Derived columns | `cohort_derive()` bins a numeric column at named cutoffs and records the cutoffs in the derive log, which `derive_log()` returns. |
+| Column types | A column dictionary, set in `cohort_new()` and read with `cohort_dictionary()`, gives a column a type, label, unit, and allowed values. |
+| Manual fixes | `apply_corrections()` applies a table of overrides, each with a reason, and `corrections_log()` lists what changed. |
+| Pipeline input | `sample_sheet()` writes the sample sheet a pipeline reads, and `check_paths()` checks that its files exist. |
+| Analysis outputs | `analysis_spec_new()` describes where an analysis writes one file per subject, sample, pair, contrast, or the whole cohort. `load_analyses()` reads them back, and `analysis_files()` lists each file with its size and modified time. |
+| Other analysis objects | `as_coldata()` and `join_metadata()` hand cohort metadata to a `SummarizedExperiment`, a Seurat object, or a data frame. |
+| Cross-species translation | `translate()` moves a feature table across genome builds or species: liftover for coordinates, ortholog mapping for genes. |
+| One file per study | `read_study_yaml()` and `write_study_yaml()` keep a study as a YAML file, which a JSON Schema describes, and CSV files for the manifest and the logs. |
 
 ## Documentation
 
 The package website includes:
 
 - **[Get started](https://www.samuelbharti.com/biocohort/articles/biocohort.html)**: a manifest, a cohort, and a sample sheet, end to end.
-- **[Glossary](https://www.samuelbharti.com/biocohort/articles/glossary.html)**: key terms and definitions.
+- **[Glossary](https://www.samuelbharti.com/biocohort/articles/glossary.html)**: the terms the package uses, such as subject, sample map, and pair.
 - **[Naming conventions](https://www.samuelbharti.com/biocohort/articles/naming-conventions.html)**: standard column, object, and file names.
 
 ## Contributing

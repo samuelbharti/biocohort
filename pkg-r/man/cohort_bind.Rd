@@ -8,8 +8,8 @@ cohort_bind(..., links = NULL, separate = FALSE, study = NULL)
 }
 \arguments{
 \item{...}{Two or more named \link{Cohort} objects, for example
-\verb{seq = cohort_seq, clinic = cohort_clinic}. The names must be unique.
-Each name is written to a \code{source} column.}
+\verb{seq = cohort_seq, clinic = cohort_clinic}. Each cohort needs a unique
+name, and each name is written to a \code{source} column.}
 
 \item{links}{Optional data frame that maps the subject ids of each cohort
 to one id per person, with the columns \code{cohort} (a name from \code{...}),
@@ -41,10 +41,10 @@ id from \code{links} when a row names it, and keeps its old id otherwise.
 
 The rules:
 \itemize{
-\item Sample ids must be unique within an assay across the cohorts. One
-sample id may appear in two assays, as \code{unique_by} in
+\item A sample id that repeats within an assay across the cohorts is an
+error. One sample id may appear in two assays, as \code{unique_by} in
 \code{\link[=validate_manifest]{validate_manifest()}} allows.
-\item Two subjects of one cohort must not get the same new id. With
+\item Two subjects of one cohort cannot get the same new id. With
 \code{separate = TRUE}, no new id may appear in two cohorts either.
 \item When one person is in two cohorts, their subject rows are merged. A
 missing value is no conflict and the given value fills it. Two
@@ -52,8 +52,8 @@ different given values are an error.
 \item \code{sample_map} gets a \code{source} column with the cohort name. A cohort that
 already has a \code{source} column is an error.
 \item The QC, derive, and corrections logs are stacked with a \code{source} column.
-\item Registered and loaded analyses, and contrasts, keep their names. A name used in two
-cohorts is an error. So is a path name with two different values.
+\item Registered and loaded analyses, and contrasts, keep their names. A name
+used in two cohorts is an error. So is a path name with two different values.
 \item Column dictionaries are stacked. A column described two different ways
 is an error.
 \item The cache starts empty.

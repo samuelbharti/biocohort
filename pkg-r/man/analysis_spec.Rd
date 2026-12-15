@@ -15,15 +15,14 @@ analysis_spec(cohort, name)
 The AnalysisSpec object if found.
 }
 \description{
-Retrieves a fully-specified AnalysisSpec object from a Cohort's registry
-by name. Useful for accessing all properties of a registered analysis
-(description, path_template, key_cols, etc.).
+Returns the AnalysisSpec registered in a Cohort under \code{name}, with all its
+properties (\code{description}, \code{path_template}, \code{key_cols}, and the rest).
 }
 \details{
-Raises an informative error if the spec name is not found in the registry.
+A name that is not in the registry is an error. The error lists the names
+the registry does have.
 }
 \examples{
-# Create and register a spec
 study <- study_new(study_id = "STUDY001", title = "My Study")
 manifest <- data.frame(
   subject_id = c("S1", "S1", "S2", "S2"),
@@ -50,7 +49,6 @@ spec <- analysis_spec_new(
 
 cohort_with_spec <- analysis_register(cohort, spec)
 
-# Retrieve the spec
 retrieved_spec <- analysis_spec(cohort_with_spec, "somatic_vars")
 print(retrieved_spec@reader)  # "read_tsv"
 

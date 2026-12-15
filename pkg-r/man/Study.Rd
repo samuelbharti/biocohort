@@ -18,30 +18,29 @@ Study(
 )
 }
 \arguments{
-\item{study_id}{Character scalar for study identifier. Unique within a project.}
+\item{study_id}{Character scalar with the study id.}
 
-\item{title}{Character scalar for study name/title.}
+\item{title}{Character scalar with the study name or title.}
 
-\item{description}{Character scalar for longer description of study purpose,
-design, or protocols. Optional.}
+\item{description}{Character scalar with a longer description of the study
+purpose, design, or protocols. Defaults to \code{NA}.}
 
-\item{hypotheses}{Character vector of research hypotheses. Accepts multiple
-hypotheses. Optional.}
+\item{hypotheses}{Character vector of research hypotheses. Defaults to
+none.}
 
-\item{aims}{Character vector of specific research aims. Accepts multiple aims.
-Optional.}
+\item{aims}{Character vector of research aims. Defaults to none.}
 
 \item{assays}{Character vector of assay types used (e.g., "wes", "scrna").
-Optional.}
+Defaults to none.}
 
 \item{genome_builds}{Named list mapping species to genome build versions,
 e.g. \code{list(rat = "rn7", mouse = "mm39", human = "hg38")}. Any species
-name and any build string are accepted. Optional.}
+name and any build string are accepted. Defaults to an empty list.}
 
 \item{created_at}{POSIXct timestamp for creation. Defaults to the time the
 object is built.}
 
-\item{tags}{Character vector of arbitrary tags for categorization. Optional.}
+\item{tags}{Character vector of tags for categorization. Defaults to none.}
 
 \item{extra}{A named list of free-form metadata, such as a license or a
 citation. The package stores it and never reads it. Defaults to an empty
@@ -51,9 +50,9 @@ list.}
 A \code{Study} object with the given properties.
 }
 \description{
-An immutable S7 class for storing project-level metadata for a study.
-Study objects provide high-level context and configuration for cohorts
-and analyses, for any organism and any omics assay.
+An S7 class for the project-level metadata of a study: its id, title,
+aims, assays, genome builds, and similar fields. Any organism and any omics
+assay are allowed. A \link{Cohort} holds one Study, or none, in \code{cohort@study}.
 }
 \details{
 Use \code{\link[=study_new]{study_new()}} to construct Study objects with immediate validation.
@@ -83,5 +82,5 @@ study@assays # empty until set
 }
 \seealso{
 \code{\link[=study_new]{study_new()}} for object construction,
-\link{Cohort} for combining studies with subject data
+\link{Cohort} for the object that holds a Study with its subject data
 }

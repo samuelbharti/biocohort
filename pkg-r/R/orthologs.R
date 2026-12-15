@@ -7,8 +7,9 @@ NULL
 #' Register a gene-ortholog backend
 #'
 #' Adds a named ortholog backend so it can be selected by name in
-#' [ortholog_genes()]. A backend performs gene-level cross-species mapping; this
-#' pluggable design mirrors the liftover backends used for coordinate features.
+#' [ortholog_genes()]. A backend maps genes from one species to another. The
+#' package registers `"babelgene"` on load, and it is the default. Any
+#' function with the signature described under `fn` can be registered.
 #'
 #' @param name Character scalar naming the backend.
 #' @param fn A function with signature
@@ -73,31 +74,31 @@ ortholog_backends <- function() {
 
 #' Map gene-level features to orthologs in another species
 #'
-#' Translates gene-level features (a table with a gene-identifier column) from
-#' one species to another via a pluggable ortholog backend. Returns a
+#' Translates gene-level features (a table with a gene id column) from one
+#' species to another via a registered ortholog backend. Returns a
 #' [TranslationResult] retaining both mapped and unmapped rows, so loss is
 #' explicit.
 #'
-#' @param features A data.frame or tibble with one column of gene identifiers
+#' @param features A data.frame or tibble with one column of gene ids
 #'   (`gene_col`). Other columns (e.g. expression values) are preserved on the
 #'   `mapped` rows alongside the new `ortholog` column.
 #' @param from,to Character scalars naming the source and target species (e.g.
 #'   `"human"`, `"mouse"`, `"rat"`). Both required.
-#' @param gene_col Name of the column in `features` holding gene identifiers.
+#' @param gene_col Name of the column in `features` holding gene ids.
 #'   Defaults to `"gene"`.
-#' @param id_type Identifier type: one of `"symbol"`, `"entrez"`, `"ensembl"`.
+#' @param id_type Id type: one of `"symbol"`, `"entrez"`, `"ensembl"`.
 #' @param backend Either the name of a registered backend (see
 #'   [ortholog_backends()]) or a backend function. Defaults to `"babelgene"`.
 #' @param ... Additional arguments passed to the backend.
 #'
 #' @return A [TranslationResult]. `mapped` contains the input columns plus an
-#'   `ortholog` column with target-species identifiers (one input gene may yield
+#'   `ortholog` column with target-species ids (one input gene may yield
 #'   multiple ortholog rows).
 #'
 #' @details
 #' Ortholog mapping is many-to-many in general: a gene may have zero, one, or
-#' several orthologs. Inspect [translation_stats()] and the `unmapped` table
-#' rather than assuming one-to-one correspondence.
+#' several orthologs. Check [translation_stats()] and the `unmapped` table
+#' instead of assuming a one-to-one match.
 #'
 #' @examples
 #' features <- data.frame(
@@ -193,7 +194,7 @@ ortholog_genes <- function(
 #' @param from,to Source and target species (e.g. `"human"`, `"mouse"`,
 #'   `"rat"`). babelgene is human-centric, so model-to-model mappings (e.g.
 #'   rat-to-mouse) are routed through human.
-#' @param gene_col Name of the gene-identifier column.
+#' @param gene_col Name of the gene id column.
 #' @param id_type One of `"symbol"`, `"entrez"`, `"ensembl"`.
 #' @param cache Optional path to a TSV file caching prior lookups. When
 #'   given, a gene already in the file is read from there instead of

@@ -253,11 +253,11 @@ NULL
   )
 }
 
-# Write the unit keys (subject_id, sample_id, pair_id) into every row of a
-# loaded file. A key column the file already has is replaced; when its
-# values differ from the unit key, they are kept as text in file_<key> and a
-# warning names the file, so an identifier is never changed in silence. Text
-# keeps the column one type when files of one analysis bind.
+# Write the unit keys (subject_id, sample_id, pair_id, contrast_id) into
+# every row of a loaded file. A key column the file already has is replaced;
+# when its values differ from the unit key, they are kept as text in
+# file_<key> and a warning names the file, so an id is never changed in
+# silence. Text keeps the column one type when files of one analysis bind.
 .add_unit_keys <- function(data, keys, path) {
   for (k in names(keys)) {
     if (k %in% names(data)) {
@@ -298,13 +298,14 @@ NULL
 #' Load an analysis's feature table from disk
 #'
 #' Resolves an [AnalysisSpec]'s `path_template` for each unit implied by its
-#' `level` (one file per subject, per sample, per pair, or one for the whole
-#' cohort), reads the existing files with the spec's `reader`, and row-binds
-#' them into a single feature table annotated with provenance keys
-#' (`subject_id`, and `sample_id` or `pair_id`).
+#' `level` (one file per subject, sample, pair, or contrast, or one for the
+#' whole cohort), reads the existing files with the spec's `reader`, and
+#' row-binds them into a single feature table annotated with provenance keys
+#' (`subject_id` with `sample_id` or `pair_id`, or `contrast_id`).
 #'
-#' @param cohort A [Cohort] providing `paths` (for `{root}`), subjects, and the
-#'   sample map (for subject, sample, and pair enumeration).
+#' @param cohort A [Cohort] providing `paths` (for `{root}`), subjects, the
+#'   sample map (for subject, sample, and pair enumeration), and the
+#'   registered contrasts (for contrast enumeration).
 #' @param spec An [AnalysisSpec] or the name of one registered in `cohort`.
 #' @param reader Optional reader override: a function, or a `"fun"`/`"pkg::fun"`
 #'   name. Defaults to the spec's `reader`.
@@ -333,17 +334,19 @@ NULL
 #' by [cohort_qc()] gives no unit and a flagged sample still does. A
 #' pair-level spec calls
 #' [sample_pairs()] with the spec's `assay`, `role_a`, `role_b`, and
-#' `pair_sep`. When no subject, sample, or pair matches, the function warns
-#' and returns empty tables. Two units that resolve to the same file are an
-#' error, since the file would be read once per unit under different keys.
+#' `pair_sep`. A contrast-level spec has one unit per contrast registered in
+#' the cohort. When no subject, sample, pair, or contrast matches, the
+#' function warns and returns empty tables. Two units that resolve to the
+#' same file are an error, since the file would be read once per unit under
+#' different keys.
 #'
 #' Path tokens supported: `{root}` (from `cohort@paths[[root_key]]`),
 #' `{subject_id}`, for sample-level specs `{sample_id}` and `{role}` (only
-#' when the sample has a role), and for pair-level specs `{sample_id_a}`,
-#' `{sample_id_b}`, `{pair_id}` (derived via [sample_pairs()]). The old
-#' tokens `{tumor_sample_id}` and `{normal_sample_id}` still work. Missing
-#' files are skipped (with a warning) and recorded in `files`, so loading is
-#' never silently partial.
+#' when the sample has a role), for pair-level specs `{sample_id_a}`,
+#' `{sample_id_b}`, `{pair_id}` (derived via [sample_pairs()]), and for
+#' contrast-level specs `{contrast_id}`. The old tokens `{tumor_sample_id}`
+#' and `{normal_sample_id}` still work. Missing files are skipped (with a
+#' warning) and recorded in `files`, so loading is never silently partial.
 #'
 #' The unit keys are written into every loaded row. When a file already has
 #' a key column, such as its own `sample_id`, and a value differs from the
@@ -351,9 +354,9 @@ NULL
 #' the function warns.
 #'
 #' The reader comes from the `reader` argument, else from the spec. The
-#' function errors when neither names one. After each file is read, the spec's
-#' `key_cols` must be present in the table (the provenance keys count), or the
-#' function errors and names the missing columns.
+#' function errors when neither names one. After each file is read, the
+#' function checks that the table has the spec's `key_cols` (the provenance
+#' keys count), and errors naming any missing column.
 #'
 #' A table larger than memory, such as variant calls kept as a parquet folder,
 #' can load lazily. With `lazy = TRUE` and `format = "parquet_dataset"`, the
@@ -361,8 +364,8 @@ NULL
 #' and nothing is read until `dplyr::collect()`. [cohort_filter()] filters a
 #' lazy arrow table by `subject_id` and it stays lazy. A lazy table holds a
 #' handle to files on disk, so it does not survive [cohort_save()]. Files per
-#' subject, sample, or pair cannot load lazily, because each file would need
-#' its key columns added without a read.
+#' subject, sample, pair, or contrast cannot load lazily, because each file
+#' would need its key columns added without a read.
 #'
 #' @examples
 #' # Write a per-subject CSV, then load it.
@@ -497,7 +500,7 @@ load_analysis <- function(
   list(data = data, files = files)
 }
 
-# The shape of a file manifest with no rows.
+# The shape of a files table with no rows.
 .empty_files <- function() {
   tibble::tibble(
     path = character(),
@@ -542,17 +545,16 @@ load_analysis <- function(
 #'
 #' Loads the feature table for each registered [AnalysisSpec] (via
 #' [load_analysis()]) and returns a new [Cohort] with `analyses` populated. The
-#' per-analysis file manifests are stored in the cohort cache and retrievable
-#' with [analysis_files()]. This is the step that takes a cohort from *paths* to
-#' *loaded feature tables*, ready for [translate()].
+#' files table of each analysis is stored in the cohort cache, and
+#' [analysis_files()] returns it.
 #'
 #' @param cohort A [Cohort] with registered specs (see [analysis_register()]).
 #' @param analyses Optional character vector restricting which registered
 #'   analyses to load. Defaults to all that have a `path_template`.
 #' @param readers Optional named list of reader overrides, keyed by analysis
 #'   name (each a function or `"pkg::fun"` name).
-#' @param checksum Logical. Passed to [load_analysis()]. When `TRUE`, the
-#'   file tables that [analysis_files()] returns hold a SHA-256 checksum per
+#' @param checksum Logical. Passed to [load_analysis()]. When `TRUE`, each
+#'   files table that [analysis_files()] returns holds a SHA-256 checksum per
 #'   file.
 #' @param lazy Logical. Passed to [load_analysis()] for every analysis
 #'   loaded. Use `analyses` to load only the cohort-level ones lazily.
@@ -639,7 +641,7 @@ load_analyses <- function(
 
   new_cache <- cohort@cache
   # Replace only the analyses loaded now, so a load one analysis at a time
-  # keeps the file tables of the earlier loads.
+  # keeps the files tables of the earlier loads.
   loaded <- new_cache$loaded %||% list()
   loaded[names(manifests)] <- manifests
   new_cache$loaded <- loaded
@@ -647,9 +649,9 @@ load_analyses <- function(
   S7::set_props(cohort, analyses = new_analyses, cache = new_cache)
 }
 
-#' Retrieve analysis file manifests from a cohort
+#' Retrieve the files tables of a cohort's analyses
 #'
-#' After [load_analyses()], returns the per-analysis file manifests recorded
+#' After [load_analyses()], returns the files table of each analysis, recorded
 #' during loading: the resolved paths, whether each existed, and its size,
 #' modified time, and checksum. A report can keep this table to show which
 #' inputs changed between two runs.

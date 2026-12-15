@@ -1,25 +1,24 @@
 #' S7 Study class
 #'
-#' An immutable S7 class for storing project-level metadata for a study.
-#' Study objects provide high-level context and configuration for cohorts
-#' and analyses, for any organism and any omics assay.
+#' An S7 class for the project-level metadata of a study: its id, title,
+#' aims, assays, genome builds, and similar fields. Any organism and any omics
+#' assay are allowed. A [Cohort] holds one Study, or none, in `cohort@study`.
 #'
-#' @param study_id Character scalar for study identifier. Unique within a project.
-#' @param title Character scalar for study name/title.
-#' @param description Character scalar for longer description of study purpose,
-#'   design, or protocols. Optional.
-#' @param hypotheses Character vector of research hypotheses. Accepts multiple
-#'   hypotheses. Optional.
-#' @param aims Character vector of specific research aims. Accepts multiple aims.
-#'   Optional.
+#' @param study_id Character scalar with the study id.
+#' @param title Character scalar with the study name or title.
+#' @param description Character scalar with a longer description of the study
+#'   purpose, design, or protocols. Defaults to `NA`.
+#' @param hypotheses Character vector of research hypotheses. Defaults to
+#'   none.
+#' @param aims Character vector of research aims. Defaults to none.
 #' @param assays Character vector of assay types used (e.g., "wes", "scrna").
-#'   Optional.
+#'   Defaults to none.
 #' @param genome_builds Named list mapping species to genome build versions,
 #'   e.g. `list(rat = "rn7", mouse = "mm39", human = "hg38")`. Any species
-#'   name and any build string are accepted. Optional.
+#'   name and any build string are accepted. Defaults to an empty list.
 #' @param created_at POSIXct timestamp for creation. Defaults to the time the
 #'   object is built.
-#' @param tags Character vector of arbitrary tags for categorization. Optional.
+#' @param tags Character vector of tags for categorization. Defaults to none.
 #' @param extra A named list of free-form metadata, such as a license or a
 #'   citation. The package stores it and never reads it. Defaults to an empty
 #'   list.
@@ -52,7 +51,7 @@
 #' study@assays # empty until set
 #'
 #' @seealso [study_new()] for object construction,
-#'   [Cohort] for combining studies with subject data
+#'   [Cohort] for the object that holds a Study with its subject data
 #'
 #' @export
 Study <- S7::new_class(
@@ -114,22 +113,24 @@ Study <- S7::new_class(
 
 #' S7 Subject class
 #'
-#' An immutable S7 class for storing individual-level metadata in cross-species
-#' genomics studies. Subject objects represent individual animals or biological
-#' samples and are grouped into Cohort objects for collective analysis.
+#' An S7 class for the metadata of one subject: one organism in a study, of
+#' any species. A [Cohort] keeps its subjects as rows of `cohort@subject_tbl`.
+#' [subject()] reads one row as a Subject.
 #'
-#' @param subject_id Character scalar for unique subject identifier.
+#' @param subject_id Character scalar with the subject id.
 #' @param species Character scalar naming the species. Any value is allowed;
 #'   [subject_new()] stores it lower-cased.
-#' @param sex Character scalar for biological sex (e.g., "M", "F"). Optional.
-#' @param strain Character scalar for strain or breed designation. Optional.
+#' @param sex Character scalar for biological sex (e.g., "M", "F"). Defaults
+#'   to `NA`.
+#' @param strain Character scalar for strain or breed designation. Defaults
+#'   to `NA`.
 #' @param genotype Character scalar for genetic background or modification
-#'   (e.g., "WT", "KO"). Optional.
+#'   (e.g., "WT", "KO"). Defaults to `NA`.
 #' @param cohort Character scalar for cohort membership or treatment group.
-#'   Optional.
+#'   Defaults to `NA`.
 #' @param timepoint Character scalar for study timepoint or collection date.
-#'   Optional.
-#' @param notes Character scalar for free-form annotations. Optional.
+#'   Defaults to `NA`.
+#' @param notes Character scalar for free-form annotations. Defaults to `NA`.
 #'
 #' @return A `Subject` object with the given properties.
 #'
@@ -137,7 +138,6 @@ Study <- S7::new_class(
 #' Use [subject_new()] to construct Subject objects; it lower-cases `species`.
 #' Construction also validates that `subject_id` and `species` are present, so
 #' building a `Subject` any other way still enforces the two required fields.
-#' Individual subjects are typically read from a Cohort with [subject()].
 #'
 #' Access properties via the `@` operator:
 #' ```r
@@ -212,16 +212,17 @@ Subject <- S7::new_class(
 #' @param cache Named list used to memoize loaded analysis data. Cleared by
 #'   [cohort_filter()] on every structural change, since it holds state that
 #'   can always be recomputed. Defaults to an empty list.
-#' @param qc A tibble recording every [cohort_qc()] call (columns `scope`,
-#'   `id`, `action`, `reason`, `previous_status`, `timestamp`). Unlike
-#'   `cache`, this is a durable record and is not cleared by
+#' @param qc The QC log, a tibble recording every [cohort_qc()] call (columns
+#'   `scope`, `id`, `action`, `reason`, `previous_status`, `timestamp`).
+#'   Unlike `cache`, this is a durable record and is not cleared by
 #'   [cohort_filter()]. Defaults to an empty table.
-#' @param derived A tibble recording every [cohort_derive()] call (columns
-#'   `name`, `from`, `level`, `cutoffs`, `n_derived`, `n_na`, `timestamp`).
-#'   Durable in the same way as `qc`. Defaults to an empty table.
-#' @param corrections A tibble with the audit of the manifest corrections the
-#'   cohort was built from, in the shape [corrections_log()] returns. Durable
-#'   in the same way as `qc`. Defaults to an empty table.
+#' @param derived The derive log, a tibble recording every [cohort_derive()]
+#'   call (columns `name`, `from`, `level`, `cutoffs`, `n_derived`, `n_na`,
+#'   `timestamp`). Durable in the same way as `qc`. Defaults to an empty
+#'   table.
+#' @param corrections The corrections log of the manifest the cohort was
+#'   built from, in the shape [corrections_log()] returns. Durable in the
+#'   same way as `qc`. Defaults to an empty table.
 #' @param dictionary A tibble describing columns of `subject_tbl` and
 #'   `sample_map`: `column`, `type`, `label`, `unit`, and `values`. See
 #'   [cohort_dictionary()]. Defaults to an empty table.
@@ -249,9 +250,9 @@ Subject <- S7::new_class(
 #' cohort@analyses      # Stored analysis results
 #' cohort@registry      # Named list of AnalysisSpec objects
 #' cohort@cache         # Memoization cache
-#' cohort@qc            # QC audit log
-#' cohort@derived       # Derived-column provenance
-#' cohort@corrections   # Manifest corrections audit
+#' cohort@qc            # QC log
+#' cohort@derived       # Derive log
+#' cohort@corrections   # Corrections log
 #' cohort@dictionary    # Column types, labels, units, and allowed values
 #' cohort@contrasts     # Declared contrasts
 #' ```

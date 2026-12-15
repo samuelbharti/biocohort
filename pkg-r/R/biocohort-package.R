@@ -1,9 +1,9 @@
-#' biocohort: Subject and Sample Rosters for Omics Studies
+#' biocohort: Cohort Objects for Subjects and Samples in Omics Studies
 #'
 #' @description
 #' biocohort keeps the subjects, samples, and analysis outputs of a study in
 #' one validated object, called a `Cohort`. Species and assays are values in
-#' the data, not columns or classes, so the same functions work for a rat
+#' the `species` and `assay` columns, so the same functions work for a rat
 #' exome study, a mouse single-cell study, a proteomics study, or any other
 #' organism and assay.
 #'
@@ -24,20 +24,20 @@
 #' - [subject()] reads one subject as a `Subject` object.
 #' - [cohort_filter()] keeps a subset of subjects or assays and returns a
 #'   cohort that is still valid.
-#' - [sample_pairs()] derives tumor and normal pairs from `sample_map` on
-#'   demand, with configurable role labels.
+#' - [sample_pairs()] pairs the samples of any two roles, `role_a` and
+#'   `role_b`, within each subject and assay of `sample_map`.
 #'
 #' @section Quality control, groups, and derived columns:
 #'
 #' - [cohort_qc()] flags or drops subjects or samples, with a required
-#'   reason. [qc_log()] reads the audit trail every call appends to the
-#'   cohort, which survives later [cohort_filter()] calls.
+#'   reason. Every call adds to the QC log, which survives later
+#'   [cohort_filter()] calls. [qc_log()] reads it.
 #' - [cohort_groups()] groups a cohort's subjects by one or more columns.
 #'   [cohort_contrasts()] enumerates every pairwise contrast between those
 #'   groups, ready to filter one side against the other.
 #' - [cohort_derive()] bins an existing numeric column at named cutoffs and
-#'   writes the result as a new column, so a cutoff is a value passed in,
-#'   not code. [derive_log()] reads its provenance.
+#'   writes the result as a new column. The cutoffs are an argument, and the
+#'   derive log records them for every call. [derive_log()] reads it.
 #'
 #' @section Writing files for other tools:
 #'
@@ -54,15 +54,16 @@
 #' - [analysis_spec_new()] and [analysis_register()] describe where an
 #'   analysis writes its output and how to read it back.
 #' - [load_analysis()] and [load_analyses()] resolve the path for every
-#'   subject or pair, read the files, and record which ones were found.
+#'   subject, sample, pair, or contrast, or the one cohort-level path, read
+#'   the files, and record which ones were found.
 #'
 #' @section Cross-species translation:
 #'
 #' - [translate()] moves a feature table across genome builds or species.
 #'   Coordinate features go through a liftover backend
 #'   ([liftover_intervals()]). Gene features go through an ortholog backend
-#'   ([ortholog_genes()]). Both kinds of backend are pluggable through
-#'   [register_liftover_backend()] and [register_ortholog_backend()].
+#'   ([ortholog_genes()]). [register_liftover_backend()] and
+#'   [register_ortholog_backend()] add other backends.
 #'
 #' @section Configuration:
 #'
@@ -70,7 +71,8 @@
 #'   study, the manifest, the file paths, and the registered analyses.
 #'   [write_study_yaml()] writes one back.
 #' - [apply_corrections()] and [read_corrections()] apply documented
-#'   overrides to a manifest and keep an audit trail.
+#'   overrides to a manifest and record each one in the corrections log, an
+#'   audit trail that [corrections_log()] returns.
 #'
 #' @section Data tables:
 #'
@@ -91,6 +93,6 @@
 #' `vignette("glossary", package = "biocohort")` defines the terms used
 #' across the package.
 #' `vignette("naming-conventions", package = "biocohort")` lists the
-#' standard names for columns, objects, and files.
+#' column names, assay labels, sample id formats, and function names.
 #'
 "_PACKAGE"

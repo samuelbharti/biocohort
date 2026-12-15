@@ -4,11 +4,11 @@
 \name{biocohort-package}
 \alias{biocohort}
 \alias{biocohort-package}
-\title{biocohort: Subject and Sample Rosters for Omics Studies}
+\title{biocohort: Cohort Objects for Subjects and Samples in Omics Studies}
 \description{
 biocohort keeps the subjects, samples, and analysis outputs of a study in
 one validated object, called a \code{Cohort}. Species and assays are values in
-the data, not columns or classes, so the same functions work for a rat
+the \code{species} and \code{assay} columns, so the same functions work for a rat
 exome study, a mouse single-cell study, a proteomics study, or any other
 organism and assay.
 }
@@ -33,8 +33,8 @@ attaches optional project metadata (title, aims, genome builds).
 \item \code{\link[=subject]{subject()}} reads one subject as a \code{Subject} object.
 \item \code{\link[=cohort_filter]{cohort_filter()}} keeps a subset of subjects or assays and returns a
 cohort that is still valid.
-\item \code{\link[=sample_pairs]{sample_pairs()}} derives tumor and normal pairs from \code{sample_map} on
-demand, with configurable role labels.
+\item \code{\link[=sample_pairs]{sample_pairs()}} pairs the samples of any two roles, \code{role_a} and
+\code{role_b}, within each subject and assay of \code{sample_map}.
 }
 }
 
@@ -42,14 +42,14 @@ demand, with configurable role labels.
 
 \itemize{
 \item \code{\link[=cohort_qc]{cohort_qc()}} flags or drops subjects or samples, with a required
-reason. \code{\link[=qc_log]{qc_log()}} reads the audit trail every call appends to the
-cohort, which survives later \code{\link[=cohort_filter]{cohort_filter()}} calls.
+reason. Every call adds to the QC log, which survives later
+\code{\link[=cohort_filter]{cohort_filter()}} calls. \code{\link[=qc_log]{qc_log()}} reads it.
 \item \code{\link[=cohort_groups]{cohort_groups()}} groups a cohort's subjects by one or more columns.
 \code{\link[=cohort_contrasts]{cohort_contrasts()}} enumerates every pairwise contrast between those
 groups, ready to filter one side against the other.
 \item \code{\link[=cohort_derive]{cohort_derive()}} bins an existing numeric column at named cutoffs and
-writes the result as a new column, so a cutoff is a value passed in,
-not code. \code{\link[=derive_log]{derive_log()}} reads its provenance.
+writes the result as a new column. The cutoffs are an argument, and the
+derive log records them for every call. \code{\link[=derive_log]{derive_log()}} reads it.
 }
 }
 
@@ -72,7 +72,8 @@ as a file in a project instead of a script that rebuilds it each time.
 \item \code{\link[=analysis_spec_new]{analysis_spec_new()}} and \code{\link[=analysis_register]{analysis_register()}} describe where an
 analysis writes its output and how to read it back.
 \item \code{\link[=load_analysis]{load_analysis()}} and \code{\link[=load_analyses]{load_analyses()}} resolve the path for every
-subject or pair, read the files, and record which ones were found.
+subject, sample, pair, or contrast, or the one cohort-level path, read
+the files, and record which ones were found.
 }
 }
 
@@ -82,8 +83,8 @@ subject or pair, read the files, and record which ones were found.
 \item \code{\link[=translate]{translate()}} moves a feature table across genome builds or species.
 Coordinate features go through a liftover backend
 (\code{\link[=liftover_intervals]{liftover_intervals()}}). Gene features go through an ortholog backend
-(\code{\link[=ortholog_genes]{ortholog_genes()}}). Both kinds of backend are pluggable through
-\code{\link[=register_liftover_backend]{register_liftover_backend()}} and \code{\link[=register_ortholog_backend]{register_ortholog_backend()}}.
+(\code{\link[=ortholog_genes]{ortholog_genes()}}). \code{\link[=register_liftover_backend]{register_liftover_backend()}} and
+\code{\link[=register_ortholog_backend]{register_ortholog_backend()}} add other backends.
 }
 }
 
@@ -94,7 +95,8 @@ Coordinate features go through a liftover backend
 study, the manifest, the file paths, and the registered analyses.
 \code{\link[=write_study_yaml]{write_study_yaml()}} writes one back.
 \item \code{\link[=apply_corrections]{apply_corrections()}} and \code{\link[=read_corrections]{read_corrections()}} apply documented
-overrides to a manifest and keep an audit trail.
+overrides to a manifest and record each one in the corrections log, an
+audit trail that \code{\link[=corrections_log]{corrections_log()}} returns.
 }
 }
 
@@ -121,7 +123,7 @@ a cohort, and a sample sheet end to end.
 \code{vignette("glossary", package = "biocohort")} defines the terms used
 across the package.
 \code{vignette("naming-conventions", package = "biocohort")} lists the
-standard names for columns, objects, and files.
+column names, assay labels, sample id formats, and function names.
 }
 
 \seealso{

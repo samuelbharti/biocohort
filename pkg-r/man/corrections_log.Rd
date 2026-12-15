@@ -2,7 +2,7 @@
 % Please edit documentation in R/corrections.R
 \name{corrections_log}
 \alias{corrections_log}
-\title{Return the audit table of a corrected manifest or a cohort}
+\title{Return the corrections log of a corrected manifest or a cohort}
 \usage{
 corrections_log(x)
 }
@@ -16,12 +16,12 @@ corrected.
 }
 \description{
 For a manifest, reads the \code{"corrections"} attribute that
-\code{\link[=apply_corrections]{apply_corrections()}} sets. For a \link{Cohort}, returns the audit it was built
-with (see the \code{corrections} argument of \code{\link[=cohort_new]{cohort_new()}}).
+\code{\link[=apply_corrections]{apply_corrections()}} sets. For a \link{Cohort}, returns the corrections log it
+was built with (see the \code{corrections} argument of \code{\link[=cohort_new]{cohort_new()}}).
 }
 \details{
 \code{\link[=validate_manifest]{validate_manifest()}} builds new tables and drops the attribute. Pass
-\code{corrections_log(corrected)} to \code{\link[=cohort_new]{cohort_new()}} to keep the audit in the
+\code{corrections_log(corrected)} to \code{\link[=cohort_new]{cohort_new()}} to keep the log in the
 cohort. \code{\link[=read_study_yaml]{read_study_yaml()}} does this for you.
 }
 \examples{

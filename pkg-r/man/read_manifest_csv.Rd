@@ -8,7 +8,7 @@ read_manifest_csv(path, ..., allow_duplicates = FALSE)
 }
 \arguments{
 \item{path}{Character scalar with file path to a CSV manifest file.
-Path must exist and the file must be readable.}
+The file needs to exist and be readable.}
 
 \item{...}{Additional named arguments passed to \code{\link[readr:read_csv]{readr::read_csv()}},
 such as \code{col_types}, \code{skip}, \code{comment}, etc.}

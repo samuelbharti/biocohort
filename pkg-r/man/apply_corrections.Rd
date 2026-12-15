@@ -18,7 +18,7 @@ file.}
 }
 \value{
 The corrected manifest as a tibble. The \code{"corrections"} attribute
-holds the audit table, which \code{\link[=corrections_log]{corrections_log()}} returns.
+holds the corrections log, which \code{\link[=corrections_log]{corrections_log()}} returns.
 }
 \description{
 Applies a corrections table to a long-format manifest, one row per sample,
@@ -32,11 +32,11 @@ applied in order, so a later row can overwrite an earlier one for the same
 cell. A corrected column becomes character, and an \code{NA} value clears the
 cell.
 
-The audit table has one row per correction: \code{level}, \code{id}, \code{column},
+The corrections log has one row per correction: \code{level}, \code{id}, \code{column},
 \code{old_value}, \code{new_value}, \code{reason}, and \code{n_rows}, the number of manifest
 rows that changed. When the old values differ across those rows they are
 joined with \code{"; "}. Applying corrections to an already corrected manifest
-appends to the existing audit table.
+appends to the existing corrections log.
 
 The function errors when a required column of \code{corrections} is missing,
 when a level is not \code{"subject"} or \code{"sample"}, when an id is not in the

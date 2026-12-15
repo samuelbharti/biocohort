@@ -20,8 +20,8 @@ as_coldata(
 
 \item{samples}{Optional character vector of sample ids, in the order they
 should appear (matching, for example, the column order of a count
-matrix). Every id must be one of the cohort's samples for \code{assay};
-otherwise this errors and lists the ones it could not find.}
+matrix). An id that is not one of the cohort's samples for \code{assay} is
+an error, and the error lists the ids it could not find.}
 
 \item{rownames}{Character scalar naming the column to use as row names.
 Default \code{"sample_id"}.}

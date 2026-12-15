@@ -34,15 +34,14 @@ and unmapped VCF paths; \code{stats} records the number of unmapped records.
 }
 \description{
 Thin, experimental wrapper around \verb{CrossMap vcf}, which performs allele-aware
-variant liftover (updating the REF allele against the target genome and
-handling strand flips) -- something plain interval liftover does not do.
+variant liftover: it updates the REF allele against the target genome and
+handles strand flips. Plain interval liftover does neither.
 Requires CrossMap on the \code{PATH} and a target-genome FASTA.
 }
 \details{
-This function is experimental and intentionally minimal: it runs CrossMap and
-reports the produced paths and unmapped count rather than parsing variants
-into R. Parse the output VCF with your tool of choice (e.g.
-\code{VariantAnnotation}).
+This function is experimental. It runs CrossMap and reports the output
+paths and the unmapped count, and it does not parse variants into R. Read
+the output VCF with a tool such as \code{VariantAnnotation}.
 }
 \examples{
 \dontrun{

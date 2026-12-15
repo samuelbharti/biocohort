@@ -1,8 +1,9 @@
 #' Translate features (or a whole cohort) across species or assemblies
 #'
-#' The one entry point for cross-species translation. Coordinate features
-#' (variants, peaks, intervals) route to liftover, and gene-level features
-#' route to ortholog mapping. Given a [Cohort], it translates every
+#' `translate()` moves features across species and genome assemblies.
+#' Coordinate features (variants, peaks, intervals) route to liftover, and
+#' gene-level features route to ortholog mapping. Given a [Cohort], it
+#' translates every
 #' registered analysis according to its [AnalysisSpec] and returns a new,
 #' target-species cohort.
 #'
@@ -17,7 +18,7 @@
 #'   directly when the cohort has one species, or resolved per analysis
 #'   (and, for an analysis with a `subject_id` column, per subject) when it
 #'   has more than one. Give it explicitly to override inference.
-#' @param ... Strategy-specific arguments. For a **feature table**:
+#' @param ... Strategy-specific arguments. For a feature table:
 #'   - `strategy`: `"liftover"` (coordinate features; see [liftover_intervals()])
 #'     or `"ortholog"` (gene features; see [ortholog_genes()]).
 #'   - `chain`: chain-file path for `"liftover"`.
@@ -25,7 +26,7 @@
 #'     `"babelgene"` for ortholog).
 #'   - plus backend arguments such as `gene_col`/`id_type` for orthologs.
 #'
-#'   For a **Cohort**:
+#'   For a Cohort:
 #'   - `chain`: chain-file path used for any `feature_type = "interval"`
 #'     analysis. A cohort translated from more than one source species can
 #'     pass a named list instead, one chain per source species (e.g.
@@ -42,13 +43,12 @@
 #'   [translation_report()].
 #'
 #' @details
-#' This function is **experimental** while the API settles.
+#' This function is experimental while the API settles.
 #'
 #' Cohort-level translation keeps subjects and the sample map unchanged (the
 #' same biological subjects, viewed in another species' coordinate/gene space)
 #' and re-expresses each analysis's feature table. Analyses without a registered
-#' [AnalysisSpec] or without a `feature_type` are skipped with a warning rather
-#' than guessed at.
+#' [AnalysisSpec] or without a `feature_type` are skipped with a warning.
 #'
 #' When the source species is inferred per subject, the combined
 #' [TranslationResult] for that analysis carries `from` as a vector (one

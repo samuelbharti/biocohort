@@ -1,5 +1,6 @@
-# The three audit logs a cohort keeps (QC, derived columns, corrections), and
-# how write_study_yaml() and read_study_yaml() store them as CSV files.
+# The three logs a cohort keeps (the QC log, the derive log, and the
+# corrections log), and how write_study_yaml() and read_study_yaml() store
+# them as CSV files.
 
 # An empty log of each kind, the shape every stored log follows.
 .empty_log <- function(kind) {

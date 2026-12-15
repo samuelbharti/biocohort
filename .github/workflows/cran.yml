@@ -40,13 +40,13 @@ jobs:
     timeout-minutes: 90
     env:
       GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
-      # The whole reason this job exists. The pretest sets all four.
+      # These four turn on the incoming checks, as the pretest does.
       _R_CHECK_CRAN_INCOMING_: true
       _R_CHECK_CRAN_INCOMING_REMOTE_: true
       _R_CHECK_CRAN_INCOMING_CHECK_FILE_URIS_: true
       _R_CHECK_CRAN_INCOMING_USE_ASPELL_: true
-      # Bioconductor and babelgene are optional. The check must pass without
-      # them, so the suggested packages are not forced.
+      # Bioconductor and babelgene are optional. The check has to pass
+      # without them, so the suggested packages are not forced.
       _R_CHECK_FORCE_SUGGESTS_: false
     steps:
       - uses: actions/checkout@v7

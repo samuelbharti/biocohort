@@ -14,13 +14,13 @@ manifest_problems(
 )
 }
 \arguments{
-\item{manifest}{A data.frame or tibble in \strong{long format}, one row per
+\item{manifest}{A data.frame or tibble in long format, one row per
 sample. Required columns:
 \itemize{
 \item \code{subject_id} (character; coerced): subject the sample belongs to.
 \item \code{assay} (character; coerced): assay type, e.g. \code{"wgs"}, \code{"wes"},
 \code{"atac"}, \code{"bulk_rna"}, \code{"scrna"}.
-\item \code{sample_id} (character; coerced): unique sample identifier.
+\item \code{sample_id} (character; coerced): unique sample id.
 }
 
 Optional sample-level columns:
@@ -31,12 +31,12 @@ Optional sample-level columns:
 }
 
 Any remaining columns (e.g. \code{species}, \code{sex}, \code{strain}, \code{genotype},
-\code{cohort}, \code{timepoint}, \code{notes}) are treated as \strong{subject-level metadata},
-coerced to character, and must agree within a \code{subject_id} (see
+\code{cohort}, \code{timepoint}, \code{notes}) are treated as subject-level metadata,
+coerced to character, and have to agree within a \code{subject_id} (see
 \code{missing_is_conflict}).}
 
 \item{sample_cols}{Optional character vector naming additional columns to
-keep at the sample level (in \code{sample_map}) rather than treat as
+keep at the sample level (in \code{sample_map}) instead of treating them as
 subject-level metadata. Use it for a column that varies per sample but
 is not one of the columns \code{\link[=validate_manifest]{validate_manifest()}} already recognizes.}
 
@@ -52,7 +52,7 @@ rows hold a value in one row and a missing value in another is not a
 conflict: the given value fills the subject row. If \code{TRUE}, that is a
 conflict, as it was in biocohort 0.1.1.}
 
-\item{unique_by}{The columns that must identify a sample. \code{"sample_id"}
+\item{unique_by}{The columns that identify a sample. \code{"sample_id"}
 (default) means a sample id is unique across the whole manifest.
 \code{c("assay", "sample_id")} lets one sample id repeat across assays, for
 example the RNA and the protein sample of one draw, and still rejects a

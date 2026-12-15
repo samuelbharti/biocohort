@@ -30,7 +30,7 @@ AnalysisSpec(
 cohort's \code{sample_map} (e.g., "wes", "wgs", "scrna"). Required.}
 
 \item{level}{Character scalar for the granularity at which the analysis
-produces results. Must be one of:
+produces results. One of:
 \itemize{
 \item \code{"subject"}: one result per subject.
 \item \code{"sample"}: one result per sample of the spec's assay.
@@ -49,38 +49,38 @@ Optional. \code{\link[=analysis_spec_new]{analysis_spec_new()}} fills it from th
 extension. NA when unknown.}
 
 \item{description}{Character scalar for human-readable description of the
-analysis. Optional, defaults to NA.}
+analysis. Defaults to NA.}
 
 \item{path_template}{Character scalar for templated path to analysis output.
 Supports substitution tokens: \code{{root}} (from \code{root_key}), \code{{subject_id}},
 the sample tokens \code{{sample_id}} and \code{{role}} (for \code{level = "sample"}),
-and the pair tokens \code{{sample_id_a}}, \code{{sample_id_b}}, \code{{pair_id}}
-(the latter three supplied by \code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}).
+the pair tokens \code{{sample_id_a}}, \code{{sample_id_b}}, \code{{pair_id}}
+(the latter three supplied by \code{\link[=sample_pairs]{sample_pairs()}} for \code{level = "pair"}),
+and the contrast token \code{{contrast_id}} (for \code{level = "contrast"}).
 The old pair tokens \code{{tumor_sample_id}} and \code{{normal_sample_id}} still
-work in this release.
-Optional, defaults to NA.}
+work in this release. Defaults to NA.}
 
 \item{root_key}{Character scalar for key in cohort@paths list to use as
 the \code{{root}} template value (e.g., "msi_root", "sig_root", "wes_root").
-Optional, defaults to NA.}
+Defaults to NA.}
 
 \item{reader}{Character scalar for function name to read files matching
 this spec (e.g., "readr::read_tsv", "read.csv"). Optional.
 \code{\link[=analysis_spec_new]{analysis_spec_new()}} fills it from \code{format}. NA when unknown.}
 
-\item{key_cols}{Character vector of column names that must be present in
-the loaded analysis table. \code{\link[=load_analysis]{load_analysis()}} checks them after reading.
+\item{key_cols}{Character vector of column names that the loaded analysis
+table needs to have. \code{\link[=load_analysis]{load_analysis()}} checks them after reading.
 Optional. \code{\link[=analysis_spec_new]{analysis_spec_new()}} fills it by \code{level}.}
 
-\item{feature_type}{Optional character scalar declaring how this analysis's
+\item{feature_type}{Character scalar declaring how this analysis's
 features translate across species in \code{\link[=translate]{translate()}}: \code{"interval"}
-(liftover) or \code{"gene"} (ortholog mapping). Optional, defaults to NA.}
+(liftover) or \code{"gene"} (ortholog mapping). Defaults to NA.}
 
-\item{gene_col}{Optional character scalar naming the gene-identifier column
-for \code{feature_type = "gene"}. Optional, defaults to NA.}
+\item{gene_col}{Character scalar naming the gene id column for
+\code{feature_type = "gene"}. Defaults to NA.}
 
-\item{id_type}{Optional gene identifier type for \code{feature_type = "gene"}:
-\code{"symbol"}, \code{"entrez"}, or \code{"ensembl"}. Optional, defaults to NA.}
+\item{id_type}{Gene id type for \code{feature_type = "gene"}: \code{"symbol"},
+\code{"entrez"}, or \code{"ensembl"}. Defaults to NA.}
 
 \item{role_a}{Character scalar naming the sample role on the first side
 of a pair. Used for \code{level = "pair"}. Default \code{"tumor"}.}
@@ -100,9 +100,9 @@ list.}
 An \code{AnalysisSpec} object with the given properties.
 }
 \description{
-An immutable S7 class for defining analysis specifications in a Cohort.
-AnalysisSpec objects describe how to locate, read, and interpret analysis
-output files with templated paths and standardized readers.
+An S7 class that records where one analysis writes its files (one per
+subject, sample, pair, or contrast, or one for the whole cohort) and how to
+read them back. A \link{Cohort} keeps its specs in \code{cohort@registry}.
 }
 \details{
 Use \code{\link[=analysis_spec_new]{analysis_spec_new()}} to construct AnalysisSpec objects with immediate

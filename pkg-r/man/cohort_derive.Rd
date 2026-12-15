@@ -16,7 +16,7 @@ numeric-coercible) column to bin.}
 
 \item{cutoffs}{A named numeric vector. Sorted internally, so the order
 given does not matter. See Details for how names become bins. A name
-must not contain \code{|}, which the saved derive log uses between cutoffs.}
+cannot contain \code{|}, which the saved derive log uses between cutoffs.}
 
 \item{level}{One of \code{"subject"} or \code{"sample"}: whether \code{from} and \code{name}
 act on \code{subject_tbl} or \code{sample_map}. No default.}
@@ -26,8 +26,9 @@ A new \link{Cohort}.
 }
 \description{
 Bins an existing numeric column into named groups at one or more cutoff
-values, and writes the result as a new column, so a rule like "early
-onset is 120 days or under" is a value you pass in, not code you write.
+values, and writes the result as a new column. A rule such as "early onset
+is 120 days or under" is passed in the \code{cutoffs} argument, and the derive
+log records it. \code{\link[=derive_log]{derive_log()}} returns that log.
 }
 \details{
 Sort \code{cutoffs} by value. Bin \code{i} is everything up to and including
@@ -36,17 +37,17 @@ cutoff is \code{NA}, unless the highest cutoff is itself \code{Inf} with its own
 name, in which case that bin is fully covered.
 
 So \code{cutoffs = c(early_onset = 120)} gives two groups: \code{"early_onset"} for
-values at or under 120, and \code{NA} above it, a legitimate pattern when only
-the named group matters. To cover every value, name the top bin too:
-\code{cutoffs = c(early_onset = 120, late_onset = Inf)}. More than one real
-cutoff works the same way, at no extra cost.
+values at or under 120, and \code{NA} above it, which fits a study where only
+the named group is of interest. To cover every value, name the top bin
+too: \code{cutoffs = c(early_onset = 120, late_onset = Inf)}. More than one
+real cutoff works the same way.
 
 A value in \code{from} that is not already missing but fails to parse as
 numeric is an error naming the offending ids, never a silent \code{NA}. A
 value that was already missing stays \code{NA} in the derived column.
 
-\code{name} must not be a column of the other level's table, since the two
-tables are joined into one manifest by \code{\link[=write_manifest]{write_manifest()}} and
+A \code{name} that is a column of the other level's table is an error, since
+the two tables are joined into one manifest by \code{\link[=write_manifest]{write_manifest()}} and
 \code{\link[=samples]{samples()}}.
 
 Re-deriving with the same \code{name} overwrites the column, the same way

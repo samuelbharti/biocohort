@@ -153,7 +153,7 @@ test_that("load_analysis enumerates pairs only for the spec assay", {
     reader = "read.csv"
   )
   write_rows(root, "T1__N1.csv", seqnames = "chr1", start = 1, end = 9)
-  # No WGS file exists. The WES spec must not look for one.
+  # No WGS file exists. The WES spec does not look for one.
 
   expect_no_warning(res <- load_analysis(coh, spec))
   expect_equal(nrow(res$files), 1)

@@ -31,10 +31,10 @@ Defaults to an empty list.}
 \item{analyses}{Named list of analysis tables or other data objects.
 Defaults to an empty list.}
 
-\item{corrections}{Optional audit table of the corrections applied to the
-manifest, as \code{\link[=corrections_log]{corrections_log()}} returns it for a corrected manifest.
-Stored in the cohort, so the audit survives \code{\link[=validate_manifest]{validate_manifest()}}.
-Defaults to \code{NULL}, an empty audit.}
+\item{corrections}{Optional corrections log of the manifest, as
+\code{\link[=corrections_log]{corrections_log()}} returns it for a corrected manifest. Stored in the
+cohort, so the log survives \code{\link[=validate_manifest]{validate_manifest()}}. Defaults to \code{NULL},
+an empty log.}
 
 \item{dictionary}{Optional data frame describing columns of the two
 tables, with \code{column} and \code{type} and optionally \code{label}, \code{unit}, and

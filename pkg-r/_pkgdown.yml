@@ -6,14 +6,13 @@ destination: _site
 
 template:
   bootstrap: 5
-  # Light only, on purpose: the site's background is the same parchment as
-  # the hex logo's ground, so a dark-mode toggle would fight the palette
-  # rather than switch within it.
+  # Light only: the site's background is the parchment of the hex logo's
+  # ground, and a dark mode would need a second palette.
   light-switch: false
   bslib:
     # Taken from the logo, so the site and the hex are the same object.
-    # Aubergine is the ring color in the hex; moss and ochre are the two
-    # other strands, used sparingly rather than as the site's primary.
+    # Aubergine is the ring color in the hex. Moss and ochre, the two other
+    # strands, are left for small accents.
     bg: "#f3ecdd"
     fg: "#2a1a2d"
     primary: "#4b2e4f"
@@ -60,7 +59,7 @@ reference:
   desc: Package overview and entry point
   contents:
   - biocohort-package
-- title: Core Classes
+- title: Classes
   desc: S7 classes for study data structures
   contents:
   - Study
@@ -104,8 +103,8 @@ reference:
   contents:
   - cohort_derive
   - derive_log
-- title: IO Functions
-  desc: Read and write data
+- title: Reading and writing
+  desc: Read and write manifests and saved cohorts
   contents:
   - read_manifest
   - read_manifest_csv
@@ -113,14 +112,14 @@ reference:
   - write_manifest
   - cohort_save
   - cohort_read
-- title: Analysis Registry
+- title: Analysis registry
   desc: Register and list analyses
   contents:
   - analysis_register
   - analysis_list
   - analysis_spec
 - title: Validation
-  desc: Data validation functions
+  desc: Check a manifest or a cohort
   contents:
   - validate_manifest
   - manifest_problems

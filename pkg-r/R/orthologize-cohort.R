@@ -96,8 +96,8 @@ NULL
 # NULL means "infer". A single cohort species is used directly. More than
 # one species with no explicit `from` is resolved per analysis (see
 # .translate_analysis()), signaled here by returning NULL onward. An
-# explicit `from` not among the cohort's species is a warning, not an error:
-# the cohort's species record is a hint, not a hard constraint on `from`.
+# explicit `from` that is not among the cohort's species gives a warning and
+# is used as given.
 .resolve_cohort_from <- function(cohort, from) {
   species <- unique(cohort@subject_tbl$species)
 

@@ -26,15 +26,15 @@ analysis_spec_new(
 )
 }
 \arguments{
-\item{name}{Character scalar for unique analysis name. Must be at least
-1 character long. Serves as key in the cohort registry.}
+\item{name}{Character scalar with the analysis name, at least one
+character long. It is the key in the cohort registry.}
 
 \item{assay}{Character scalar for the assay label, spelled as in the
 cohort's \code{sample_map} (e.g., "wes", "wgs", "scrna"). Required. Subject,
 sample, and pair units are enumerated from the samples with this assay.}
 
 \item{level}{Character scalar for the granularity at which the analysis
-produces results. Must be one of \code{"subject"} (one result per subject),
+produces results. One of \code{"subject"} (one result per subject),
 \code{"sample"} (one result per sample of \code{assay}),
 \code{"pair"} (one result per pair of samples, see \code{\link[=sample_pairs]{sample_pairs()}}),
 \code{"contrast"} (one result per registered contrast, see
@@ -67,8 +67,8 @@ format. A template with no file extension gets no format, so set
 \code{\link[=load_analysis]{load_analysis()}} errors when neither the spec nor its \code{reader} argument
 names a reader.}
 
-\item{key_cols}{Character vector of column names that must be present in
-the loaded table. Optional. Defaults by \code{level}: \code{"subject_id"} for
+\item{key_cols}{Character vector of column names that the loaded table
+needs to have. Optional. Defaults by \code{level}: \code{"subject_id"} for
 subject, \code{c("subject_id", "sample_id")} for sample,
 \code{c("subject_id", "pair_id")} for pair, \code{"contrast_id"} for contrast,
 and none for cohort. Every level but cohort needs at least one key
@@ -80,10 +80,10 @@ features are translated across species by \code{\link[=translate]{translate()}}.
 (gene-level features, translated by ortholog mapping). Defaults to NA
 (analysis is skipped by cohort-level translation).}
 
-\item{gene_col}{Optional character scalar naming the gene-identifier column,
+\item{gene_col}{Optional character scalar naming the gene id column,
 used when \code{feature_type = "gene"}. Defaults to NA (treated as \code{"gene"}).}
 
-\item{id_type}{Optional gene identifier type for \code{feature_type = "gene"}: one
+\item{id_type}{Optional gene id type for \code{feature_type = "gene"}: one
 of \code{"symbol"}, \code{"entrez"}, \code{"ensembl"}. Defaults to NA (treated as
 \code{"symbol"}).}
 
@@ -110,19 +110,18 @@ They still work in this release, with a warning.}
 An AnalysisSpec object with validated fields.
 }
 \description{
-Constructs an AnalysisSpec object that defines how to locate, read, and
-interpret a specific analysis output. Validates all required fields and
-fills \code{format}, \code{reader}, and \code{key_cols} with defaults when they are not
-given.
+Builds an \link{AnalysisSpec}: where one analysis writes its files (one per
+subject, sample, pair, or contrast, or one for the whole cohort) and how
+to read them back. Checks the fields and fills \code{format}, \code{reader}, and
+\code{key_cols} with defaults when they are not given.
 }
 \details{
 This constructor validates that:
 \itemize{
 \item \code{name} and \code{assay} are non-empty strings
-\item \code{level} is one of: "subject", "sample", "pair", "cohort"
+\item \code{level} is one of: "subject", "sample", "pair", "contrast", "cohort"
 \item \code{format} and \code{reader}, if given, are non-empty strings
-\item \code{key_cols} is a character vector, non-empty for subject, sample, and
-pair specs
+\item \code{key_cols} is a character vector, non-empty for every level but cohort
 \item \code{feature_type}, if given, is one of "interval" or "gene"
 \item \code{id_type}, if given, is one of "symbol", "entrez", "ensembl"
 \item \code{role_a}, \code{role_b}, and \code{pair_sep} are non-empty strings
