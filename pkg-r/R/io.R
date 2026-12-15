@@ -534,9 +534,18 @@ cohort_read <- function(path) {
 }
 
 # Specs saved by biocohort 0.1.x name the pair roles tumor_role and
-# normal_role. Move them to role_a and role_b, the names used now.
+# normal_role. Move them to role_a and role_b, the names used now. Specs and
+# the study also get `extra`, added since.
 .upgrade_registry <- function(cohort) {
+  if (!is.null(cohort@study) && is.null(attr(cohort@study, "extra"))) {
+    study <- cohort@study
+    attr(study, "extra") <- list()
+    attr(cohort, "study") <- study
+  }
   registry <- lapply(cohort@registry, function(spec) {
+    if (is.null(attr(spec, "extra", exact = TRUE))) {
+      attr(spec, "extra") <- list()
+    }
     if (is.null(attr(spec, "role_a", exact = TRUE))) {
       attr(spec, "role_a") <- attr(spec, "tumor_role", exact = TRUE) %||%
         "tumor"

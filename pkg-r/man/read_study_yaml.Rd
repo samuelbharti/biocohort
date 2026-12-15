@@ -27,7 +27,9 @@ into one function call and one file to edit.
 The file has these top-level keys, all optional except \code{manifest}:
 \itemize{
 \item \code{study}: fields for \code{\link[=study_new]{study_new()}} (\code{study_id}, \code{title}, \code{description},
-\code{hypotheses}, \code{aims}, \code{assays}, \code{genome_builds}, \code{tags}).
+\code{hypotheses}, \code{aims}, \code{assays}, \code{genome_builds}, \code{tags}, \code{extra}). Put
+free-form metadata, such as a license or a citation, under \code{extra}; any
+other unknown key is an error.
 \item \code{manifest}: path to the manifest file, read with \code{\link[=read_manifest]{read_manifest()}}.
 Required. For several files, a list of entries, each with a \code{path} and
 an optional \code{assay} that fills the \code{assay} column of a file that has
