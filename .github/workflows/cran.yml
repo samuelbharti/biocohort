@@ -81,6 +81,12 @@ jobs:
       # ends in .9000, which adds a "large components" line to the same NOTE;
       # that line is allowed too. Anything else fails, the same way the
       # pretest fails it.
+      #
+      # One URL is allowed by name: the ROR id of Posit in Authors@R. ror.org
+      # answers 429 Too Many Requests to scripted clients, so the URL check
+      # and the ROR id check report it on every run. CRAN accepted 0.1.1
+      # with the same link. Any other URL or ROR id, or another status for
+      # this one, still fails.
       - name: Check as CRAN
         run: |
           res <- rcmdcheck::rcmdcheck(
@@ -101,6 +107,13 @@ jobs:
             "^New submission$",
             "^Days since last update: ",
             "^Version contains large components ",
+            "^Found the following \\(possibly\\) invalid URLs:$",
+            "^URL: https://ror\\.org/03wc8by49$",
+            "^From: man/biocohort-package\\.Rd$",
+            "^Status: 429$",
+            "^Message: Too Many Requests$",
+            "^Found the following \\(possibly\\) invalid ROR IDs:$",
+            "^ID: 03wc8by49\\s+\\(from: DESCRIPTION\\)$",
             "^Possibly misspelled words in DESCRIPTION:$",
             sprintf("^(%s) \\([0-9]+:[0-9]+\\)$", paste(known_words, collapse = "|")),
             "^$"
