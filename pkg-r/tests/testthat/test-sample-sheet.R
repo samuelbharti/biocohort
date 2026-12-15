@@ -167,3 +167,70 @@ test_that("sample_sheet writes to path and returns invisibly", {
   written <- readr::read_csv(out, show_col_types = FALSE)
   expect_equal(nrow(written), 3)
 })
+
+test_that("sample_sheet errors on an assay the cohort does not have", {
+  cohort <- make_sarek_cohort()
+  expect_error(
+    sample_sheet(cohort, template = "nf-core/sarek", assay = "rna"),
+    "no \"rna\" samples"
+  )
+})
+
+test_that("the sarek sheet keeps sex given as XX or XY", {
+  expect_equal(
+    .sex_to_xy(c("XX", "xy", "F", "male", "U")),
+    c("XX", "XY", "XX", "XY", NA)
+  )
+})
+
+test_that("the rnaseq sheet fills a missing strandedness and checks the rest", {
+  manifest <- data.frame(
+    subject_id = c("R1", "R2", "R3"),
+    species = "rat",
+    assay = "rna",
+    sample_id = c("A", "B", "C"),
+    fastq_1 = c("a.fq.gz", "b.fq.gz", "c.fq.gz"),
+    strandedness = c("reverse", NA, "auto")
+  )
+  parsed <- validate_manifest(manifest)
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  sheet <- sample_sheet(cohort, template = "nf-core/rnaseq")
+  expect_equal(sheet$strandedness, c("reverse", "auto", "auto"))
+
+  manifest$strandedness[[1]] <- "stranded"
+  parsed <- validate_manifest(manifest)
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  expect_error(sample_sheet(cohort, template = "nf-core/rnaseq"), "stranded")
+})
+
+test_that("the sarek sheet errors on a repeated sample without lanes", {
+  manifest <- data.frame(
+    subject_id = "R1",
+    species = "rat",
+    assay = "wes",
+    sample_id = c("T1", "T1"),
+    role = "tumor",
+    fastq_1 = c("t1_L1_R1.fq.gz", "t1_L2_R1.fq.gz")
+  )
+  parsed <- validate_manifest(manifest, allow_duplicates = TRUE)
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  expect_error(sample_sheet(cohort, template = "nf-core/sarek"), "lane")
+
+  manifest$lane <- c("1", "2")
+  parsed <- validate_manifest(manifest, allow_duplicates = TRUE)
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  expect_equal(
+    sample_sheet(cohort, template = "nf-core/sarek")$lane,
+    c("1", "2")
+  )
+
+  manifest$lane <- c("1", "1")
+  parsed <- validate_manifest(manifest, allow_duplicates = TRUE)
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  expect_error(sample_sheet(cohort, template = "nf-core/sarek"), "two rows")
+
+  manifest$lane <- c("1", NA)
+  parsed <- validate_manifest(manifest, allow_duplicates = TRUE)
+  cohort <- cohort_new(parsed$subject_tbl, parsed$sample_map)
+  expect_error(sample_sheet(cohort, template = "nf-core/sarek"), "row with no")
+})

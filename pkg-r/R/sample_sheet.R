@@ -28,14 +28,19 @@
 #' @details
 #' The built-in templates are:
 #' - `"nf-core/rnaseq"`: `sample`, `fastq_1`, `fastq_2`, `strandedness`
-#'   (`"auto"` when the manifest has no `strandedness` column).
+#'   (`"auto"` when the manifest has no `strandedness` column or the value
+#'   is missing). A value other than `forward`, `reverse`, `unstranded`, or
+#'   `auto` is an error.
 #' - `"nf-core/rnavar"`: `sample`, `fastq_1`, `fastq_2`.
 #' - `"nf-core/atacseq"`: `sample`, `fastq_1`, `fastq_2`, `replicate`
 #'   (`1` when the manifest has no `replicate` column).
 #' - `"nf-core/sarek"`: `patient`, `sex` (`"XX"`/`"XY"`, from a `sex` column
-#'   of `"F"`/`"M"`), `status` (`1` for a `"tumor"` or `"resistant"` role,
-#'   `0` otherwise), `sample`, `lane` (`1` when absent), `fastq_1`,
-#'   `fastq_2`.
+#'   of `"F"`/`"M"` or `"XX"`/`"XY"`), `status` (`1` for a `"tumor"`,
+#'   `"resistant"`, or `"case"` role, `0` otherwise), `sample`, `lane` (`1`
+#'   when absent), `fastq_1`, `fastq_2`. Without a `lane` column, a sample
+#'   with more than one row is an error, since sarek needs a different lane
+#'   for each pair of FASTQ files of a sample. With one, a missing lane, or a
+#'   lane used twice by one sample, is an error.
 #'
 #' Every template needs `fastq_1` in the sample map (and `fastq_2` where the
 #' template writes it); declare it with `validate_manifest(sample_cols = )`
@@ -103,11 +108,19 @@ sample_sheet_templates <- function() {
 # Resolve the assay to use: the caller's choice, or the cohort's one assay.
 # Errors when the choice is ambiguous or there is nothing to write.
 .sample_sheet_assay <- function(cohort, assay) {
+  present <- unique(cohort@sample_map$assay)
   if (!is.null(assay)) {
     checkmate::assert_string(assay, min.chars = 1)
+    if (!assay %in% present) {
+      cli::cli_abort(
+        c(
+          "The cohort has no {.val {assay}} samples.",
+          "i" = "Assays in the cohort: {.val {present}}."
+        )
+      )
+    }
     return(assay)
   }
-  present <- unique(cohort@sample_map$assay)
   if (length(present) == 0) {
     cli::cli_abort("The cohort has no samples.")
   }
@@ -179,9 +192,65 @@ sample_sheet_templates <- function() {
 .sex_to_xy <- function(sex) {
   sex <- toupper(sex %||% NA_character_)
   out <- rep(NA_character_, length(sex))
-  out[sex %in% c("F", "FEMALE")] <- "XX"
-  out[sex %in% c("M", "MALE")] <- "XY"
+  out[sex %in% c("F", "FEMALE", "XX")] <- "XX"
+  out[sex %in% c("M", "MALE", "XY")] <- "XY"
   out
+}
+
+# The strandedness column of an nf-core/rnaseq sheet: a missing value is
+# "auto", and a value the pipeline does not accept is an error.
+.rnaseq_strandedness <- function(joined) {
+  values <- .col_or(joined, "strandedness", NA_character_)
+  values <- rep_len(values, nrow(joined))
+  values[is.na(values)] <- "auto"
+  bad <- !values %in% c("forward", "reverse", "unstranded", "auto")
+  if (any(bad)) {
+    cli::cli_abort(
+      c(
+        "nf-core/rnaseq does not accept the strandedness {.val {unique(values[bad])}}.",
+        "i" = "Samples: {.val {joined$sample_id[bad]}}.",
+        "i" = "Use forward, reverse, unstranded, or auto."
+      )
+    )
+  }
+  values
+}
+
+# Without a lane column, sarek gets lane 1 on every row, so two rows of one
+# sample would share a lane.
+.check_sarek_lanes <- function(joined) {
+  if (!"lane" %in% names(joined)) {
+    repeated <- unique(joined$sample_id[duplicated(joined$sample_id)])
+    if (length(repeated) > 0) {
+      cli::cli_abort(
+        c(
+          "Samples {.val {repeated}} have more than one row and no {.field lane} column.",
+          "i" = "nf-core/sarek needs a different lane for each pair of FASTQ files of a sample."
+        )
+      )
+    }
+    return(invisible(NULL))
+  }
+  blank <- unique(joined$sample_id[is.na(joined$lane)])
+  if (length(blank) > 0) {
+    cli::cli_abort(
+      c(
+        "Samples {.val {blank}} have a row with no {.field lane}.",
+        "i" = "nf-core/sarek needs a lane on every row."
+      )
+    )
+  }
+  key <- paste(joined$subject_id, joined$sample_id, joined$lane, sep = "\r")
+  shared <- unique(joined$sample_id[duplicated(key)])
+  if (length(shared) > 0) {
+    cli::cli_abort(
+      c(
+        "Samples {.val {shared}} use one {.field lane} on two rows.",
+        "i" = "nf-core/sarek needs a different lane for each pair of FASTQ files of a sample."
+      )
+    )
+  }
+  invisible(NULL)
 }
 
 .role_to_status <- function(role) {
@@ -196,7 +265,7 @@ sample_sheet_templates <- function() {
       sample = joined$sample_id,
       fastq_1 = joined$fastq_1,
       fastq_2 = .col_or(joined, "fastq_2", NA_character_),
-      strandedness = .col_or(joined, "strandedness", "auto")
+      strandedness = .rnaseq_strandedness(joined)
     )
   },
   "nf-core/rnavar" = function(joined, ...) {
@@ -218,6 +287,7 @@ sample_sheet_templates <- function() {
   },
   "nf-core/sarek" = function(joined, ...) {
     .require_sheet_cols(joined, c("subject_id", "fastq_1"), "nf-core/sarek")
+    .check_sarek_lanes(joined)
     tibble::tibble(
       patient = joined$subject_id,
       sex = .sex_to_xy(.col_or(joined, "sex", NA_character_)),

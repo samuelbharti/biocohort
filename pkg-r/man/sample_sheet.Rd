@@ -50,14 +50,19 @@ anything else.
 The built-in templates are:
 \itemize{
 \item \code{"nf-core/rnaseq"}: \code{sample}, \code{fastq_1}, \code{fastq_2}, \code{strandedness}
-(\code{"auto"} when the manifest has no \code{strandedness} column).
+(\code{"auto"} when the manifest has no \code{strandedness} column or the value
+is missing). A value other than \code{forward}, \code{reverse}, \code{unstranded}, or
+\code{auto} is an error.
 \item \code{"nf-core/rnavar"}: \code{sample}, \code{fastq_1}, \code{fastq_2}.
 \item \code{"nf-core/atacseq"}: \code{sample}, \code{fastq_1}, \code{fastq_2}, \code{replicate}
 (\code{1} when the manifest has no \code{replicate} column).
 \item \code{"nf-core/sarek"}: \code{patient}, \code{sex} (\code{"XX"}/\code{"XY"}, from a \code{sex} column
-of \code{"F"}/\code{"M"}), \code{status} (\code{1} for a \code{"tumor"} or \code{"resistant"} role,
-\code{0} otherwise), \code{sample}, \code{lane} (\code{1} when absent), \code{fastq_1},
-\code{fastq_2}.
+of \code{"F"}/\code{"M"} or \code{"XX"}/\code{"XY"}), \code{status} (\code{1} for a \code{"tumor"},
+\code{"resistant"}, or \code{"case"} role, \code{0} otherwise), \code{sample}, \code{lane} (\code{1}
+when absent), \code{fastq_1}, \code{fastq_2}. Without a \code{lane} column, a sample
+with more than one row is an error, since sarek needs a different lane
+for each pair of FASTQ files of a sample. With one, a missing lane, or a
+lane used twice by one sample, is an error.
 }
 
 Every template needs \code{fastq_1} in the sample map (and \code{fastq_2} where the
