@@ -62,6 +62,11 @@ when the sample has a role), and for pair-level specs \code{{tumor_sample_id}},
 files are skipped (with a warning) and recorded in \code{files}, so loading is
 never silently partial.
 
+The unit keys are written into every loaded row. When a file already has
+a key column, such as its own \code{sample_id}, and a value differs from the
+unit key, the file's values are kept in \code{file_sample_id} (and so on) and
+the function warns.
+
 The reader comes from the \code{reader} argument, else from the spec. The
 function errors when neither names one. After each file is read, the spec's
 \code{key_cols} must be present in the table (the provenance keys count), or the

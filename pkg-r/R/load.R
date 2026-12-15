@@ -231,6 +231,33 @@ NULL
   )
 }
 
+# Write the unit keys (subject_id, sample_id, pair_id) into every row of a
+# loaded file. A key column the file already has is replaced; when its
+# values differ from the unit key, they are kept as text in file_<key> and a
+# warning names the file, so an identifier is never changed in silence. Text
+# keeps the column one type when files of one analysis bind.
+.add_unit_keys <- function(data, keys, path) {
+  for (k in names(keys)) {
+    if (k %in% names(data)) {
+      given <- as.character(data[[k]])
+      differs <- !is.na(given) & given != keys[[k]]
+      if (any(differs)) {
+        kept <- paste0("file_", k)
+        data[[kept]] <- given
+        cli::cli_warn(
+          c(
+            "File {.path {path}} has a {.field {k}} column that differs from the unit key.",
+            "i" = "File value {.val {given[differs][[1]]}}, unit key {.val {keys[[k]]}}.",
+            "i" = "The file values are kept in {.field {kept}}."
+          )
+        )
+      }
+    }
+    data[[k]] <- keys[[k]]
+  }
+  data
+}
+
 # Error when a loaded table lacks one of the spec's key columns.
 .check_key_cols <- function(data, spec, path) {
   missing <- setdiff(spec@key_cols, names(data))
@@ -294,6 +321,11 @@ NULL
 #' `{normal_sample_id}`, `{pair_id}` (derived via [sample_pairs()]). Missing
 #' files are skipped (with a warning) and recorded in `files`, so loading is
 #' never silently partial.
+#'
+#' The unit keys are written into every loaded row. When a file already has
+#' a key column, such as its own `sample_id`, and a value differs from the
+#' unit key, the file's values are kept in `file_sample_id` (and so on) and
+#' the function warns.
 #'
 #' The reader comes from the `reader` argument, else from the spec. The
 #' function errors when neither names one. After each file is read, the spec's
@@ -397,10 +429,7 @@ load_analysis <- function(
       )
     )
     if (exists) {
-      d <- tibble::as_tibble(read_fn(path))
-      for (k in names(u$keys)) {
-        d[[k]] <- u$keys[[k]]
-      }
+      d <- .add_unit_keys(tibble::as_tibble(read_fn(path)), u$keys, path)
       .check_key_cols(d, spec, path)
       data_list[[length(data_list) + 1]] <- d
     }
