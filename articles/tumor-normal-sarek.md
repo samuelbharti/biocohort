@@ -226,8 +226,8 @@ analysis_files(cohort)
 #> # A tibble: 2 × 7
 #>   subject_id pair_id      path           exists  size modified            sha256
 #>   <chr>      <chr>        <chr>          <lgl>  <dbl> <dttm>              <chr> 
-#> 1 P1         P1_T_vs_P1_N results/varia… TRUE      44 2026-12-15 10:06:28 NA    
-#> 2 P2         P2_T_vs_P2_N results/varia… TRUE      44 2026-12-15 10:06:28 NA
+#> 1 P1         P1_T_vs_P1_N results/varia… TRUE      44 2026-12-15 10:33:17 NA    
+#> 2 P2         P2_T_vs_P2_N results/varia… TRUE      44 2026-12-15 10:33:17 NA
 ```
 
 Every row now has its `subject_id` and `pair_id`, so the table joins to
