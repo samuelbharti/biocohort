@@ -56,7 +56,8 @@ Suggests:
     arrow,
     SummarizedExperiment,
     SeuratObject,
-    yaml
+    yaml,
+    jsonlite
 SystemRequirements: CrossMap (optional, for the CrossMap liftover backend)
 VignetteBuilder: knitr
 Config/testthat/edition: 3
