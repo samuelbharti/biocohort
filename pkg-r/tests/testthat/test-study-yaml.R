@@ -489,6 +489,56 @@ test_that("a path on another drive stays absolute", {
   expect_equal(.relative_to("C:/data/tables", "C:/study"), "../data/tables")
 })
 
+test_that("write_study_yaml(env =) writes a path under a variable", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  data <- withr::local_tempdir()
+  withr::local_envvar(STUDY_DATA = data)
+  cohort <- make_cohort(
+    paths = list(
+      wes_root = file.path(data, "results", "wes"),
+      lab = data,
+      local = file.path(dir, "tables")
+    )
+  )
+  path <- file.path(dir, "study.yaml")
+
+  write_study_yaml(cohort, path, relative = TRUE, env = "STUDY_DATA")
+
+  written <- yaml::read_yaml(path)$paths
+  expect_equal(written$wes_root, "${STUDY_DATA}/results/wes")
+  expect_equal(written$lab, "${STUDY_DATA}")
+  expect_equal(written$local, "tables")
+  expect_equal(
+    read_study_yaml(path)@paths$wes_root,
+    as.character(fs::path_abs(file.path(data, "results", "wes")))
+  )
+})
+
+test_that("write_study_yaml(env =) errors on a variable that is not set", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  withr::local_envvar(STUDY_DATA = NA)
+  cohort <- make_cohort(paths = list(wes_root = file.path(dir, "results")))
+
+  expect_error(
+    write_study_yaml(cohort, file.path(dir, "study.yaml"), env = "STUDY_DATA"),
+    "STUDY_DATA"
+  )
+  expect_error(
+    write_study_yaml(cohort, file.path(dir, "study.yaml"), env = "1BAD")
+  )
+})
+
+test_that("a folder that only starts with the same letters does not match", {
+  withr::local_envvar(STUDY_DATA = "/lab/data")
+  expect_null(.under_env("/lab/data2/results", "STUDY_DATA", "/study"))
+  expect_equal(
+    .under_env("/lab/data/results", "STUDY_DATA", "/study"),
+    "${STUDY_DATA}/results"
+  )
+})
+
 test_that("sample_cols names only the columns the reader cannot place", {
   skip_if_not_installed("yaml")
   dir <- withr::local_tempdir()
@@ -559,4 +609,35 @@ test_that("allow_duplicates round-trips through the study file", {
 
   writeLines(c("manifest: manifest.csv", "allow_duplicates: maybe"), path)
   expect_error(read_study_yaml(path), "allow_duplicates")
+})
+
+test_that("a path with a URI scheme is kept as written", {
+  skip_if_not_installed("yaml")
+  dir <- withr::local_tempdir()
+  cohort <- make_cohort(paths = list(variants = "s3://lab-bucket/variants"))
+  path <- file.path(dir, "study.yaml")
+
+  write_study_yaml(cohort, path, relative = TRUE)
+
+  expect_equal(yaml::read_yaml(path)$paths$variants, "s3://lab-bucket/variants")
+  expect_equal(read_study_yaml(path)@paths$variants, "s3://lab-bucket/variants")
+})
+
+test_that("a relative variable value counts from the study folder", {
+  skip_if_not_installed("yaml")
+  root <- withr::local_tempdir()
+  study_dir <- file.path(root, "study")
+  dir.create(study_dir)
+  withr::local_envvar(STUDY_DATA = "data")
+  results <- file.path(study_dir, "data", "results")
+  cohort <- make_cohort(paths = list(res = results))
+  path <- file.path(study_dir, "study.yaml")
+
+  withr::with_dir(root, write_study_yaml(cohort, path, env = "STUDY_DATA"))
+
+  expect_equal(yaml::read_yaml(path)$paths$res, "${STUDY_DATA}/results")
+  expect_equal(
+    read_study_yaml(path)@paths$res,
+    as.character(fs::path_abs(results))
+  )
 })

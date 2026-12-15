@@ -4,7 +4,13 @@
 \alias{write_study_yaml}
 \title{Write a cohort as a study YAML file}
 \usage{
-write_study_yaml(cohort, path, manifest = "manifest.csv", relative = FALSE)
+write_study_yaml(
+  cohort,
+  path,
+  manifest = "manifest.csv",
+  relative = FALSE,
+  env = character()
+)
 }
 \arguments{
 \item{cohort}{A \link{Cohort} object.}
@@ -18,6 +24,14 @@ directory unless absolute. Default \code{"manifest.csv"}.}
 written relative to the folder of the study file, so the study folder
 can move to another machine. A path on another drive stays absolute.
 When \code{FALSE} (default), the paths are written as they are stored.}
+
+\item{env}{Character vector of environment variable names, such as
+\code{"STUDY_DATA"}. An entry of \code{cohort@paths} that sits in the folder a
+variable names is written as \verb{$\{STUDY_DATA\}/...}, which
+\code{\link[=read_study_yaml]{read_study_yaml()}} fills in again. A variable that is not set is an
+error. A relative value counts from the folder of the study file, as
+in \code{\link[=read_study_yaml]{read_study_yaml()}}. The first variable that matches is used, and
+\code{relative} applies to the paths that match none. Defaults to none.}
 }
 \value{
 \code{path}, invisibly.
@@ -32,8 +46,9 @@ study YAML file, with the manifest and the logs as CSV files.
 study file. A relative path stored in the cohort is relative to the R
 working directory, so write it with \code{relative = TRUE}, or the study file
 points to the wrong place when the two folders differ. To share a study
-file between machines whose data sits in different places, edit a path
-to start with an environment variable, such as \verb{$\{STUDY_ROOT\}/tables}.
+file between machines whose data sits in different places, name the
+variable that holds the data folder in \code{env}. A path read from
+\verb{$\{STUDY_ROOT\}/tables} is then written back the same way.
 
 A cohort has no stored corrections file, so a \verb{corrections:} key is never
 written; the manifest written out already reflects any correction that
