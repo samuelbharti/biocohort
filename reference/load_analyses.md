@@ -6,12 +6,10 @@ Loads the feature table for each registered
 [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md))
 and returns a new
 [Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md)
-with `analyses` populated. The per-analysis file manifests are stored in
-the cohort cache and retrievable with
-[`analysis_files()`](https://www.samuelbharti.com/biocohort/reference/analysis_files.md).
-This is the step that takes a cohort from *paths* to *loaded feature
-tables*, ready for
-[`translate()`](https://www.samuelbharti.com/biocohort/reference/translate.md).
+with `analyses` populated. The files table of each analysis is stored in
+the cohort cache, and
+[`analysis_files()`](https://www.samuelbharti.com/biocohort/reference/analysis_files.md)
+returns it.
 
 ## Usage
 
@@ -47,9 +45,9 @@ load_analyses(
 
   Logical. Passed to
   [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md).
-  When `TRUE`, the file tables that
+  When `TRUE`, each files table that
   [`analysis_files()`](https://www.samuelbharti.com/biocohort/reference/analysis_files.md)
-  returns hold a SHA-256 checksum per file.
+  returns holds a SHA-256 checksum per file.
 
 - lazy:
 
@@ -100,14 +98,6 @@ spec <- analysis_spec_new(
 cohort <- analysis_register(cohort, spec)
 
 loaded <- load_analyses(cohort)
-#> Rows: 1 Columns: 2
-#> ── Column specification ────────────────────────────────────────────────────────
-#> Delimiter: ","
-#> chr (1): gene
-#> dbl (1): value
-#> 
-#> ℹ Use `spec()` to retrieve the full column specification for this data.
-#> ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 loaded@analyses$expr
 #> # A tibble: 1 × 3
 #>   gene  value subject_id
@@ -118,7 +108,7 @@ analysis_files(loaded)
 #> # A tibble: 1 × 6
 #>   subject_id path                        exists  size modified            sha256
 #>   <chr>      <chr>                       <lgl>  <dbl> <dttm>              <chr> 
-#> 1 S1         /tmp/Rtmp7TIJmA/file1ca817… TRUE      24 2026-12-15 10:03:28 NA    
+#> 1 S1         /tmp/RtmpPuWhOf/file1d0c29… TRUE      24 2026-12-15 10:05:56 NA    
 #> 
 unlink(dir, recursive = TRUE)
 ```

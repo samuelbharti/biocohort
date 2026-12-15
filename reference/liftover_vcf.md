@@ -1,10 +1,9 @@
 # Liftover a VCF of variants with CrossMap (allele-aware)
 
 Thin, experimental wrapper around `CrossMap vcf`, which performs
-allele-aware variant liftover (updating the REF allele against the
-target genome and handling strand flips) – something plain interval
-liftover does not do. Requires CrossMap on the `PATH` and a
-target-genome FASTA.
+allele-aware variant liftover: it updates the REF allele against the
+target genome and handles strand flips. Plain interval liftover does
+neither. Requires CrossMap on the `PATH` and a target-genome FASTA.
 
 ## Usage
 
@@ -56,10 +55,9 @@ whose `mapped` and `unmapped` carry the output and unmapped VCF paths;
 
 ## Details
 
-This function is experimental and intentionally minimal: it runs
-CrossMap and reports the produced paths and unmapped count rather than
-parsing variants into R. Parse the output VCF with your tool of choice
-(e.g. `VariantAnnotation`).
+This function is experimental. It runs CrossMap and reports the output
+paths and the unmapped count, and it does not parse variants into R.
+Read the output VCF with a tool such as `VariantAnnotation`.
 
 ## See also
 

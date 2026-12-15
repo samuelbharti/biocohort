@@ -18,8 +18,9 @@ cohort_bind(..., links = NULL, separate = FALSE, study = NULL)
 
   Two or more named
   [Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md)
-  objects, for example `seq = cohort_seq, clinic = cohort_clinic`. The
-  names must be unique. Each name is written to a `source` column.
+  objects, for example `seq = cohort_seq, clinic = cohort_clinic`. Each
+  cohort needs a unique name, and each name is written to a `source`
+  column.
 
 - links:
 
@@ -58,9 +59,12 @@ otherwise.
 
 The rules:
 
-- Sample ids must be unique across the cohorts.
+- A sample id that repeats within an assay across the cohorts is an
+  error. One sample id may appear in two assays, as `unique_by` in
+  [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+  allows.
 
-- Two subjects of one cohort must not get the same new id. With
+- Two subjects of one cohort cannot get the same new id. With
   `separate = TRUE`, no new id may appear in two cohorts either.
 
 - When one person is in two cohorts, their subject rows are merged. A
@@ -73,8 +77,9 @@ The rules:
 - The QC, derive, and corrections logs are stacked with a `source`
   column.
 
-- Registered and loaded analyses keep their names. A name used in two
-  cohorts is an error. So is a path name with two different values.
+- Registered and loaded analyses, and contrasts, keep their names. A
+  name used in two cohorts is an error. So is a path name with two
+  different values.
 
 - Column dictionaries are stacked. A column described two different ways
   is an error.

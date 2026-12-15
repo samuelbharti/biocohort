@@ -2,10 +2,10 @@
 
 Adds a named liftover backend so it can be selected by name in
 [`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md).
-A backend is a function that performs coordinate translation for a set
-of intervals; this pluggable design lets the package default to an
-R-native engine while allowing external tools (e.g. CrossMap) to be
-swapped in.
+A backend is a function that translates the coordinates of a set of
+intervals. The package registers two on load: `"rtracklayer"`, the
+default, and `"crossmap"`. Any function with the signature described
+under `fn` can be registered.
 
 ## Usage
 
@@ -25,7 +25,10 @@ register_liftover_backend(name, fn)
   returns a list with two tibbles:
 
   - `mapped`: translated features, including a `.feature_id` column
-    linking each output row to its input row in `intervals`.
+    linking each output row to its input row in `intervals`. The new
+    coordinates are enough:
+    [`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md)
+    adds the other input columns.
 
   - `unmapped`: the input rows (carrying `.feature_id`) that produced no
     output.

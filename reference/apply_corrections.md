@@ -30,7 +30,7 @@ apply_corrections(manifest, corrections)
 ## Value
 
 The corrected manifest as a tibble. The `"corrections"` attribute holds
-the audit table, which
+the corrections log, which
 [`corrections_log()`](https://www.samuelbharti.com/biocohort/reference/corrections_log.md)
 returns.
 
@@ -42,11 +42,11 @@ are applied in order, so a later row can overwrite an earlier one for
 the same cell. A corrected column becomes character, and an `NA` value
 clears the cell.
 
-The audit table has one row per correction: `level`, `id`, `column`,
+The corrections log has one row per correction: `level`, `id`, `column`,
 `old_value`, `new_value`, `reason`, and `n_rows`, the number of manifest
 rows that changed. When the old values differ across those rows they are
 joined with `"; "`. Applying corrections to an already corrected
-manifest appends to the existing audit table.
+manifest appends to the existing corrections log.
 
 The function errors when a required column of `corrections` is missing,
 when a level is not `"subject"` or `"sample"`, when an id is not in the

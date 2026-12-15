@@ -2,7 +2,7 @@
 
 Translates coordinate features (intervals such as variants, peaks, or
 regions) from one genome assembly or species to another using a chain
-file, via a pluggable backend. Returns a
+file, via a registered backend. Returns a
 [TranslationResult](https://www.samuelbharti.com/biocohort/reference/TranslationResult.md)
 that keeps both the mapped and the unmapped features, so loss is
 explicit.
@@ -25,8 +25,11 @@ liftover_intervals(
 - intervals:
 
   A data.frame or tibble of intervals. Required columns: `seqnames`
-  (character), `start` (integer), `end` (integer). Optional `strand`;
-  any additional columns are preserved on `unmapped` rows.
+  (character), `start` (integer), `end` (integer). Optional `strand`.
+  Every other column is kept: on a mapped row next to the new
+  coordinates, and on an unmapped row as it was. A `.feature_id` column
+  is replaced by the row number, which links each output row to its
+  input.
 
 - chain:
 
@@ -58,9 +61,9 @@ A
 
 Cross-species liftover is inherently lossy and limited to syntenic,
 alignable regions; non-conserved regions (and many regulatory elements)
-will not map. Always inspect
+will not map. Check
 [`translation_stats()`](https://www.samuelbharti.com/biocohort/reference/translation_stats.md)
-and the `unmapped` table rather than assuming full recovery. For
+and the `unmapped` table instead of assuming full recovery. For
 allele-aware variant (VCF) translation, see
 [`liftover_vcf()`](https://www.samuelbharti.com/biocohort/reference/liftover_vcf.md).
 

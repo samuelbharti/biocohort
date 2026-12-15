@@ -20,7 +20,7 @@ cohort_contrasts(x, by = NULL)
   [`cohort_groups()`](https://www.samuelbharti.com/biocohort/reference/cohort_groups.md)
   runs internally) or the tibble
   [`cohort_groups()`](https://www.samuelbharti.com/biocohort/reference/cohort_groups.md)
-  already returned (then `by` must not be given).
+  already returned (then giving `by` is an error).
 
 - by:
 
@@ -35,10 +35,10 @@ and `n_a`, `n_b` (their sizes).
 
 ## Details
 
-This is deliberately minimal: it does not repeat the raw `by` values on
-each row. Join back to
-[`cohort_groups()`](https://www.samuelbharti.com/biocohort/reference/cohort_groups.md)'s
-output on `group_label` for those.
+The result does not repeat the raw `by` values on each row. To get them,
+join it to the output of
+[`cohort_groups()`](https://www.samuelbharti.com/biocohort/reference/cohort_groups.md)
+on `group_label`.
 
 ## See also
 

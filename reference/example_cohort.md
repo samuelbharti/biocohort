@@ -1,4 +1,4 @@
-# Example Cohort Dataset
+# Example cohort
 
 A small Cohort with two rat and two mouse subjects. Use it to explore
 the data model, to try the API, or as a template for a cohort built from
@@ -14,8 +14,8 @@ example_cohort
 
 A Cohort object (S7 class) with the following structure:
 
-- study: A Study object with metadata for a cross-species genomics
-  project
+- study: A Study object for an example study that compares rat and mouse
+  genomes
 
 - subject_tbl (tibble): 4 subjects (2 rat, 2 mouse) with species, sex,
   strain, genotype, cohort, timepoint
@@ -25,9 +25,9 @@ A Cohort object (S7 class) with the following structure:
   samples. fastq_1/fastq_2 show that an extra sample-level column
   survives validate_manifest() alongside the four canonical ones.
 
-- paths (list): Empty, ready for file paths
+- paths (list): empty
 
-- analyses (list): Empty, ready for analysis results
+- analyses (list): empty
 
 ## Details
 
@@ -57,10 +57,7 @@ for loading manifest from CSV file
 ## Examples
 
 ``` r
-# Load the example cohort
 data(example_cohort)
-
-# View the study metadata
 example_cohort@study
 #> Study <STUDY001>: Cross-species genomics comparison 
 #>   Example study comparing rat and mouse genomes
@@ -72,11 +69,8 @@ rat1@species
 rat1@sex
 #> [1] "M"
 
-# List all subject ids
 example_cohort@subject_tbl$subject_id
 #> [1] "RAT001"   "RAT002"   "MOUSE001" "MOUSE002"
-
-# View all subjects with metadata
 example_cohort@subject_tbl
 #> # A tibble: 4 × 7
 #>   subject_id species sex   strain  genotype cohort    timepoint
@@ -85,8 +79,6 @@ example_cohort@subject_tbl
 #> 2 RAT002     rat     F     Lewis   WT       Control   Day0     
 #> 3 MOUSE001   mouse   M     C57BL/6 WT       Control   Day0     
 #> 4 MOUSE002   mouse   F     C57BL/6 KO       Treatment Day0     
-
-# View the sample map
 example_cohort@sample_map
 #> # A tibble: 12 × 6
 #>    subject_id assay sample_id  role   fastq_1                fastq_2            
@@ -103,8 +95,6 @@ example_cohort@sample_map
 #> 10 MOUSE002   wes   WES_M002_T tumor  wes_m002_t_R1.fastq.gz wes_m002_t_R2.fast…
 #> 11 MOUSE002   wes   WES_M002_N normal wes_m002_n_R1.fastq.gz wes_m002_n_R2.fast…
 #> 12 MOUSE002   scrna SNRNA_M002 tumor  snrna_m002_R1.fastq.gz snrna_m002_R2.fast…
-
-# Count subjects by species
 table(example_cohort@subject_tbl$species)
 #> 
 #> mouse   rat 

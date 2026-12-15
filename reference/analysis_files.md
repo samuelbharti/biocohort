@@ -1,8 +1,8 @@
-# Retrieve analysis file manifests from a cohort
+# Retrieve the files tables of a cohort's analyses
 
 After
 [`load_analyses()`](https://www.samuelbharti.com/biocohort/reference/load_analyses.md),
-returns the per-analysis file manifests recorded during loading: the
+returns the files table of each analysis, recorded during loading: the
 resolved paths, whether each existed, and its size, modified time, and
 checksum. A report can keep this table to show which inputs changed
 between two runs.

@@ -64,7 +64,9 @@ A tibble with one row per sample. Invisible when `path` is given.
 The built-in templates are:
 
 - `"nf-core/rnaseq"`: `sample`, `fastq_1`, `fastq_2`, `strandedness`
-  (`"auto"` when the manifest has no `strandedness` column).
+  (`"auto"` when the manifest has no `strandedness` column or the value
+  is missing). A value other than `forward`, `reverse`, `unstranded`, or
+  `auto` is an error.
 
 - `"nf-core/rnavar"`: `sample`, `fastq_1`, `fastq_2`.
 
@@ -72,9 +74,12 @@ The built-in templates are:
   when the manifest has no `replicate` column).
 
 - `"nf-core/sarek"`: `patient`, `sex` (`"XX"`/`"XY"`, from a `sex`
-  column of `"F"`/`"M"`), `status` (`1` for a `"tumor"` or `"resistant"`
-  role, `0` otherwise), `sample`, `lane` (`1` when absent), `fastq_1`,
-  `fastq_2`.
+  column of `"F"`/`"M"` or `"XX"`/`"XY"`), `status` (`1` for a
+  `"tumor"`, `"resistant"`, or `"case"` role, `0` otherwise), `sample`,
+  `lane` (`1` when absent), `fastq_1`, `fastq_2`. Without a `lane`
+  column, a sample with more than one row is an error, since sarek needs
+  a different lane for each pair of FASTQ files of a sample. With one, a
+  missing lane, or a lane used twice by one sample, is an error.
 
 Every template needs `fastq_1` in the sample map (and `fastq_2` where
 the template writes it); declare it with

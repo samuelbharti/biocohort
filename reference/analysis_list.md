@@ -1,7 +1,6 @@
 # List registered analysis specifications
 
 Returns a tibble with one row per registered AnalysisSpec in a Cohort.
-Summarizes key metadata for quick inspection of available analyses.
 
 ## Usage
 
@@ -23,7 +22,8 @@ A tibble with the following columns:
 
 - `assay`: Assay type (chr)
 
-- `level`: Data level: "subject", "sample", "pair", or "cohort" (chr)
+- `level`: Data level: "subject", "sample", "pair", "contrast", or
+  "cohort" (chr)
 
 - `format`: File format (chr)
 
@@ -36,11 +36,10 @@ these columns.
 
 ## Details
 
-The returned tibble includes only the most essential metadata fields for
-discovery and filtering. Use
+The tibble holds six of the spec fields. Use
 [`analysis_spec()`](https://www.samuelbharti.com/biocohort/reference/analysis_spec.md)
-to retrieve the full AnalysisSpec object including description,
-path_template, and key_cols.
+to retrieve the full AnalysisSpec object, including `description`,
+`path_template`, and `key_cols`.
 
 ## See also
 
@@ -52,7 +51,6 @@ for retrieving a full spec object
 ## Examples
 
 ``` r
-# Create and register specs
 study <- study_new(study_id = "STUDY001", title = "My Study")
 manifest <- data.frame(
   subject_id = c("S1", "S1", "S2", "S2"),

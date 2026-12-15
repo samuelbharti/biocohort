@@ -32,9 +32,9 @@ as_coldata(
 - samples:
 
   Optional character vector of sample ids, in the order they should
-  appear (matching, for example, the column order of a count matrix).
-  Every id must be one of the cohort's samples for `assay`; otherwise
-  this errors and lists the ones it could not find.
+  appear (matching, for example, the column order of a count matrix). An
+  id that is not one of the cohort's samples for `assay` is an error,
+  and the error lists the ids it could not find.
 
 - rownames:
 

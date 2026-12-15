@@ -1,8 +1,8 @@
 # Translate features (or a whole cohort) across species or assemblies
 
-The one entry point for cross-species translation. Coordinate features
-(variants, peaks, intervals) route to liftover, and gene-level features
-route to ortholog mapping. Given a
+`translate()` moves features across species and genome assemblies.
+Coordinate features (variants, peaks, intervals) route to liftover, and
+gene-level features route to ortholog mapping. Given a
 [Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md), it
 translates every registered analysis according to its
 [AnalysisSpec](https://www.samuelbharti.com/biocohort/reference/AnalysisSpec.md)
@@ -42,7 +42,7 @@ translate(x, to, from = NULL, ...)
 
 - ...:
 
-  Strategy-specific arguments. For a **feature table**:
+  Strategy-specific arguments. For a feature table:
 
   - `strategy`: `"liftover"` (coordinate features; see
     [`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md))
@@ -56,7 +56,7 @@ translate(x, to, from = NULL, ...)
 
   - plus backend arguments such as `gene_col`/`id_type` for orthologs.
 
-  For a **Cohort**:
+  For a Cohort:
 
   - `chain`: chain-file path used for any `feature_type = "interval"`
     analysis. A cohort translated from more than one source species can
@@ -84,15 +84,14 @@ per-analysis
 
 ## Details
 
-This function is **experimental** while the API settles.
+This function is experimental while the API settles.
 
 Cohort-level translation keeps subjects and the sample map unchanged
 (the same biological subjects, viewed in another species'
 coordinate/gene space) and re-expresses each analysis's feature table.
 Analyses without a registered
 [AnalysisSpec](https://www.samuelbharti.com/biocohort/reference/AnalysisSpec.md)
-or without a `feature_type` are skipped with a warning rather than
-guessed at.
+or without a `feature_type` are skipped with a warning.
 
 When the source species is inferred per subject, the combined
 [TranslationResult](https://www.samuelbharti.com/biocohort/reference/TranslationResult.md)

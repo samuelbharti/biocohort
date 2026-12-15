@@ -1,6 +1,6 @@
 # Read a cohort's QC log
 
-A thin, named accessor for `cohort@qc`, the audit trail every
+A thin, named accessor for `cohort@qc`, the QC log that every
 [`cohort_qc()`](https://www.samuelbharti.com/biocohort/reference/cohort_qc.md)
 call appends to.
 

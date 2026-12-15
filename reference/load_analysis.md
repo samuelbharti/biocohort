@@ -3,10 +3,10 @@
 Resolves an
 [AnalysisSpec](https://www.samuelbharti.com/biocohort/reference/AnalysisSpec.md)'s
 `path_template` for each unit implied by its `level` (one file per
-subject, per sample, per pair, or one for the whole cohort), reads the
-existing files with the spec's `reader`, and row-binds them into a
-single feature table annotated with provenance keys (`subject_id`, and
-`sample_id` or `pair_id`).
+subject, sample, pair, or contrast, or one for the whole cohort), reads
+the existing files with the spec's `reader`, and row-binds them into a
+single feature table annotated with provenance keys (`subject_id` with
+`sample_id` or `pair_id`, or `contrast_id`).
 
 ## Usage
 
@@ -19,8 +19,9 @@ load_analysis(cohort, spec, reader = NULL, checksum = FALSE, lazy = FALSE)
 - cohort:
 
   A [Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md)
-  providing `paths` (for `{root}`), subjects, and the sample map (for
-  subject, sample, and pair enumeration).
+  providing `paths` (for `{root}`), subjects, the sample map (for
+  subject, sample, and pair enumeration), and the registered contrasts
+  (for contrast enumeration).
 
 - spec:
 
@@ -70,23 +71,31 @@ removed by
 [`cohort_qc()`](https://www.samuelbharti.com/biocohort/reference/cohort_qc.md)
 gives no unit and a flagged sample still does. A pair-level spec calls
 [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
-with the spec's `assay`, `tumor_role`, `normal_role`, and `pair_sep`.
-When no subject, sample, or pair matches, the function warns and returns
-empty tables. Two units that resolve to the same file are an error,
-since the file would be read once per unit under different keys.
+with the spec's `assay`, `role_a`, `role_b`, and `pair_sep`. A
+contrast-level spec has one unit per contrast registered in the cohort.
+When no subject, sample, pair, or contrast matches, the function warns
+and returns empty tables. Two units that resolve to the same file are an
+error, since the file would be read once per unit under different keys.
 
 Path tokens supported: `{root}` (from `cohort@paths[[root_key]]`),
 `{subject_id}`, for sample-level specs `{sample_id}` and `{role}` (only
-when the sample has a role), and for pair-level specs
-`{tumor_sample_id}`, `{normal_sample_id}`, `{pair_id}` (derived via
-[`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)).
-Missing files are skipped (with a warning) and recorded in `files`, so
-loading is never silently partial.
+when the sample has a role), for pair-level specs `{sample_id_a}`,
+`{sample_id_b}`, `{pair_id}` (derived via
+[`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)),
+and for contrast-level specs `{contrast_id}`. The old tokens
+`{tumor_sample_id}` and `{normal_sample_id}` still work. Missing files
+are skipped (with a warning) and recorded in `files`, so loading is
+never silently partial.
+
+The unit keys are written into every loaded row. When a file already has
+a key column, such as its own `sample_id`, and a value differs from the
+unit key, the file's values are kept in `file_sample_id` (and so on) and
+the function warns.
 
 The reader comes from the `reader` argument, else from the spec. The
 function errors when neither names one. After each file is read, the
-spec's `key_cols` must be present in the table (the provenance keys
-count), or the function errors and names the missing columns.
+function checks that the table has the spec's `key_cols` (the provenance
+keys count), and errors naming any missing column.
 
 A table larger than memory, such as variant calls kept as a parquet
 folder, can load lazily. With `lazy = TRUE` and
@@ -97,8 +106,8 @@ are checked against its column names and nothing is read until
 filters a lazy arrow table by `subject_id` and it stays lazy. A lazy
 table holds a handle to files on disk, so it does not survive
 [`cohort_save()`](https://www.samuelbharti.com/biocohort/reference/cohort_save.md).
-Files per subject, sample, or pair cannot load lazily, because each file
-would need its key columns added without a read.
+Files per subject, sample, pair, or contrast cannot load lazily, because
+each file would need its key columns added without a read.
 
 ## See also
 
@@ -132,14 +141,6 @@ spec <- analysis_spec_new(
   feature_type = "gene"
 )
 loaded <- load_analysis(cohort, spec)
-#> Rows: 1 Columns: 2
-#> ── Column specification ────────────────────────────────────────────────────────
-#> Delimiter: ","
-#> chr (1): gene
-#> dbl (1): value
-#> 
-#> ℹ Use `spec()` to retrieve the full column specification for this data.
-#> ℹ Specify the column types or set `show_col_types = FALSE` to quiet this message.
 loaded$data
 #> # A tibble: 1 × 3
 #>   gene  value subject_id
@@ -149,5 +150,5 @@ loaded$files
 #> # A tibble: 1 × 6
 #>   subject_id path                        exists  size modified            sha256
 #>   <chr>      <chr>                       <lgl>  <dbl> <dttm>              <chr> 
-#> 1 S1         /tmp/Rtmp7TIJmA/file1ca835… TRUE      24 2026-12-15 10:03:29 NA    
+#> 1 S1         /tmp/RtmpPuWhOf/file1d0c27… TRUE      24 2026-12-15 10:05:57 NA    
 ```

@@ -11,7 +11,7 @@ the default backend for ortholog_genes()."><meta property="og:image" content="ht
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -64,7 +64,7 @@ rat-to-mouse) are routed through human.</p></dd>
 
 
 <dt id="arg-gene-col">gene_col<a class="anchor" aria-label="anchor" href="#arg-gene-col"></a></dt>
-<dd><p>Name of the gene-identifier column.</p></dd>
+<dd><p>Name of the gene id column.</p></dd>
 
 
 <dt id="arg-id-type">id_type<a class="anchor" aria-label="anchor" href="#arg-id-type"></a></dt>
@@ -75,7 +75,10 @@ rat-to-mouse) are routed through human.</p></dd>
 <dd><p>Optional path to a TSV file caching prior lookups. When
 given, a gene already in the file is read from there instead of
 queried again, and a newly queried gene is appended for next time. The
-cache is shared across <code>from</code>/<code>to</code>/<code>id_type</code> combinations in one file.</p></dd>
+cache is shared across <code>from</code>/<code>to</code>/<code>id_type</code> combinations in one file.
+A cache from biocohort 0.1.1 holds human ids for a mapping between two
+non-human species. Those rows are ignored with a warning, looked up
+again, and dropped from the file on the next write.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>

@@ -1,8 +1,10 @@
 # S7 Study class
 
-An immutable S7 class for storing project-level metadata for a study.
-Study objects provide high-level context and configuration for cohorts
-and analyses, for any organism and any omics assay.
+An S7 class for the project-level metadata of a study: its id, title,
+aims, assays, genome builds, and similar fields. Any organism and any
+omics assay are allowed. A
+[Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md)
+holds one Study, or none, in `cohort@study`.
 
 ## Usage
 
@@ -16,7 +18,8 @@ Study(
   assays = character(0),
   genome_builds = list(),
   created_at = Sys.time(),
-  tags = character(0)
+  tags = character(0),
+  extra = list()
 )
 ```
 
@@ -24,36 +27,35 @@ Study(
 
 - study_id:
 
-  Character scalar for study identifier. Unique within a project.
+  Character scalar with the study id.
 
 - title:
 
-  Character scalar for study name/title.
+  Character scalar with the study name or title.
 
 - description:
 
-  Character scalar for longer description of study purpose, design, or
-  protocols. Optional.
+  Character scalar with a longer description of the study purpose,
+  design, or protocols. Defaults to `NA`.
 
 - hypotheses:
 
-  Character vector of research hypotheses. Accepts multiple hypotheses.
-  Optional.
+  Character vector of research hypotheses. Defaults to none.
 
 - aims:
 
-  Character vector of specific research aims. Accepts multiple aims.
-  Optional.
+  Character vector of research aims. Defaults to none.
 
 - assays:
 
-  Character vector of assay types used (e.g., "wes", "scrna"). Optional.
+  Character vector of assay types used (e.g., "wes", "scrna"). Defaults
+  to none.
 
 - genome_builds:
 
   Named list mapping species to genome build versions, e.g.
   `list(rat = "rn7", mouse = "mm39", human = "hg38")`. Any species name
-  and any build string are accepted. Optional.
+  and any build string are accepted. Defaults to an empty list.
 
 - created_at:
 
@@ -62,7 +64,12 @@ Study(
 
 - tags:
 
-  Character vector of arbitrary tags for categorization. Optional.
+  Character vector of tags for categorization. Defaults to none.
+
+- extra:
+
+  A named list of free-form metadata, such as a license or a citation.
+  The package stores it and never reads it. Defaults to an empty list.
 
 ## Value
 
@@ -87,13 +94,14 @@ Access properties via the `@` operator:
     study@genome_builds
     study@created_at
     study@tags
+    study@extra
 
 ## See also
 
 [`study_new()`](https://www.samuelbharti.com/biocohort/reference/study_new.md)
 for object construction,
 [Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md) for
-combining studies with subject data
+the object that holds a Study with its subject data
 
 ## Examples
 

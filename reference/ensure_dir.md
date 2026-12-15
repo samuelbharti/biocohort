@@ -26,8 +26,8 @@ ensure_dir(path)
 out <- fs::path(tempfile(), "results", "qc")
 ensure_dir(out)
 fs::dir_exists(out)
-#> /tmp/Rtmp7TIJmA/file1ca8f1aea5c/results/qc 
-#>                                       TRUE 
+#> /tmp/RtmpPuWhOf/file1d0c27256238/results/qc 
+#>                                        TRUE 
 
 unlink(fs::path_dir(fs::path_dir(out)), recursive = TRUE)
 ```

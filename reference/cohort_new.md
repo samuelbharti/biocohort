@@ -47,12 +47,12 @@ cohort_new(
 
 - corrections:
 
-  Optional audit table of the corrections applied to the manifest, as
+  Optional corrections log of the manifest, as
   [`corrections_log()`](https://www.samuelbharti.com/biocohort/reference/corrections_log.md)
-  returns it for a corrected manifest. Stored in the cohort, so the
-  audit survives
+  returns it for a corrected manifest. Stored in the cohort, so the log
+  survives
   [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md).
-  Defaults to `NULL`, an empty audit.
+  Defaults to `NULL`, an empty log.
 
 - dictionary:
 

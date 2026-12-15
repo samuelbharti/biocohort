@@ -1,10 +1,10 @@
 # Derive sample pairs from a sample map
 
-Builds tumor/normal (or, more generally, paired) sample combinations
-from a canonical long-format `sample_map`. Pairing is assay-agnostic:
-any assay that records two roles (e.g. WGS, WES) can be paired with the
-same helper. Within each `subject_id` x `assay`, every sample with
-`tumor_role` is paired with every sample carrying `normal_role`.
+Builds paired sample combinations from a canonical long-format
+`sample_map`: tumor and normal, case and control, day 1 and baseline, or
+any two roles. Pairing is assay-agnostic. Within each `subject_id` x
+`assay`, every sample with `role_a` is paired with every sample carrying
+`role_b`.
 
 ## Usage
 
@@ -12,9 +12,11 @@ same helper. Within each `subject_id` x `assay`, every sample with
 sample_pairs(
   sample_map,
   assays = NULL,
-  tumor_role = "tumor",
-  normal_role = "normal",
-  sep = "__"
+  role_a = "tumor",
+  role_b = "normal",
+  sep = "__",
+  tumor_role = NULL,
+  normal_role = NULL
 )
 ```
 
@@ -33,21 +35,26 @@ sample_pairs(
   Optional character vector of assays to restrict pairing to. `NULL`
   (default) pairs within every assay present in `sample_map`.
 
-- tumor_role:
+- role_a:
 
-  Character scalar naming the role treated as the tumor (or "case") side
-  of a pair. Default `"tumor"`.
+  Character scalar naming the role on the first side of a pair, such as
+  the tumor, the case, or the later time point. Default `"tumor"`.
 
-- normal_role:
+- role_b:
 
-  Character scalar naming the role treated as the normal (or "control")
-  side of a pair. Default `"normal"`.
+  Character scalar naming the role on the second side of a pair, such as
+  the normal, the control, or the baseline. Default `"normal"`.
 
 - sep:
 
   Character scalar placed between the two sample ids in `pair_id`.
   Default `"__"`. Use the separator your pipeline puts in its file
   names.
+
+- tumor_role, normal_role:
+
+  Deprecated names of `role_a` and `role_b`. They still work in this
+  release, with a warning.
 
 ## Value
 
@@ -57,16 +64,18 @@ A tibble with one row per derived pair and columns:
 
 - `assay`: assay the pair was derived within.
 
-- `tumor_sample_id`: sample id of the `tumor_role` member.
+- `sample_id_a`: sample id of the `role_a` member.
 
-- `normal_sample_id`: sample id of the `normal_role` member.
+- `sample_id_b`: sample id of the `role_b` member.
 
-- `pair_id`: composite id,
-  `paste0(tumor_sample_id, sep, normal_sample_id)`.
+- `pair_id`: composite id, `paste0(sample_id_a, sep, sample_id_b)`.
+
+- `tumor_sample_id`, `normal_sample_id`: the same ids under their old
+  names. Deprecated; they will be removed in the next release.
 
 Subjects lacking either role within an assay contribute no rows. When a
-subject has multiple tumor and/or normal samples in an assay, all tumor
-x normal combinations are enumerated.
+subject has more than one sample of `role_a` or `role_b` in an assay,
+every `role_a` x `role_b` combination is returned.
 
 ## See also
 
@@ -88,22 +97,33 @@ parsed <- validate_manifest(manifest)
 
 # S1 has a WES tumor/normal pair; S2 has only a normal, so it is dropped.
 sample_pairs(parsed$sample_map)
-#> # A tibble: 1 × 5
-#>   subject_id assay tumor_sample_id normal_sample_id pair_id
-#>   <chr>      <chr> <chr>           <chr>            <chr>  
-#> 1 S1         wes   T1              N1               T1__N1 
+#> # A tibble: 1 × 7
+#>   subject_id assay sample_id_a sample_id_b pair_id tumor_sample_id
+#>   <chr>      <chr> <chr>       <chr>       <chr>   <chr>          
+#> 1 S1         wes   T1          N1          T1__N1  T1             
+#> # ℹ 1 more variable: normal_sample_id <chr>
 
 # Restrict to specific assays
 sample_pairs(parsed$sample_map, assays = "wes")
-#> # A tibble: 1 × 5
-#>   subject_id assay tumor_sample_id normal_sample_id pair_id
-#>   <chr>      <chr> <chr>           <chr>            <chr>  
-#> 1 S1         wes   T1              N1               T1__N1 
+#> # A tibble: 1 × 7
+#>   subject_id assay sample_id_a sample_id_b pair_id tumor_sample_id
+#>   <chr>      <chr> <chr>       <chr>       <chr>   <chr>          
+#> 1 S1         wes   T1          N1          T1__N1  T1             
+#> # ℹ 1 more variable: normal_sample_id <chr>
 
 # Match a pipeline that names files tumor_vs_normal
 sample_pairs(parsed$sample_map, sep = "_vs_")
-#> # A tibble: 1 × 5
-#>   subject_id assay tumor_sample_id normal_sample_id pair_id 
-#>   <chr>      <chr> <chr>           <chr>            <chr>   
-#> 1 S1         wes   T1              N1               T1_vs_N1
+#> # A tibble: 1 × 7
+#>   subject_id assay sample_id_a sample_id_b pair_id  tumor_sample_id
+#>   <chr>      <chr> <chr>       <chr>       <chr>    <chr>          
+#> 1 S1         wes   T1          N1          T1_vs_N1 T1             
+#> # ℹ 1 more variable: normal_sample_id <chr>
+
+# The two roles named explicitly, here tumor against normal
+sample_pairs(parsed$sample_map, role_a = "tumor", role_b = "normal")
+#> # A tibble: 1 × 7
+#>   subject_id assay sample_id_a sample_id_b pair_id tumor_sample_id
+#>   <chr>      <chr> <chr>       <chr>       <chr>   <chr>          
+#> 1 S1         wes   T1          N1          T1__N1  T1             
+#> # ℹ 1 more variable: normal_sample_id <chr>
 ```

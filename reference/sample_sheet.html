@@ -13,7 +13,7 @@ anything else."><meta property="og:image" content="https://www.samuelbharti.com/
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -98,14 +98,19 @@ named-vector template.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The built-in templates are:</p><ul><li><p><code>"nf-core/rnaseq"</code>: <code>sample</code>, <code>fastq_1</code>, <code>fastq_2</code>, <code>strandedness</code>
-(<code>"auto"</code> when the manifest has no <code>strandedness</code> column).</p></li>
+(<code>"auto"</code> when the manifest has no <code>strandedness</code> column or the value
+is missing). A value other than <code>forward</code>, <code>reverse</code>, <code>unstranded</code>, or
+<code>auto</code> is an error.</p></li>
 <li><p><code>"nf-core/rnavar"</code>: <code>sample</code>, <code>fastq_1</code>, <code>fastq_2</code>.</p></li>
 <li><p><code>"nf-core/atacseq"</code>: <code>sample</code>, <code>fastq_1</code>, <code>fastq_2</code>, <code>replicate</code>
 (<code>1</code> when the manifest has no <code>replicate</code> column).</p></li>
 <li><p><code>"nf-core/sarek"</code>: <code>patient</code>, <code>sex</code> (<code>"XX"</code>/<code>"XY"</code>, from a <code>sex</code> column
-of <code>"F"</code>/<code>"M"</code>), <code>status</code> (<code>1</code> for a <code>"tumor"</code> or <code>"resistant"</code> role,
-<code>0</code> otherwise), <code>sample</code>, <code>lane</code> (<code>1</code> when absent), <code>fastq_1</code>,
-<code>fastq_2</code>.</p></li>
+of <code>"F"</code>/<code>"M"</code> or <code>"XX"</code>/<code>"XY"</code>), <code>status</code> (<code>1</code> for a <code>"tumor"</code>,
+<code>"resistant"</code>, or <code>"case"</code> role, <code>0</code> otherwise), <code>sample</code>, <code>lane</code> (<code>1</code>
+when absent), <code>fastq_1</code>, <code>fastq_2</code>. Without a <code>lane</code> column, a sample
+with more than one row is an error, since sarek needs a different lane
+for each pair of FASTQ files of a sample. With one, a missing lane, or a
+lane used twice by one sample, is an error.</p></li>
 </ul><p>Every template needs <code>fastq_1</code> in the sample map (and <code>fastq_2</code> where the
 template writes it); declare it with <code>validate_manifest(sample_cols = )</code>
 or <code>read_manifest(sample_cols = )</code> if your manifest names it differently.</p>

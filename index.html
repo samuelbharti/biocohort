@@ -30,7 +30,7 @@
 
     <a class="navbar-brand me-2" href="index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -61,8 +61,8 @@
 </div>
 <!-- badges: start -->
 
-<p>biocohort keeps the subjects, samples, and analysis outputs of a study in one validated object. Species and assays are values in the data, not columns or classes, so the same functions work for any organism and any omics assay.</p>
-<p>Bioconductor already has <code>MultiAssayExperiment</code> for lining up data that is already loaded. biocohort sits one step earlier, before anything is loaded: the manifest, the file paths, the sample sheet, and the record of every manual fix.</p>
+<p>biocohort keeps the subjects, samples, and analysis outputs of a study in one validated object. Species and assay are ordinary values in the data, so the same functions work for any organism and any omics assay.</p>
+<p>Bioconductor’s <code>MultiAssayExperiment</code> lines up data that is already loaded. biocohort works one step earlier, before anything is loaded: the manifest, the file paths, the sample sheet, and the record of each manual fix.</p>
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
@@ -79,7 +79,7 @@
 <div class="section level2">
 <h2 id="quick-start">Quick start<a class="anchor" aria-label="anchor" href="#quick-start"></a>
 </h2>
-<p>A manifest is one long-format table, one row per sample. Four columns carry the shape of the study: <code>subject_id</code>, <code>assay</code>, <code>sample_id</code>, <code>role</code>. Every other column is metadata.</p>
+<p>A manifest is one long-format table, one row per sample. Four columns give the study its structure: <code>subject_id</code>, <code>assay</code>, <code>sample_id</code>, and <code>role</code>. Every other column is metadata.</p>
 <pre class="csv"><code>subject_id,species,genotype,assay,sample_id,role
 R1,rat,WT,wes,T1,tumor
 R1,rat,WT,wes,N1,normal
@@ -108,32 +108,84 @@ R2,rat,KO,wes,N2,normal</code></pre>
 <span><span class="va">long</span> <span class="op">&lt;-</span> <span class="fu"><a href="reference/manifest_from_wide.html">manifest_from_wide</a></span><span class="op">(</span><span class="va">wide_table</span>, <span class="va">id_cols</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="what-it-does">What it does<a class="anchor" aria-label="anchor" href="#what-it-does"></a>
+<h2 id="functions">Functions<a class="anchor" aria-label="anchor" href="#functions"></a>
 </h2>
-<ul>
-<li>
-<strong>Read a manifest.</strong> <code><a href="reference/read_manifest.html">read_manifest()</a></code> reads CSV, TSV, or Excel, always as text, so an id like <code>007</code> keeps its leading zero. <code><a href="reference/validate_manifest.html">validate_manifest()</a></code> checks it and splits subject-level columns from sample-level ones.</li>
-<li>
-<strong>Hold a cohort.</strong> <code><a href="reference/cohort_new.html">cohort_new()</a></code> builds a <code>Cohort</code>: one table of subjects, one long table of samples, an optional <code>Study</code>, and a registry of analyses.</li>
-<li>
-<strong>Read it back.</strong> <code><a href="reference/subjects.html">subjects()</a></code>, <code><a href="reference/samples.html">samples()</a></code>, <code><a href="reference/completeness.html">completeness()</a></code>, and <code><a href="reference/sample_pairs.html">sample_pairs()</a></code> return plain tibbles. <code><a href="reference/cohort_filter.html">cohort_filter()</a></code> keeps a subset and stays valid.</li>
-<li>
-<strong>Flag or drop for QC.</strong> <code><a href="reference/cohort_qc.html">cohort_qc()</a></code> flags or drops subjects or samples with a required reason. <code><a href="reference/qc_log.html">qc_log()</a></code> reads the audit trail, which survives later <code><a href="reference/cohort_filter.html">cohort_filter()</a></code> calls.</li>
-<li>
-<strong>Group and contrast.</strong> <code><a href="reference/cohort_groups.html">cohort_groups()</a></code> groups subjects by one or more columns. <code><a href="reference/cohort_contrasts.html">cohort_contrasts()</a></code> enumerates every pairwise contrast between those groups.</li>
-<li>
-<strong>Derive a column from cutoffs.</strong> <code><a href="reference/cohort_derive.html">cohort_derive()</a></code> bins an existing numeric column at named cutoffs, so a cutoff is a value passed in, not code. <code><a href="reference/derive_log.html">derive_log()</a></code> reads its provenance.</li>
-<li>
-<strong>Write files for other tools.</strong> <code><a href="reference/sample_sheet.html">sample_sheet()</a></code> writes the sample list a pipeline expects. <code><a href="reference/as_coldata.html">as_coldata()</a></code> and <code><a href="reference/join_metadata.html">join_metadata()</a></code> carry cohort metadata into a <code>SummarizedExperiment</code>, a Seurat object, or a data frame.</li>
-<li>
-<strong>Track analysis outputs.</strong> <code><a href="reference/analysis_spec_new.html">analysis_spec_new()</a></code> and <code><a href="reference/load_analysis.html">load_analysis()</a></code> resolve a path template per subject or pair, read the files, and record which ones were found.</li>
-<li>
-<strong>Keep a record of manual fixes.</strong> <code><a href="reference/apply_corrections.html">apply_corrections()</a></code> applies a table of documented overrides to a manifest and keeps an audit trail, instead of a value changing quietly inside a script.</li>
-<li>
-<strong>Translate across species.</strong> <code><a href="reference/translate.html">translate()</a></code> moves a feature table across genome builds or species, through a liftover or an ortholog backend.</li>
-<li>
-<strong>Keep a study in one file.</strong> <code><a href="reference/read_study_yaml.html">read_study_yaml()</a></code> builds a cohort from a YAML file that names the study, the manifest, the paths, and the registered analyses.</li>
-</ul>
+<table class="table">
+<colgroup>
+<col width="50%">
+<col width="50%">
+</colgroup>
+<thead><tr>
+<th>Task</th>
+<th>Functions</th>
+</tr></thead>
+<tbody>
+<tr>
+<td>Read and check a manifest</td>
+<td>
+<code><a href="reference/read_manifest.html">read_manifest()</a></code> reads CSV, TSV, or Excel as text, so <code>007</code> keeps its leading zero, and stacks several files into one. <code><a href="reference/validate_manifest.html">validate_manifest()</a></code> splits subject columns from sample columns. <code><a href="reference/manifest_problems.html">manifest_problems()</a></code> lists every problem as a table.</td>
+</tr>
+<tr>
+<td>Build and read a cohort</td>
+<td>
+<code><a href="reference/cohort_new.html">cohort_new()</a></code>, <code><a href="reference/subjects.html">subjects()</a></code>, <code><a href="reference/samples.html">samples()</a></code>, <code><a href="reference/completeness.html">completeness()</a></code>, <code><a href="reference/sample_pairs.html">sample_pairs()</a></code>. Each accessor returns a tibble.</td>
+</tr>
+<tr>
+<td>Subset and combine</td>
+<td>
+<code><a href="reference/cohort_filter.html">cohort_filter()</a></code> keeps a subset and every table in step. <code><a href="reference/cohort_bind.html">cohort_bind()</a></code> combines two or more cohorts.</td>
+</tr>
+<tr>
+<td>Quality control</td>
+<td>
+<code><a href="reference/cohort_qc.html">cohort_qc()</a></code> flags or drops subjects or samples with a reason, and <code><a href="reference/qc_log.html">qc_log()</a></code> lists each call.</td>
+</tr>
+<tr>
+<td>Groups and contrasts</td>
+<td>
+<code><a href="reference/cohort_groups.html">cohort_groups()</a></code> and <code><a href="reference/cohort_contrasts.html">cohort_contrasts()</a></code> list groups and every pairwise comparison. <code><a href="reference/contrast_new.html">contrast_new()</a></code> and <code><a href="reference/contrast_register.html">contrast_register()</a></code> keep the comparisons a study declared.</td>
+</tr>
+<tr>
+<td>Derived columns</td>
+<td>
+<code><a href="reference/cohort_derive.html">cohort_derive()</a></code> bins a numeric column at named cutoffs and records the cutoffs in the derive log, which <code><a href="reference/derive_log.html">derive_log()</a></code> returns.</td>
+</tr>
+<tr>
+<td>Column types</td>
+<td>A column dictionary, set in <code><a href="reference/cohort_new.html">cohort_new()</a></code> and read with <code><a href="reference/cohort_dictionary.html">cohort_dictionary()</a></code>, gives a column a type, label, unit, and allowed values.</td>
+</tr>
+<tr>
+<td>Manual fixes</td>
+<td>
+<code><a href="reference/apply_corrections.html">apply_corrections()</a></code> applies a table of overrides, each with a reason, and <code><a href="reference/corrections_log.html">corrections_log()</a></code> lists what changed.</td>
+</tr>
+<tr>
+<td>Pipeline input</td>
+<td>
+<code><a href="reference/sample_sheet.html">sample_sheet()</a></code> writes the sample sheet a pipeline reads, and <code><a href="reference/check_paths.html">check_paths()</a></code> checks that its files exist.</td>
+</tr>
+<tr>
+<td>Analysis outputs</td>
+<td>
+<code><a href="reference/analysis_spec_new.html">analysis_spec_new()</a></code> describes where an analysis writes one file per subject, sample, pair, contrast, or the whole cohort. <code><a href="reference/load_analyses.html">load_analyses()</a></code> reads them back, and <code><a href="reference/analysis_files.html">analysis_files()</a></code> lists each file with its size and modified time.</td>
+</tr>
+<tr>
+<td>Other analysis objects</td>
+<td>
+<code><a href="reference/as_coldata.html">as_coldata()</a></code> and <code><a href="reference/join_metadata.html">join_metadata()</a></code> hand cohort metadata to a <code>SummarizedExperiment</code>, a Seurat object, or a data frame.</td>
+</tr>
+<tr>
+<td>Cross-species translation</td>
+<td>
+<code><a href="reference/translate.html">translate()</a></code> moves a feature table across genome builds or species: liftover for coordinates, ortholog mapping for genes.</td>
+</tr>
+<tr>
+<td>One file per study</td>
+<td>
+<code><a href="reference/read_study_yaml.html">read_study_yaml()</a></code> and <code><a href="reference/write_study_yaml.html">write_study_yaml()</a></code> keep a study as a YAML file, which a JSON Schema describes, and CSV files for the manifest and the logs.</td>
+</tr>
+</tbody>
+</table>
 </div>
 <div class="section level2">
 <h2 id="documentation">Documentation<a class="anchor" aria-label="anchor" href="#documentation"></a>
@@ -143,9 +195,19 @@ R2,rat,KO,wes,N2,normal</code></pre>
 <li>
 <strong><a href="https://www.samuelbharti.com/biocohort/articles/biocohort.html">Get started</a></strong>: a manifest, a cohort, and a sample sheet, end to end.</li>
 <li>
-<strong><a href="https://www.samuelbharti.com/biocohort/articles/glossary.html">Glossary</a></strong>: key terms and definitions.</li>
+<strong><a href="https://www.samuelbharti.com/biocohort/articles/tumor-normal-sarek.html">Tumor and normal exomes with nf-core/sarek</a></strong>: a sample list with a mistake in it, the sarek sample sheet, and the contamination of each pair read back.</li>
 <li>
-<strong><a href="https://www.samuelbharti.com/biocohort/articles/naming-conventions.html">Naming conventions</a></strong>: standard column, object, and file names.</li>
+<strong><a href="https://www.samuelbharti.com/biocohort/articles/multi-omics-contrasts.html">RNA and protein from one study</a></strong>: two sample sheets in one cohort, typed columns, declared contrasts, and the <code>colData</code> of a DESeq2 run.</li>
+<li>
+<strong><a href="https://www.samuelbharti.com/biocohort/articles/study-folder.html">A study folder in git</a></strong>: paths that differ per machine, QC decisions as text, and a schema check before each commit.</li>
+<li>
+<strong><a href="https://www.samuelbharti.com/biocohort/articles/python.html">Reading a study folder from Python</a></strong>: pandas, the JSON Schema, and a Snakemake workflow.</li>
+<li>
+<strong><a href="https://www.samuelbharti.com/biocohort/articles/javascript.html">Checking a study folder from Node.js</a></strong>: the schema with Ajv, completeness and pairs, and a check on every pull request.</li>
+<li>
+<strong><a href="https://www.samuelbharti.com/biocohort/articles/glossary.html">Glossary</a></strong>: the terms the package uses, such as subject, sample map, and pair.</li>
+<li>
+<strong><a href="https://www.samuelbharti.com/biocohort/articles/naming-conventions.html">Naming conventions</a></strong>: the column names, assay labels, sample id formats, and function names.</li>
 </ul>
 </div>
 <div class="section level2">

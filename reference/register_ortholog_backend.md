@@ -2,8 +2,9 @@
 
 Adds a named ortholog backend so it can be selected by name in
 [`ortholog_genes()`](https://www.samuelbharti.com/biocohort/reference/ortholog_genes.md).
-A backend performs gene-level cross-species mapping; this pluggable
-design mirrors the liftover backends used for coordinate features.
+A backend maps genes from one species to another. The package registers
+`"babelgene"` on load, and it is the default. Any function with the
+signature described under `fn` can be registered.
 
 ## Usage
 

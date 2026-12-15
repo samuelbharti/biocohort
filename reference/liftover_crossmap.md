@@ -2,11 +2,11 @@
 
 Liftover backend that shells out to the external
 [CrossMap](https://crossmap.readthedocs.io/) tool (`CrossMap bed`).
-CrossMap must be installed and on the `PATH`. For most interval
-workflows the R-native
+CrossMap needs to be installed and on the `PATH`. For most interval work
+the R-native
 [`liftover_rtracklayer()`](https://www.samuelbharti.com/biocohort/reference/liftover_rtracklayer.md)
-backend is sufficient and easier to deploy; CrossMap is most valuable
-for allele-aware variant translation (see
+backend is enough and easier to install. CrossMap also does allele-aware
+variant translation (see
 [`liftover_vcf()`](https://www.samuelbharti.com/biocohort/reference/liftover_vcf.md)).
 
 ## Usage

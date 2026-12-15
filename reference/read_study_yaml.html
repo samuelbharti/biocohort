@@ -15,7 +15,7 @@ into one function call and one file to edit."><meta property="og:image" content=
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -75,7 +75,9 @@ configuration file that has other keys of its own.</p></dd>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
     <p>The file has these top-level keys, all optional except <code>manifest</code>:</p><ul><li><p><code>study</code>: fields for <code><a href="study_new.html">study_new()</a></code> (<code>study_id</code>, <code>title</code>, <code>description</code>,
-<code>hypotheses</code>, <code>aims</code>, <code>assays</code>, <code>genome_builds</code>, <code>tags</code>).</p></li>
+<code>hypotheses</code>, <code>aims</code>, <code>assays</code>, <code>genome_builds</code>, <code>tags</code>, <code>extra</code>). Put
+free-form metadata, such as a license or a citation, under <code>extra</code>; any
+other unknown key is an error.</p></li>
 <li><p><code>manifest</code>: path to the manifest file, read with <code><a href="read_manifest.html">read_manifest()</a></code>.
 Required. For several files, a list of entries, each with a <code>path</code> and
 an optional <code>assay</code> that fills the <code>assay</code> column of a file that has
@@ -83,11 +85,17 @@ none. The files are stacked as <code><a href="read_manifest.html">read_manifest(
 <li><p><code>sample_cols</code>: extra sample-level columns, passed to
 <code><a href="validate_manifest.html">validate_manifest()</a></code>.</p></li>
 <li><p><code>species</code>: fills a <code>species</code> column when the manifest has none.</p></li>
+<li><p><code>unique_by</code>: passed to <code><a href="validate_manifest.html">validate_manifest()</a></code>. <code>[assay, sample_id]</code> lets
+a sample id repeat across assays.</p></li>
+<li><p><code>allow_duplicates</code>: <code>true</code> lets a sample id repeat within an assay, as
+in <code><a href="validate_manifest.html">validate_manifest()</a></code>. Defaults to <code>false</code>.</p></li>
 <li><p><code>paths</code>: a map of root name to path, stored as <code>cohort@paths</code>.</p></li>
 <li><p><code>corrections</code>: path to a corrections file, applied to the manifest with
 <code><a href="apply_corrections.html">apply_corrections()</a></code> before it is validated.</p></li>
 <li><p><code>analyses</code>: a list of <code><a href="analysis_spec_new.html">analysis_spec_new()</a></code> field sets, one per
 registered analysis.</p></li>
+<li><p><code>contrasts</code>: a list of <code><a href="contrast_new.html">contrast_new()</a></code> field sets, one per declared
+contrast.</p></li>
 <li><p><code>dictionary</code>: path to a CSV file with the column dictionary, with the
 columns <code>column</code>, <code>type</code>, <code>label</code>, <code>unit</code>, and <code>values</code> (see
 <code><a href="cohort_dictionary.html">cohort_dictionary()</a></code>).</p></li>
@@ -95,10 +103,19 @@ columns <code>column</code>, <code>type</code>, <code>label</code>, <code>unit</
 each the path of a CSV file that <code><a href="write_study_yaml.html">write_study_yaml()</a></code> wrote. They fill
 <code><a href="qc_log.html">qc_log()</a></code>, <code><a href="derive_log.html">derive_log()</a></code>, and <code><a href="corrections_log.html">corrections_log()</a></code>.</p></li>
 </ul><p>Every path (<code>manifest</code>, an entry of <code>paths</code>, <code>corrections</code>, <code>dictionary</code>,
-an entry of <code>logs</code>) is resolved relative to the YAML file's own directory unless it is
-already absolute.</p>
-<p>The audit of a <code>corrections</code> file is kept in the cohort, after the audit
-read from <code>logs</code>, so <code><a href="corrections_log.html">corrections_log()</a></code> shows both.</p>
+an entry of <code>logs</code>, and <code>description_file</code> in the <code>study</code> block) is
+resolved relative to the YAML file's own directory unless it is already
+absolute. A path can name an environment variable as <code>${NAME}</code>, for
+example <code>${STUDY_ROOT}/tables</code>. The variable is read when the file is
+read, and a variable that is not set, or is empty, is an error. This
+keeps one study file usable on machines that store the data in
+different places.</p>
+<p>The corrections log of a <code>corrections</code> file is kept in the cohort, after
+the corrections log read from <code>logs</code>, so <code><a href="corrections_log.html">corrections_log()</a></code> shows both.</p>
+<p>A JSON Schema for the file ships with the package, so a study file can be
+checked without R, for example in a commit hook or from Python. Find it
+with <code>system.file("schema", "study.schema.json", package = "biocohort")</code>.
+The manifest format is described next to it, in <code>manifest.md</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
@@ -133,7 +150,6 @@ read from <code>logs</code>, so <code><a href="corrections_log.html">corrections
 <span class="r-msg co"><span class="r-pr">#&gt;</span> ── Cohort: Example pilot </span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> 1 subject (1 rat)</span>
 <span class="r-msg co"><span class="r-pr">#&gt;</span> <span style="color: #00BBBB;">•</span> 2 samples (2 wes)</span>
-<span class="r-in"><span></span></span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

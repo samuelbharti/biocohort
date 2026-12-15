@@ -1,8 +1,8 @@
-# biocohort: Subject and Sample Rosters for Omics Studies
+# biocohort: Cohort Objects for Subjects and Samples in Omics Studies
 
 biocohort keeps the subjects, samples, and analysis outputs of a study
 in one validated object, called a `Cohort`. Species and assays are
-values in the data, not columns or classes, so the same functions work
+values in the `species` and `assay` columns, so the same functions work
 for a rat exome study, a mouse single-cell study, a proteomics study, or
 any other organism and assay.
 
@@ -40,18 +40,18 @@ any other organism and assay.
   still valid.
 
 - [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
-  derives tumor and normal pairs from `sample_map` on demand, with
-  configurable role labels.
+  pairs the samples of any two roles, `role_a` and `role_b`, within each
+  subject and assay of `sample_map`.
 
 ## Quality control, groups, and derived columns
 
 - [`cohort_qc()`](https://www.samuelbharti.com/biocohort/reference/cohort_qc.md)
-  flags or drops subjects or samples, with a required reason.
-  [`qc_log()`](https://www.samuelbharti.com/biocohort/reference/qc_log.md)
-  reads the audit trail every call appends to the cohort, which survives
-  later
+  flags or drops subjects or samples, with a required reason. Every call
+  adds to the QC log, which survives later
   [`cohort_filter()`](https://www.samuelbharti.com/biocohort/reference/cohort_filter.md)
   calls.
+  [`qc_log()`](https://www.samuelbharti.com/biocohort/reference/qc_log.md)
+  reads it.
 
 - [`cohort_groups()`](https://www.samuelbharti.com/biocohort/reference/cohort_groups.md)
   groups a cohort's subjects by one or more columns.
@@ -61,9 +61,10 @@ any other organism and assay.
 
 - [`cohort_derive()`](https://www.samuelbharti.com/biocohort/reference/cohort_derive.md)
   bins an existing numeric column at named cutoffs and writes the result
-  as a new column, so a cutoff is a value passed in, not code.
+  as a new column. The cutoffs are an argument, and the derive log
+  records them for every call.
   [`derive_log()`](https://www.samuelbharti.com/biocohort/reference/derive_log.md)
-  reads its provenance.
+  reads it.
 
 ## Writing files for other tools
 
@@ -97,8 +98,9 @@ any other organism and assay.
 - [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md)
   and
   [`load_analyses()`](https://www.samuelbharti.com/biocohort/reference/load_analyses.md)
-  resolve the path for every subject or pair, read the files, and record
-  which ones were found.
+  resolve the path for every subject, sample, pair, or contrast, or the
+  one cohort-level path, read the files, and record which ones were
+  found.
 
 ## Cross-species translation
 
@@ -108,10 +110,10 @@ any other organism and assay.
   ([`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md)).
   Gene features go through an ortholog backend
   ([`ortholog_genes()`](https://www.samuelbharti.com/biocohort/reference/ortholog_genes.md)).
-  Both kinds of backend are pluggable through
   [`register_liftover_backend()`](https://www.samuelbharti.com/biocohort/reference/register_liftover_backend.md)
   and
-  [`register_ortholog_backend()`](https://www.samuelbharti.com/biocohort/reference/register_ortholog_backend.md).
+  [`register_ortholog_backend()`](https://www.samuelbharti.com/biocohort/reference/register_ortholog_backend.md)
+  add other backends.
 
 ## Configuration
 
@@ -124,7 +126,10 @@ any other organism and assay.
 - [`apply_corrections()`](https://www.samuelbharti.com/biocohort/reference/apply_corrections.md)
   and
   [`read_corrections()`](https://www.samuelbharti.com/biocohort/reference/read_corrections.md)
-  apply documented overrides to a manifest and keep an audit trail.
+  apply documented overrides to a manifest and record each one in the
+  corrections log, an audit trail that
+  [`corrections_log()`](https://www.samuelbharti.com/biocohort/reference/corrections_log.md)
+  returns.
 
 ## Data tables
 
@@ -147,7 +152,8 @@ walks through a manifest, a cohort, and a sample sheet end to end.
 [`vignette("glossary", package = "biocohort")`](https://www.samuelbharti.com/biocohort/articles/glossary.md)
 defines the terms used across the package.
 [`vignette("naming-conventions", package = "biocohort")`](https://www.samuelbharti.com/biocohort/articles/naming-conventions.md)
-lists the standard names for columns, objects, and files.
+lists the column names, assay labels, sample id formats, and function
+names.
 
 ## See also
 

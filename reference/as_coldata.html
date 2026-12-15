@@ -13,7 +13,7 @@ analysis objects expect."><meta property="og:image" content="https://www.samuelb
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,8 +73,8 @@ analysis objects expect.</p>
 <dt id="arg-samples">samples<a class="anchor" aria-label="anchor" href="#arg-samples"></a></dt>
 <dd><p>Optional character vector of sample ids, in the order they
 should appear (matching, for example, the column order of a count
-matrix). Every id must be one of the cohort's samples for <code>assay</code>;
-otherwise this errors and lists the ones it could not find.</p></dd>
+matrix). An id that is not one of the cohort's samples for <code>assay</code> is
+an error, and the error lists the ids it could not find.</p></dd>
 
 
 <dt id="arg-rownames">rownames<a class="anchor" aria-label="anchor" href="#arg-rownames"></a></dt>

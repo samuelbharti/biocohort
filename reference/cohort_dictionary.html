@@ -13,7 +13,7 @@ study YAML (see read_study_yaml())."><meta property="og:image" content="https://
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -70,10 +70,10 @@ cohort has no dictionary.</p>
     <p><code>type</code> is <code>"string"</code> or <code>"number"</code>. <code>values</code> lists the allowed values of a
 string column, in order, separated by <code>|</code>, for example <code>"control|case"</code>.</p>
 <p>The cohort tables stay text, so the id checks never change. The
-dictionary is checked whenever the cohort is built or changed: a listed
-column must exist, a number column must hold numbers, and a string column
-with <code>values</code> must hold only those values. An error names the id and the
-column.</p>
+dictionary is checked whenever the cohort is built or changed. A listed
+column that is not in the tables, a number column with a value that is
+not a number, and a string column with a value outside <code>values</code> are
+errors. An error about a value names the id and the column.</p>
 <p><code><a href="subjects.html">subjects()</a></code>, <code><a href="samples.html">samples()</a></code>, and <code><a href="as_coldata.html">as_coldata()</a></code> apply the dictionary when
 called with <code>typed = TRUE</code>: a number column becomes numeric, and a string
 column with <code>values</code> becomes a factor with those levels in that order.

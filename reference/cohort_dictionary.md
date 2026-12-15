@@ -33,10 +33,10 @@ a string column, in order, separated by `|`, for example
 `"control|case"`.
 
 The cohort tables stay text, so the id checks never change. The
-dictionary is checked whenever the cohort is built or changed: a listed
-column must exist, a number column must hold numbers, and a string
-column with `values` must hold only those values. An error names the id
-and the column.
+dictionary is checked whenever the cohort is built or changed. A listed
+column that is not in the tables, a number column with a value that is
+not a number, and a string column with a value outside `values` are
+errors. An error about a value names the id and the column.
 
 [`subjects()`](https://www.samuelbharti.com/biocohort/reference/subjects.md),
 [`samples()`](https://www.samuelbharti.com/biocohort/reference/samples.md),

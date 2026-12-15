@@ -1,6 +1,6 @@
-# Read a cohort's derived-column log
+# Read a cohort's derive log
 
-A thin, named accessor for `cohort@derived`, the provenance every
+A thin, named accessor for `cohort@derived`, the derive log that every
 [`cohort_derive()`](https://www.samuelbharti.com/biocohort/reference/cohort_derive.md)
 call appends to.
 

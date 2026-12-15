@@ -3,7 +3,7 @@
 ``` r
 
 library(biocohort)
-#> biocohort version 0.1.1.9000
+#> biocohort version 0.2.0
 #> Cohort Objects for Subjects and Samples in Omics Studies
 #> Documentation: https://www.samuelbharti.com/biocohort/
 ```
@@ -14,8 +14,8 @@ writes the sample sheet a pipeline expects.
 
 ## From a manifest to a cohort
 
-A manifest is one row per sample. Four columns carry the shape of the
-study: `subject_id`, `assay`, `sample_id`, and `role`. Every other
+A manifest is one row per sample. Four columns give the study its
+structure: `subject_id`, `assay`, `sample_id`, and `role`. Every other
 column is metadata, either about the subject (`species`, `genotype`,
 `sex`, …) or about the sample (`fastq_1`, `fastq_2`, `lane`, …).
 
@@ -167,8 +167,8 @@ sample_sheet(cohort, template = "nf-core/sarek", assay = "wes")
 An `AnalysisSpec` records where an analysis writes its output and how to
 read it back.
 [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md)
-then resolves the path for every subject or pair and reads what it
-finds.
+then fills in the path for every subject, sample, pair, or contrast, and
+reads the files it finds.
 
 ``` r
 
@@ -212,11 +212,11 @@ and
 [`?liftover_intervals`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md)
 for the full set of options, including how to register a custom backend.
 
-## Where to go next
+## Further reading
 
 - The
   [Glossary](https://www.samuelbharti.com/biocohort/articles/glossary.md)
-  article defines the terms used across the package.
-- The [Naming
+  defines the terms the package uses.
+- [Naming
   conventions](https://www.samuelbharti.com/biocohort/articles/naming-conventions.md)
-  article lists the standard names for columns, objects, and files.
+  lists the column names, assay labels, and sample id formats.

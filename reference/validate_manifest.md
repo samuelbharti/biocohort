@@ -2,9 +2,9 @@
 
 Validates a tidy, long-format manifest (one row per sample) and
 structures it into a subject metadata table and a canonical long-format
-sample map. The design is deliberately species- and assay-agnostic: any
-organism and any assay (WGS, WES, ATAC-seq, bulk RNA, single-cell, ...)
-are represented as values, never as bespoke columns or per-assay tables.
+sample map. Any organism and any assay (WGS, WES, ATAC-seq, bulk RNA,
+single-cell, ...) is a value in the `species` or `assay` column, and a
+new assay adds rows to the manifest.
 
 ## Usage
 
@@ -14,7 +14,8 @@ validate_manifest(
   sample_cols = NULL,
   species = NULL,
   allow_duplicates = FALSE,
-  missing_is_conflict = FALSE
+  missing_is_conflict = FALSE,
+  unique_by = "sample_id"
 )
 ```
 
@@ -22,15 +23,15 @@ validate_manifest(
 
 - manifest:
 
-  A data.frame or tibble in **long format**, one row per sample.
-  Required columns:
+  A data.frame or tibble in long format, one row per sample. Required
+  columns:
 
   - `subject_id` (character; coerced): subject the sample belongs to.
 
   - `assay` (character; coerced): assay type, e.g. `"wgs"`, `"wes"`,
     `"atac"`, `"bulk_rna"`, `"scrna"`.
 
-  - `sample_id` (character; coerced): unique sample identifier.
+  - `sample_id` (character; coerced): unique sample id.
 
   Optional sample-level columns:
 
@@ -41,16 +42,16 @@ validate_manifest(
     Details).
 
   Any remaining columns (e.g. `species`, `sex`, `strain`, `genotype`,
-  `cohort`, `timepoint`, `notes`) are treated as **subject-level
-  metadata**, coerced to character, and must agree within a `subject_id`
-  (see `missing_is_conflict`).
+  `cohort`, `timepoint`, `notes`) are treated as subject-level metadata,
+  coerced to character, and have to agree within a `subject_id` (see
+  `missing_is_conflict`).
 
 - sample_cols:
 
   Optional character vector naming additional columns to keep at the
-  sample level (in `sample_map`) rather than treat as subject-level
-  metadata. Use it for a column that varies per sample but is not one of
-  the columns `validate_manifest()` already recognizes.
+  sample level (in `sample_map`) instead of treating them as
+  subject-level metadata. Use it for a column that varies per sample but
+  is not one of the columns `validate_manifest()` already recognizes.
 
 - species:
 
@@ -69,6 +70,14 @@ validate_manifest(
   one row and a missing value in another is not a conflict: the given
   value fills the subject row. If `TRUE`, that is a conflict, as it was
   in biocohort 0.1.1.
+
+- unique_by:
+
+  The columns that identify a sample. `"sample_id"` (default) means a
+  sample id is unique across the whole manifest.
+  `c("assay", "sample_id")` lets one sample id repeat across assays, for
+  example the RNA and the protein sample of one draw, and still rejects
+  a repeat inside one assay.
 
 ## Value
 
@@ -90,7 +99,7 @@ Every column is coerced to character, so a numeric, logical, or factor
 column never reaches
 [`cohort_new()`](https://www.samuelbharti.com/biocohort/reference/cohort_new.md)
 in a form that would fail there. Empty strings are treated as missing.
-Every sample row must carry a non-missing `subject_id`, `assay`, and
+Every sample row needs a non-missing `subject_id`, `assay`, and
 `sample_id`.
 
 Beyond the four canonical columns, these names are always kept at the
@@ -103,23 +112,33 @@ recognized or declared raises the conflicting-metadata error below.
 
 `species`, when present (in the manifest or filled from the `species`
 argument), is lower-cased so that `"Rat"` and `"rat"` are the same
-subject-level value. Any species value is allowed; the manifest layer
-does not restrict it to a fixed list of organisms.
+subject-level value. Any species value is allowed.
 
 A subject-level column may be missing in some rows of a subject, for
 example when the manifest was stacked from sheets that do not all carry
 `sex`. The one given value then fills the subject row. Two different
 given values are always a conflict.
 
-`sample_id` must be unique across the whole manifest, not only within a
-subject or assay, unless `allow_duplicates = TRUE`.
+`subject_id`, `sample_id`, `assay`, and `role` are kept as written, so a
+value with a space at the start or the end, or two values that differ
+only by letter case (`"R1"` and `"r1"`, `"WES"` and `"wes"`), are an
+error: each spelling would count as a different subject, sample, assay,
+or role. Nothing is rewritten, since analysis specs and sample sheet
+templates match these values as written.
 
-Per-assay wide views (e.g. tumor/normal pairs) are not part of the core
-contract; derive them on demand from `sample_map` with
-[`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md).
+By default, a `sample_id` that appears twice anywhere in the manifest is
+an error, even under two subjects or two assays.
+`unique_by = c("assay", "sample_id")` lets it repeat across assays, and
+`allow_duplicates = TRUE` turns the check off.
+
+[`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
+derives pairs of samples, such as tumor and normal, from `sample_map`
+when they are needed.
 
 ## See also
 
+[`manifest_problems()`](https://www.samuelbharti.com/biocohort/reference/manifest_problems.md)
+for every problem as a table,
 [`read_manifest_csv()`](https://www.samuelbharti.com/biocohort/reference/read_manifest_csv.md)
 for reading a manifest from CSV,
 [`cohort_new()`](https://www.samuelbharti.com/biocohort/reference/cohort_new.md)

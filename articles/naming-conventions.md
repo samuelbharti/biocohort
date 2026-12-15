@@ -1,7 +1,7 @@
 # Naming conventions
 
-This article lists the standard names biocohort uses for columns, R
-objects, functions, and files.
+The column names, assay labels, and sample id formats biocohort expects,
+and the names of the columns it adds.
 
 ## Column names
 
@@ -9,8 +9,8 @@ objects, functions, and files.
 
 | Column | Type | Description |
 |----|----|----|
-| `subject_id` | character | A unique subject ID. Works the same for any species. |
-| `species` | character | The subject’s species, for example “rat” or “mouse”. Free-form, not a fixed list, and stored lower case. |
+| `subject_id` | character | A unique subject id. |
+| `species` | character | The subject’s species, for example “rat” or “mouse”. Any value, stored in lower case. |
 | `sex` | character | Biological sex: “M”, “F”, or `NA` if unknown. |
 | `strain` | character | Strain or breed, for example “Fischer 344” or “B6”. |
 | `genotype` | character | Genetic background or modification, for example “WT”, “KO”, “HET”. |
@@ -20,15 +20,14 @@ objects, functions, and files.
 
 ### Sample mapping columns (`sample_map`)
 
-`sample_map` is the canonical, long-format sample table: one row per
-sample, covering any number of assays and roles. A new assay is a new
-row, never a new column or a new table.
+`sample_map` is the long-format sample table: one row per sample, for
+any number of assays and roles. A new assay adds rows to it.
 
 | Column | Type | Description |
 |----|----|----|
 | `subject_id` | character | Reference to a subject in `subject_tbl`. |
 | `assay` | character | The assay, a free-form value, for example `"wgs"`, `"wes"`, `"atac"`, `"bulk_rna"`, `"scrna"`. |
-| `sample_id` | character | A unique sample ID. |
+| `sample_id` | character | A unique sample id. |
 | `role` | character | The sample’s role within its assay, for example `"tumor"`, `"normal"`, or `NA` when it does not apply. |
 
 Other sample-level columns, such as `fastq_1`, `fastq_2`, `bam`, `lane`,
@@ -48,8 +47,8 @@ declared trips the subject-level conflict check instead.
 
 ## Assay type values
 
-`assay` is a free-form, lowercase value, not a fixed list. Pick a stable
-label per assay and reuse it. Common examples:
+`assay` takes any value. Pick one lower-case label per assay and reuse
+it. Common examples:
 
 | Assay | Code | Description |
 |----|----|----|
@@ -59,148 +58,61 @@ label per assay and reuse it. Common examples:
 | Bulk RNA-seq | `"bulk_rna"` | Bulk transcriptomics. |
 | Single-cell / single-nucleus RNA-seq | `"scrna"` | Single-cell or single-nucleus transcriptomics. |
 
-## Sample ID formats
+## Sample id formats
 
-biocohort does not enforce a sample ID format. Pick one convention for a
-project and keep it. Putting the assay and role in the ID makes it
+biocohort does not check the format of a sample id. Pick one convention
+for a project and keep it. An id that holds the assay and the role is
 easier to read:
 
-- **Tumor**: `{assay}_T{subject}`, for example `"wes_T101"`,
-  `"wgs_T001"`.
-- **Normal**: `{assay}_N{subject}`, for example `"wes_N101"`,
-  `"wgs_N001"`.
-- **Single-cell or RNA**: `{assay}_{subject}_{rep}`, for example
-  `"scrna_101_1"`, `"bulk_rna_101_2"`.
+| Sample | Format | Examples |
+|----|----|----|
+| Tumor | `{assay}_T{subject}` | `wes_T101`, `wgs_T001` |
+| Normal | `{assay}_N{subject}` | `wes_N101`, `wgs_N001` |
+| Single-cell or RNA | `{assay}_{subject}_{rep}` | `scrna_101_1`, `bulk_rna_101_2` |
 
-Tumor and normal **pairs** are not stored in `sample_map`. Derive them
-on demand with
-[`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md),
-which builds a `pair_id` of `{tumor_sample_id}__{normal_sample_id}`, for
-example `"wes_T101__wes_N101"`.
+Pairs are not stored in `sample_map`.
+[`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
+builds them on demand from any two roles, with a `pair_id` of
+`{sample_id_a}__{sample_id_b}`, for example `"wes_T101__wes_N101"`.
 
-## Object names
+## Columns the package adds
 
-### R objects and variables
-
-- **Study objects**: snake_case and descriptive, for example `my_study`,
-  `pilot_study`, or just `study` in examples.
-- **Cohort objects**: snake_case, for example `cohort`, `pilot_cohort`,
-  `study_cohort`.
-- **Subject objects**: rarely used directly. Build one on demand with
-  `subject(cohort, subject_id)`.
-- **AnalysisSpec objects**: identified by the spec’s own `name`, which
-  is also its key in the registry.
-- **Data tables**: snake_case with a `_tbl` suffix, or a descriptive
-  name such as `subject_data` or `wes_samples`.
-
-### Example object creation
-
-``` r
-
-# Study
-study <- study_new(
-  study_id = "STUDY_001",
-  title = "Example Genomics Study"
-)
-
-# Cohort
-cohort <- cohort_new(
-  subject_tbl = subject_data,
-  sample_map = sample_data,
-  study = study
-)
-
-# Read one subject as a Subject object
-rat_101 <- subject(cohort, "RAT_101")
-
-# Read a stored analysis result
-result <- cohort@analyses[["my_analysis_name"]]
-```
+| Column | Table | Added by |
+|----|----|----|
+| `qc_status`, `qc_reason` | `sample_map` | `cohort_qc(scope = "sample", action = "flag")` |
+| `subject_qc_status`, `subject_qc_reason` | `subject_tbl` | `cohort_qc(scope = "subject", action = "flag")` |
+| `source` | `sample_map` | [`cohort_bind()`](https://www.samuelbharti.com/biocohort/reference/cohort_bind.md), the name of the cohort each sample came from |
+| `sample_id_a`, `sample_id_b`, `pair_id` | the result of [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md) | [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md) |
+| `file_<key>`, such as `file_sample_id` | a loaded analysis table | [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md), when a file’s own key differs from the unit key |
 
 ## Function names
 
-- **Constructors**: `{noun}_new()`, for example
+- Constructors end in `_new()`:
   [`study_new()`](https://www.samuelbharti.com/biocohort/reference/study_new.md),
-  [`cohort_new()`](https://www.samuelbharti.com/biocohort/reference/cohort_new.md).
-- **Validation**: `validate_{noun}()`, for example
-  [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md),
+  [`cohort_new()`](https://www.samuelbharti.com/biocohort/reference/cohort_new.md),
+  [`analysis_spec_new()`](https://www.samuelbharti.com/biocohort/reference/analysis_spec_new.md),
+  [`contrast_new()`](https://www.samuelbharti.com/biocohort/reference/contrast_new.md).
+- The two validators start with `validate_`:
+  [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+  and
   [`validate_cohort()`](https://www.samuelbharti.com/biocohort/reference/validate_cohort.md).
-- **Accessors**: a plain noun, for example
+- Accessors are plain nouns:
   [`subjects()`](https://www.samuelbharti.com/biocohort/reference/subjects.md),
   [`samples()`](https://www.samuelbharti.com/biocohort/reference/samples.md),
-  or read the property directly with `@`, for example
-  `cohort@subject_tbl`.
-- **IO**: `read_{format}()` or `write_{format}()`, for example
-  [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md).
-- **Helpers**: lowercase with underscores, for example
-  [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md).
-- **S7 methods**: dispatch on class, named for what they do, for example
-  [`print()`](https://rdrr.io/r/base/print.html) on a `Cohort`.
-
-## File names
-
-### Package code files
-
-- **Class definitions**: `classes.R`.
-- **Constructors**: `constructors.R`.
-- **Validation**: `validate.R`, `validate_manifest.R`.
-- **IO**: `io.R`.
-- **Methods and utilities**: `{feature}.R`, for example
-  `analysis_registry.R`, `print.R`.
-
-### Data files
-
-- **Raw data**: a consistent prefix and descriptor, for example
-  `manifest_study_001.csv`, `cohort_pilot_data.rda`.
-- **Intermediate data**: `{description}_{date}.rda` or
-  `{description}_{version}.fst`.
-- **Results**: `{analysis}_{date}_{version}.csv` or
-  `{analysis}_results.rda`.
-
-### Example manifest file names
-
-    manifest_pilot_wes_rna_v1.csv
-    manifest_pilot_cohort.csv
-    cohort_complete_metadata.csv
-
-## Variable and parameter naming
-
-- **Input data**: a clear name, for example `manifest`, `subject_tbl`,
-  `sample_map`.
-- **Flags**: prefixed with `is_` or `has_`, for example `is_valid`,
-  `has_missing`.
-- **Counts**: prefixed with `n_`, for example `n_subjects`, `n_samples`.
-- **Logical arguments**: `strict`, `verbose`, `allow_*`, for example
-  `allow_duplicates`.
-- **Named lists**: keys are plain identifiers, for example
-  `cohort@analyses[["my_analysis"]]`.
-
-## Documentation and markdown
-
-- **Vignette titles**: sentence case, for example “Glossary”, “Naming
-  conventions”. File names: `{title-in-kebab-case}.Rmd`, for example
-  `glossary.Rmd`, `naming-conventions.Rmd`.
-- **Roxygen**: every exported function gets a title, `@param`,
-  `@return`, and a runnable `@examples` block. Link related functions
-  with `[function_name()]` or `[ClassName]`.
-
-## A quick check before adding something new
-
-- Functions and variables use snake_case.
-- S7 classes use PascalCase (`Study`, `Subject`, `Cohort`).
-- Assay values are lowercase and free-form, for example `"wes"`,
-  `"atac"`, `"scrna"`.
-- Sample ID columns end in `_id` or `_sample_id`.
-- Logical columns start with `has_` or `is_`, or read as a plain
-  yes-or-no question.
-- Count columns start with `n_`.
-- Data tables end in `_tbl` or `_table`.
-- New exports have roxygen documentation with a working example.
-
-------------------------------------------------------------------------
+  [`completeness()`](https://www.samuelbharti.com/biocohort/reference/completeness.md).
+- Most readers and writers start with `read_` and `write_`, such as
+  [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md)
+  and
+  [`write_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/write_study_yaml.md).
+  [`cohort_save()`](https://www.samuelbharti.com/biocohort/reference/cohort_save.md)
+  and
+  [`cohort_read()`](https://www.samuelbharti.com/biocohort/reference/cohort_read.md)
+  start with `cohort_`.
+- S7 classes use PascalCase: `Study`, `Subject`, `Cohort`,
+  `AnalysisSpec`, `Contrast`.
 
 ## Further reading
 
-See the
+The
 [Glossary](https://www.samuelbharti.com/biocohort/articles/glossary.md)
-article for what these terms mean.
+defines the terms used here.

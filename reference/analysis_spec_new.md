@@ -1,9 +1,11 @@
 # Create an AnalysisSpec object
 
-Constructs an AnalysisSpec object that defines how to locate, read, and
-interpret a specific analysis output. Validates all required fields and
-fills `format`, `reader`, and `key_cols` with defaults when they are not
-given.
+Builds an
+[AnalysisSpec](https://www.samuelbharti.com/biocohort/reference/AnalysisSpec.md):
+where one analysis writes its files (one per subject, sample, pair, or
+contrast, or one for the whole cohort) and how to read them back. Checks
+the fields and fills `format`, `reader`, and `key_cols` with defaults
+when they are not given.
 
 ## Usage
 
@@ -21,9 +23,12 @@ analysis_spec_new(
   feature_type = NA_character_,
   gene_col = NA_character_,
   id_type = NA_character_,
-  tumor_role = "tumor",
-  normal_role = "normal",
-  pair_sep = "__"
+  role_a = "tumor",
+  role_b = "normal",
+  pair_sep = "__",
+  extra = list(),
+  tumor_role = NULL,
+  normal_role = NULL
 )
 ```
 
@@ -31,8 +36,8 @@ analysis_spec_new(
 
 - name:
 
-  Character scalar for unique analysis name. Must be at least 1
-  character long. Serves as key in the cohort registry.
+  Character scalar with the analysis name, at least one character long.
+  It is the key in the cohort registry.
 
 - assay:
 
@@ -43,10 +48,12 @@ analysis_spec_new(
 - level:
 
   Character scalar for the granularity at which the analysis produces
-  results. Must be one of `"subject"` (one result per subject),
-  `"sample"` (one result per sample of `assay`), `"pair"` (one result
-  per tumor/normal pair, see
+  results. One of `"subject"` (one result per subject), `"sample"` (one
+  result per sample of `assay`), `"pair"` (one result per pair of
+  samples, see
   [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)),
+  `"contrast"` (one result per registered contrast, see
+  [`contrast_register()`](https://www.samuelbharti.com/biocohort/reference/contrast_register.md)),
   or `"cohort"` (a single result for the whole cohort). Required.
 
 - format:
@@ -64,10 +71,10 @@ analysis_spec_new(
 
   Character scalar for templated file path. Supports tokens: `{root}`
   (from `root_key`), `{subject_id}`, the sample tokens `{sample_id}` and
-  `{role}`, and the pair tokens `{tumor_sample_id}`,
-  `{normal_sample_id}`, `{pair_id}` (from
-  [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)).
-  Optional, defaults to NA.
+  `{role}`, and the pair tokens `{sample_id_a}`, `{sample_id_b}`,
+  `{pair_id}` (from
+  [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)),
+  and the contrast token `{contrast_id}`. Optional, defaults to NA.
 
 - root_key:
 
@@ -88,11 +95,12 @@ analysis_spec_new(
 
 - key_cols:
 
-  Character vector of column names that must be present in the loaded
-  table. Optional. Defaults by `level`: `"subject_id"` for subject,
+  Character vector of column names that the loaded table needs to have.
+  Optional. Defaults by `level`: `"subject_id"` for subject,
   `c("subject_id", "sample_id")` for sample,
-  `c("subject_id", "pair_id")` for pair, and none for cohort. Subject,
-  sample, and pair specs need at least one key column.
+  `c("subject_id", "pair_id")` for pair, `"contrast_id"` for contrast,
+  and none for cohort. Every level but cohort needs at least one key
+  column.
 
 - feature_type:
 
@@ -105,26 +113,25 @@ analysis_spec_new(
 
 - gene_col:
 
-  Optional character scalar naming the gene-identifier column, used when
+  Optional character scalar naming the gene id column, used when
   `feature_type = "gene"`. Defaults to NA (treated as `"gene"`).
 
 - id_type:
 
-  Optional gene identifier type for `feature_type = "gene"`: one of
-  `"symbol"`, `"entrez"`, `"ensembl"`. Defaults to NA (treated as
-  `"symbol"`).
+  Optional gene id type for `feature_type = "gene"`: one of `"symbol"`,
+  `"entrez"`, `"ensembl"`. Defaults to NA (treated as `"symbol"`).
 
-- tumor_role:
+- role_a:
 
-  Character scalar naming the sample role on the tumor (or case) side of
-  a pair. Passed to
+  Character scalar naming the sample role on the first side of a pair,
+  such as the tumor or the case. Passed to
   [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
   for `level = "pair"`. Default `"tumor"`.
 
-- normal_role:
+- role_b:
 
-  Character scalar naming the sample role on the normal (or control)
-  side of a pair. Passed to
+  Character scalar naming the sample role on the second side of a pair,
+  such as the normal or the control. Passed to
   [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
   for `level = "pair"`. Default `"normal"`.
 
@@ -134,6 +141,16 @@ analysis_spec_new(
   Passed to
   [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
   for `level = "pair"`. Default `"__"`.
+
+- extra:
+
+  A named list of free-form metadata, such as a license or a citation.
+  The package stores it and never reads it. Defaults to an empty list.
+
+- tumor_role, normal_role:
+
+  Deprecated names of `role_a` and `role_b`. They still work in this
+  release, with a warning.
 
 ## Value
 
@@ -145,18 +162,17 @@ This constructor validates that:
 
 - `name` and `assay` are non-empty strings
 
-- `level` is one of: "subject", "sample", "pair", "cohort"
+- `level` is one of: "subject", "sample", "pair", "contrast", "cohort"
 
 - `format` and `reader`, if given, are non-empty strings
 
-- `key_cols` is a character vector, non-empty for subject, sample, and
-  pair specs
+- `key_cols` is a character vector, non-empty for every level but cohort
 
 - `feature_type`, if given, is one of "interval" or "gene"
 
 - `id_type`, if given, is one of "symbol", "entrez", "ensembl"
 
-- `tumor_role`, `normal_role`, and `pair_sep` are non-empty strings
+- `role_a`, `role_b`, and `pair_sep` are non-empty strings
 
 ## See also
 
@@ -205,8 +221,8 @@ spec_cc <- analysis_spec_new(
   level = "pair",
   path_template = "{root}/{pair_id}.csv",
   root_key = "wgs_root",
-  tumor_role = "case",
-  normal_role = "control",
+  role_a = "case",
+  role_b = "control",
   pair_sep = "_vs_"
 )
 ```

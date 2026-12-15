@@ -9,7 +9,13 @@ manifest and the logs as CSV files.
 ## Usage
 
 ``` r
-write_study_yaml(cohort, path, manifest = "manifest.csv")
+write_study_yaml(
+  cohort,
+  path,
+  manifest = "manifest.csv",
+  relative = FALSE,
+  env = character()
+)
 ```
 
 ## Arguments
@@ -28,11 +34,39 @@ write_study_yaml(cohort, path, manifest = "manifest.csv")
   Path for the manifest file, resolved relative to `path`'s directory
   unless absolute. Default `"manifest.csv"`.
 
+- relative:
+
+  Logical. When `TRUE`, each entry of `cohort@paths` is written relative
+  to the folder of the study file, so the study folder can move to
+  another machine. A path on another drive stays absolute. When `FALSE`
+  (default), the paths are written as they are stored.
+
+- env:
+
+  Character vector of environment variable names, such as
+  `"STUDY_DATA"`. An entry of `cohort@paths` that sits in the folder a
+  variable names is written as `${STUDY_DATA}/...`, which
+  [`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md)
+  fills in again. A variable that is not set is an error. A relative
+  value counts from the folder of the study file, as in
+  [`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md).
+  The first variable that matches is used, and `relative` applies to the
+  paths that match none. Defaults to none.
+
 ## Value
 
 `path`, invisibly.
 
 ## Details
+
+[`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md)
+resolves a relative path against the folder of the study file. A
+relative path stored in the cohort is relative to the R working
+directory, so write it with `relative = TRUE`, or the study file points
+to the wrong place when the two folders differ. To share a study file
+between machines whose data sits in different places, name the variable
+that holds the data folder in `env`. A path read from
+`${STUDY_ROOT}/tables` is then written back the same way.
 
 A cohort has no stored corrections file, so a `corrections:` key is
 never written; the manifest written out already reflects any correction
@@ -79,7 +113,14 @@ cat(readLines(file.path(dir, "study.yaml")), sep = "\n")
 #>     rat: rn7
 #>     mouse: mm10
 #>     human: hg38
-#> sample_cols:
-#> - fastq_1
-#> - fastq_2
+
+# Paths inside the study folder are written relative to it.
+cohort <- cohort_new(
+  subject_tbl = example_cohort@subject_tbl,
+  sample_map = example_cohort@sample_map,
+  paths = list(results = file.path(dir, "results"))
+)
+write_study_yaml(cohort, file.path(dir, "study.yaml"), relative = TRUE)
+grep("results", readLines(file.path(dir, "study.yaml")), value = TRUE)
+#> [1] "  results: results"
 ```

@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -67,7 +67,7 @@
     
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://www.samuelbharti.com/biocohort/">biocohort</a></span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #0000BB;">biocohort</span> version <span style="color: #00BB00;">0.1.1.9000</span></span></span>
+<span><span class="co">#&gt; <span style="color: #0000BB;">biocohort</span> version <span style="color: #00BB00;">0.2.0</span></span></span>
 <span><span class="co">#&gt; Cohort Objects for Subjects and Samples in Omics Studies</span></span>
 <span><span class="co">#&gt; Documentation: <span style="color: #00BBBB;">https://www.samuelbharti.com/biocohort/</span></span></span></code></pre></div>
 <p>This article shows the path most studies take: a manifest file
@@ -76,8 +76,8 @@ has what sample, and it writes the sample sheet a pipeline expects.</p>
 <div class="section level2">
 <h2 id="from-a-manifest-to-a-cohort">From a manifest to a cohort<a class="anchor" aria-label="anchor" href="#from-a-manifest-to-a-cohort"></a>
 </h2>
-<p>A manifest is one row per sample. Four columns carry the shape of the
-study: <code>subject_id</code>, <code>assay</code>,
+<p>A manifest is one row per sample. Four columns give the study its
+structure: <code>subject_id</code>, <code>assay</code>,
 <code>sample_id</code>, and <code>role</code>. Every other column is
 metadata, either about the subject (<code>species</code>,
 <code>genotype</code>, <code>sex</code>, …) or about the sample
@@ -212,8 +212,9 @@ pipelines:</p>
 <h2 id="registering-an-analysis">Registering an analysis<a class="anchor" aria-label="anchor" href="#registering-an-analysis"></a>
 </h2>
 <p>An <code>AnalysisSpec</code> records where an analysis writes its
-output and how to read it back. <code><a href="../reference/load_analysis.html">load_analysis()</a></code> then
-resolves the path for every subject or pair and reads what it finds.</p>
+output and how to read it back. <code><a href="../reference/load_analysis.html">load_analysis()</a></code> then fills
+in the path for every subject, sample, pair, or contrast, and reads the
+files it finds.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">spec</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/analysis_spec_new.html">analysis_spec_new</a></span><span class="op">(</span></span>
 <span>  name <span class="op">=</span> <span class="st">"somatic_vars"</span>,</span>
@@ -250,13 +251,14 @@ backend. Gene features go through an ortholog backend. See
 full set of options, including how to register a custom backend.</p>
 </div>
 <div class="section level2">
-<h2 id="where-to-go-next">Where to go next<a class="anchor" aria-label="anchor" href="#where-to-go-next"></a>
+<h2 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>
 </h2>
 <ul>
-<li>The <a href="glossary.html">Glossary</a> article defines the terms
-used across the package.</li>
-<li>The <a href="naming-conventions.html">Naming conventions</a> article
-lists the standard names for columns, objects, and files.</li>
+<li>The <a href="glossary.html">Glossary</a> defines the terms the
+package uses.</li>
+<li>
+<a href="naming-conventions.html">Naming conventions</a> lists the
+column names, assay labels, and sample id formats.</li>
 </ul>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

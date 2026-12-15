@@ -29,9 +29,8 @@ list-column of sorted, unique subject ids).
 
 ## Details
 
-Only combinations that occur in `subject_tbl` appear; this never invents
-a row for a combination of values that no subject has. An `NA` in a `by`
-column forms its own group rather than being dropped.
+Only combinations that occur in `subject_tbl` appear. An `NA` in a `by`
+column forms its own group.
 
 ## See also
 

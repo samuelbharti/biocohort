@@ -1,9 +1,11 @@
 # S7 Subject class
 
-An immutable S7 class for storing individual-level metadata in
-cross-species genomics studies. Subject objects represent individual
-animals or biological samples and are grouped into Cohort objects for
-collective analysis.
+An S7 class for the metadata of one subject: one organism in a study, of
+any species. A
+[Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md)
+keeps its subjects as rows of `cohort@subject_tbl`.
+[`subject()`](https://www.samuelbharti.com/biocohort/reference/cohort-subject.md)
+reads one row as a Subject.
 
 ## Usage
 
@@ -24,7 +26,7 @@ Subject(
 
 - subject_id:
 
-  Character scalar for unique subject identifier.
+  Character scalar with the subject id.
 
 - species:
 
@@ -34,28 +36,31 @@ Subject(
 
 - sex:
 
-  Character scalar for biological sex (e.g., "M", "F"). Optional.
+  Character scalar for biological sex (e.g., "M", "F"). Defaults to
+  `NA`.
 
 - strain:
 
-  Character scalar for strain or breed designation. Optional.
+  Character scalar for strain or breed designation. Defaults to `NA`.
 
 - genotype:
 
   Character scalar for genetic background or modification (e.g., "WT",
-  "KO"). Optional.
+  "KO"). Defaults to `NA`.
 
 - cohort:
 
-  Character scalar for cohort membership or treatment group. Optional.
+  Character scalar for cohort membership or treatment group. Defaults to
+  `NA`.
 
 - timepoint:
 
-  Character scalar for study timepoint or collection date. Optional.
+  Character scalar for study timepoint or collection date. Defaults to
+  `NA`.
 
 - notes:
 
-  Character scalar for free-form annotations. Optional.
+  Character scalar for free-form annotations. Defaults to `NA`.
 
 ## Value
 
@@ -68,8 +73,6 @@ Use
 to construct Subject objects; it lower-cases `species`. Construction
 also validates that `subject_id` and `species` are present, so building
 a `Subject` any other way still enforces the two required fields.
-Individual subjects are typically read from a Cohort with
-[`subject()`](https://www.samuelbharti.com/biocohort/reference/cohort-subject.md).
 
 Access properties via the `@` operator:
 

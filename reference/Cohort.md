@@ -23,7 +23,8 @@ Cohort(
     cutoffs = list(), n_derived = integer(), n_na = integer(), timestamp =
     as.POSIXct(character())),
   corrections = empty_corrections_log(),
-  dictionary = .empty_dictionary()
+  dictionary = .empty_dictionary(),
+  contrasts = list()
 )
 ```
 
@@ -73,7 +74,7 @@ Cohort(
 
 - qc:
 
-  A tibble recording every
+  The QC log, a tibble recording every
   [`cohort_qc()`](https://www.samuelbharti.com/biocohort/reference/cohort_qc.md)
   call (columns `scope`, `id`, `action`, `reason`, `previous_status`,
   `timestamp`). Unlike `cache`, this is a durable record and is not
@@ -83,7 +84,7 @@ Cohort(
 
 - derived:
 
-  A tibble recording every
+  The derive log, a tibble recording every
   [`cohort_derive()`](https://www.samuelbharti.com/biocohort/reference/cohort_derive.md)
   call (columns `name`, `from`, `level`, `cutoffs`, `n_derived`, `n_na`,
   `timestamp`). Durable in the same way as `qc`. Defaults to an empty
@@ -91,8 +92,8 @@ Cohort(
 
 - corrections:
 
-  A tibble with the audit of the manifest corrections the cohort was
-  built from, in the shape
+  The corrections log of the manifest the cohort was built from, in the
+  shape
   [`corrections_log()`](https://www.samuelbharti.com/biocohort/reference/corrections_log.md)
   returns. Durable in the same way as `qc`. Defaults to an empty table.
 
@@ -102,6 +103,15 @@ Cohort(
   `column`, `type`, `label`, `unit`, and `values`. See
   [`cohort_dictionary()`](https://www.samuelbharti.com/biocohort/reference/cohort_dictionary.md).
   Defaults to an empty table.
+
+- contrasts:
+
+  Named list of
+  [Contrast](https://www.samuelbharti.com/biocohort/reference/Contrast.md)
+  objects, the comparisons the study declared. Names match
+  `contrast@id`. See
+  [`contrast_register()`](https://www.samuelbharti.com/biocohort/reference/contrast_register.md).
+  Defaults to an empty list.
 
 ## Value
 
@@ -133,10 +143,11 @@ Access properties with the `@` operator:
     cohort@analyses      # Stored analysis results
     cohort@registry      # Named list of AnalysisSpec objects
     cohort@cache         # Memoization cache
-    cohort@qc            # QC audit log
-    cohort@derived       # Derived-column provenance
-    cohort@corrections   # Manifest corrections audit
+    cohort@qc            # QC log
+    cohort@derived       # Derive log
+    cohort@corrections   # Corrections log
     cohort@dictionary    # Column types, labels, units, and allowed values
+    cohort@contrasts     # Declared contrasts
 
 ## See also
 

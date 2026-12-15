@@ -41,7 +41,7 @@ fs::dir_create(fs::path(root, "scripts", "qc"))
 fs::file_create(fs::path(root, "DESCRIPTION"))
 
 project_root(fs::path(root, "scripts", "qc"))
-#> /tmp/Rtmp7TIJmA/file1ca87b8e714c/study
+#> /tmp/RtmpPuWhOf/file1d0cd4566bc/study
 
 unlink(fs::path_dir(root), recursive = TRUE)
 ```

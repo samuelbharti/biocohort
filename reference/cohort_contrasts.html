@@ -11,7 +11,7 @@ to one side and diffing an analysis table against the other)."><meta property="o
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -55,7 +55,7 @@ to one side and diffing an analysis table against the other).</p>
 <dl><dt id="arg-x">x<a class="anchor" aria-label="anchor" href="#arg-x"></a></dt>
 <dd><p>Either a <a href="Cohort.html">Cohort</a> (then <code>by</code> is required, and <code><a href="cohort_groups.html">cohort_groups()</a></code>
 runs internally) or the tibble <code><a href="cohort_groups.html">cohort_groups()</a></code> already returned (then
-<code>by</code> must not be given).</p></dd>
+giving <code>by</code> is an error).</p></dd>
 
 
 <dt id="arg-by">by<a class="anchor" aria-label="anchor" href="#arg-by"></a></dt>
@@ -71,9 +71,8 @@ subject ids), and <code>n_a</code>, <code>n_b</code> (their sizes).</p>
     </div>
     <div class="section level2">
     <h2 id="details">Details<a class="anchor" aria-label="anchor" href="#details"></a></h2>
-    <p>This is deliberately minimal: it does not repeat the raw <code>by</code> values on
-each row. Join back to <code><a href="cohort_groups.html">cohort_groups()</a></code>'s output on <code>group_label</code> for
-those.</p>
+    <p>The result does not repeat the raw <code>by</code> values on each row. To get them,
+join it to the output of <code><a href="cohort_groups.html">cohort_groups()</a></code> on <code>group_label</code>.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

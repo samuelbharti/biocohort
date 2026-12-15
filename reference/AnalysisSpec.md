@@ -1,8 +1,10 @@
 # S7 AnalysisSpec class
 
-An immutable S7 class for defining analysis specifications in a Cohort.
-AnalysisSpec objects describe how to locate, read, and interpret
-analysis output files with templated paths and standardized readers.
+An S7 class that records where one analysis writes its files (one per
+subject, sample, pair, or contrast, or one for the whole cohort) and how
+to read them back. A
+[Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md)
+keeps its specs in `cohort@registry`.
 
 ## Usage
 
@@ -20,9 +22,10 @@ AnalysisSpec(
   feature_type = NA_character_,
   gene_col = NA_character_,
   id_type = NA_character_,
-  tumor_role = "tumor",
-  normal_role = "normal",
-  pair_sep = "__"
+  role_a = "tumor",
+  role_b = "normal",
+  pair_sep = "__",
+  extra = list()
 )
 ```
 
@@ -40,16 +43,19 @@ AnalysisSpec(
 - level:
 
   Character scalar for the granularity at which the analysis produces
-  results. Must be one of:
+  results. One of:
 
   - `"subject"`: one result per subject.
 
   - `"sample"`: one result per sample of the spec's assay.
 
-  - `"pair"`: one result per tumor/normal (case/control) pair, as
-    derived by
+  - `"pair"`: one result per pair of samples (tumor and normal, case and
+    control, or any two roles), as derived by
     [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
     from the cohort's `sample_map`.
+
+  - `"contrast"`: one result per contrast registered in the cohort (see
+    [`contrast_register()`](https://www.samuelbharti.com/biocohort/reference/contrast_register.md)).
 
   - `"cohort"`: a single result for the whole cohort.
 
@@ -65,23 +71,25 @@ AnalysisSpec(
 - description:
 
   Character scalar for human-readable description of the analysis.
-  Optional, defaults to NA.
+  Defaults to NA.
 
 - path_template:
 
   Character scalar for templated path to analysis output. Supports
   substitution tokens: `{root}` (from `root_key`), `{subject_id}`, the
-  sample tokens `{sample_id}` and `{role}` (for `level = "sample"`), and
-  the pair tokens `{tumor_sample_id}`, `{normal_sample_id}`, `{pair_id}`
-  (the latter three supplied by
+  sample tokens `{sample_id}` and `{role}` (for `level = "sample"`), the
+  pair tokens `{sample_id_a}`, `{sample_id_b}`, `{pair_id}` (the latter
+  three supplied by
   [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
-  for `level = "pair"`). Optional, defaults to NA.
+  for `level = "pair"`), and the contrast token `{contrast_id}` (for
+  `level = "contrast"`). The old pair tokens `{tumor_sample_id}` and
+  `{normal_sample_id}` still work in this release. Defaults to NA.
 
 - root_key:
 
   Character scalar for key in cohort@paths list to use as the `{root}`
-  template value (e.g., "msi_root", "sig_root", "wes_root"). Optional,
-  defaults to NA.
+  template value (e.g., "msi_root", "sig_root", "wes_root"). Defaults to
+  NA.
 
 - reader:
 
@@ -92,8 +100,8 @@ AnalysisSpec(
 
 - key_cols:
 
-  Character vector of column names that must be present in the loaded
-  analysis table.
+  Character vector of column names that the loaded analysis table needs
+  to have.
   [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md)
   checks them after reading. Optional.
   [`analysis_spec_new()`](https://www.samuelbharti.com/biocohort/reference/analysis_spec_new.md)
@@ -101,37 +109,42 @@ AnalysisSpec(
 
 - feature_type:
 
-  Optional character scalar declaring how this analysis's features
-  translate across species in
+  Character scalar declaring how this analysis's features translate
+  across species in
   [`translate()`](https://www.samuelbharti.com/biocohort/reference/translate.md):
-  `"interval"` (liftover) or `"gene"` (ortholog mapping). Optional,
-  defaults to NA.
+  `"interval"` (liftover) or `"gene"` (ortholog mapping). Defaults to
+  NA.
 
 - gene_col:
 
-  Optional character scalar naming the gene-identifier column for
-  `feature_type = "gene"`. Optional, defaults to NA.
+  Character scalar naming the gene id column for
+  `feature_type = "gene"`. Defaults to NA.
 
 - id_type:
 
-  Optional gene identifier type for `feature_type = "gene"`: `"symbol"`,
-  `"entrez"`, or `"ensembl"`. Optional, defaults to NA.
+  Gene id type for `feature_type = "gene"`: `"symbol"`, `"entrez"`, or
+  `"ensembl"`. Defaults to NA.
 
-- tumor_role:
+- role_a:
 
-  Character scalar naming the sample role on the tumor (or case) side of
-  a pair. Used for `level = "pair"`. Default `"tumor"`.
+  Character scalar naming the sample role on the first side of a pair.
+  Used for `level = "pair"`. Default `"tumor"`.
 
-- normal_role:
+- role_b:
 
-  Character scalar naming the sample role on the normal (or control)
-  side of a pair. Used for `level = "pair"`. Default `"normal"`.
+  Character scalar naming the sample role on the second side of a pair.
+  Used for `level = "pair"`. Default `"normal"`.
 
 - pair_sep:
 
   Character scalar placed between the two sample ids when
   [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
   builds `pair_id`. Used for `level = "pair"`. Default `"__"`.
+
+- extra:
+
+  A named list of free-form metadata, such as a license or a citation.
+  The package stores it and never reads it. Defaults to an empty list.
 
 ## Value
 
@@ -156,9 +169,10 @@ Access properties via the `@` operator:
     spec@root_key
     spec@reader
     spec@key_cols
-    spec@tumor_role
-    spec@normal_role
+    spec@role_a
+    spec@role_b
     spec@pair_sep
+    spec@extra
 
 ## See also
 

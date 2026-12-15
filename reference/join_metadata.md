@@ -25,15 +25,18 @@ join_metadata(object, cohort, assay = NULL, by = "sample_id", col = NULL)
   Optional character scalar restricting the join to one assay's samples.
   Defaults to `NULL`, which matches `by` against every sample in the
   cohort; this is usually enough, since `sample_id` is unique across the
-  whole cohort unless the manifest allowed duplicates.
+  whole cohort. When a sample id repeats across assays (see `unique_by`
+  in
+  [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)),
+  a join without `assay` is an error, since one input row would match
+  two samples.
 
 - by:
 
   Character scalar naming the sample id column to join on. Default
-  `"sample_id"`. For a data.frame, this must be a column of `object`.
-  For a `SummarizedExperiment` or a `Seurat` object, `by` names the
-  column of `samples(cohort, with_subjects = TRUE)` to match against
-  (see `col`).
+  `"sample_id"`. For a data.frame, this is a column of `object`. For a
+  `SummarizedExperiment` or a `Seurat` object, `by` names the column of
+  `samples(cohort, with_subjects = TRUE)` to match against (see `col`).
 
 - col:
 

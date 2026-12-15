@@ -1,12 +1,13 @@
 # Changelog
 
-## biocohort (development version)
+## biocohort 0.2.0
 
-- README: a CRAN badge, and installation from CRAN first.
-- Breaking change: `cohort_qc(scope = "subject", action = "flag")` now
-  writes `subject_qc_status` and `subject_qc_reason` to `subject_tbl`.
-  It used the same names as the sample scope, `qc_status` and
-  `qc_reason`. With both scopes flagged,
+### Breaking changes
+
+- `cohort_qc(scope = "subject", action = "flag")` now writes
+  `subject_qc_status` and `subject_qc_reason` to `subject_tbl`. It used
+  the same names as the sample scope, `qc_status` and `qc_reason`. With
+  both scopes flagged,
   [`write_manifest()`](https://www.samuelbharti.com/biocohort/reference/write_manifest.md)
   and
   [`write_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/write_study_yaml.md)
@@ -15,19 +16,26 @@
   new one.
   [`cohort_read()`](https://www.samuelbharti.com/biocohort/reference/cohort_read.md)
   renames the old columns in a cohort saved by 0.1.x.
-- [`write_manifest()`](https://www.samuelbharti.com/biocohort/reference/write_manifest.md)
-  and `samples(with_subjects = TRUE)` (and so
-  [`as_coldata()`](https://www.samuelbharti.com/biocohort/reference/as_coldata.md),
-  [`join_metadata()`](https://www.samuelbharti.com/biocohort/reference/join_metadata.md)
+- [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+  now stops when a `subject_id`, `sample_id`, `assay`, or `role` has a
+  space at the start or the end, or when two of them differ only by
+  letter case, such as `R1` and `r1` or `WES` and `wes`. Each spelling
+  used to become a separate subject, sample, assay, or role. Values are
+  not rewritten
+  ([\#82](https://github.com/samuelbharti/biocohort/issues/82)).
+- `AnalysisSpec` stores the two roles of a pair as `role_a` and
+  `role_b`. Code that reads `spec@tumor_role` or `spec@normal_role`, or
+  passes them to
+  [`AnalysisSpec()`](https://www.samuelbharti.com/biocohort/reference/AnalysisSpec.md),
+  needs the new names.
+  [`analysis_spec_new()`](https://www.samuelbharti.com/biocohort/reference/analysis_spec_new.md)
   and
-  [`sample_sheet()`](https://www.samuelbharti.com/biocohort/reference/sample_sheet.md))
-  now stop with a clear error when a column other than `subject_id` is
-  in both tables. Before, the join renamed the pair to `.x` and `.y`,
-  and
-  [`write_manifest()`](https://www.samuelbharti.com/biocohort/reference/write_manifest.md)
-  failed with an internal error.
-  [`cohort_derive()`](https://www.samuelbharti.com/biocohort/reference/cohort_derive.md)
-  no longer creates a column whose name is used at the other level.
+  [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
+  still take the old argument names, with a warning
+  ([\#89](https://github.com/samuelbharti/biocohort/issues/89)).
+
+### New features
+
 - [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
   and
   [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md)
@@ -36,8 +44,8 @@
   row. Two different given values are still a conflict.
   `missing_is_conflict = TRUE` keeps the old check
   ([\#75](https://github.com/samuelbharti/biocohort/issues/75)).
-- `AnalysisSpec` has a fourth level, `"sample"`, for pipelines that
-  write one file per sample. Its path template takes `{sample_id}` and
+- `AnalysisSpec` has a new level, `"sample"`, for pipelines that write
+  one file per sample. Its path template takes `{sample_id}` and
   `{role}`, its default `key_cols` are `subject_id` and `sample_id`, and
   [`cohort_filter()`](https://www.samuelbharti.com/biocohort/reference/cohort_filter.md)
   trims a loaded sample-level table to the kept samples
@@ -53,10 +61,6 @@
   [`load_analyses()`](https://www.samuelbharti.com/biocohort/reference/load_analyses.md)
   now keeps the file tables of earlier loads when it loads one analysis
   at a time.
-  [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md)
-  and
-  [`load_analyses()`](https://www.samuelbharti.com/biocohort/reference/load_analyses.md)
-  ([\#79](https://github.com/samuelbharti/biocohort/issues/79)).
 - [`write_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/write_study_yaml.md)
   writes the QC, derive and corrections logs as CSV files next to the
   manifest and lists them under a new `logs:` key.
@@ -109,6 +113,184 @@
   of different people by putting the cohort name in front of each id.
   The sample map and the logs get a `source` column
   ([\#76](https://github.com/samuelbharti/biocohort/issues/76)).
+- [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md)
+  warns when a file’s own key column, such as its `sample_id`, differs
+  from the unit key, and keeps the file’s values, as text, in
+  `file_sample_id`
+  ([\#101](https://github.com/samuelbharti/biocohort/issues/101)).
+- [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+  and
+  [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md)
+  take `unique_by = c("assay", "sample_id")`, which lets one sample id
+  repeat across assays and still rejects a repeat inside one assay. The
+  study YAML keeps it as a `unique_by` key,
+  [`join_metadata()`](https://www.samuelbharti.com/biocohort/reference/join_metadata.md)
+  asks for `assay` when a sample id repeats, and
+  [`cohort_bind()`](https://www.samuelbharti.com/biocohort/reference/cohort_bind.md)
+  checks sample ids within each assay
+  ([\#85](https://github.com/samuelbharti/biocohort/issues/85)).
+- [`manifest_problems()`](https://www.samuelbharti.com/biocohort/reference/manifest_problems.md)
+  runs the checks of
+  [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+  and returns every problem as one row, with the subject, the sample,
+  and the column involved
+  ([\#87](https://github.com/samuelbharti/biocohort/issues/87)).
+- [`sample_pairs()`](https://www.samuelbharti.com/biocohort/reference/sample_pairs.md)
+  and
+  [`analysis_spec_new()`](https://www.samuelbharti.com/biocohort/reference/analysis_spec_new.md)
+  name the two sides of a pair `role_a` and `role_b`, and pairs have the
+  columns and path tokens `sample_id_a` and `sample_id_b`, so any two
+  roles read naturally. The old names `tumor_role`, `normal_role`,
+  `tumor_sample_id`, and `normal_sample_id` still work in this release,
+  with a warning for the arguments. An old and a new name given together
+  are an error. `AnalysisSpec` stores `role_a` and `role_b`, and
+  [`cohort_read()`](https://www.samuelbharti.com/biocohort/reference/cohort_read.md)
+  moves the roles of a spec saved by 0.1.x
+  ([\#89](https://github.com/samuelbharti/biocohort/issues/89)).
+- `Study` and `AnalysisSpec` have an `extra` field, a named list of
+  free-form metadata such as a license or a citation, which the package
+  stores and does not read. The study YAML keeps it in the round trip,
+  and an unknown key in a `study` or `analyses` block now names the key
+  and points to `extra`
+  ([\#84](https://github.com/samuelbharti/biocohort/issues/84)).
+- A cohort keeps the contrasts a study declared:
+  [`contrast_new()`](https://www.samuelbharti.com/biocohort/reference/contrast_new.md),
+  [`contrast_register()`](https://www.samuelbharti.com/biocohort/reference/contrast_register.md),
+  and
+  [`contrast_list()`](https://www.samuelbharti.com/biocohort/reference/contrast_list.md),
+  on a subject or a sample column. An `AnalysisSpec` with
+  `level = "contrast"` loads one result file per contrast through the
+  `{contrast_id}` token, and the study YAML keeps the contrasts under a
+  `contrasts:` key. A contrast whose group a filter emptied reads back
+  with a warning
+  ([\#86](https://github.com/samuelbharti/biocohort/issues/86)).
+- `write_study_yaml(relative = TRUE)` writes each entry of `paths`
+  relative to the study file, so a study folder can move to another
+  machine.
+  [`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md)
+  fills `${NAME}` in a path from the environment, and stops when the
+  variable is not set. It also reads a `description_file` relative to
+  the study file, as it does every other path. A path read back has no
+  `..` in it, so two study folders that point at one shared folder give
+  the same path
+  ([\#83](https://github.com/samuelbharti/biocohort/issues/83)).
+- The package ships a JSON Schema for the study YAML,
+  `system.file("schema", "study.schema.json", package = "biocohort")`,
+  and a description of the manifest format, `manifest.md`, in the same
+  folder. A tool in another language, or a commit hook, can now check a
+  study file without R. A test compares the schema with the code.
+  [`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md)
+  now names `created_at` as an unknown key of the `study` block; it
+  failed with a type error before
+  ([\#90](https://github.com/samuelbharti/biocohort/issues/90)).
+- [`write_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/write_study_yaml.md)
+  takes `env`, the names of environment variables. A path in the folder
+  a variable names is written as `${NAME}/...`, so a study file whose
+  paths
+  [`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md)
+  filled from the environment is written back the same way. A relative
+  value of a variable counts from the folder of the study file.
+- [`cohort_upgrade()`](https://www.samuelbharti.com/biocohort/reference/cohort_upgrade.md)
+  rebuilds a cohort made by an older version of biocohort with the
+  current classes, for a cohort read with
+  [`readRDS()`](https://rdrr.io/r/base/readRDS.html) or
+  [`load()`](https://rdrr.io/r/base/load.html), or kept in a targets
+  store.
+
+### Bug fixes
+
+- [`write_manifest()`](https://www.samuelbharti.com/biocohort/reference/write_manifest.md)
+  and `samples(with_subjects = TRUE)` (and so
+  [`as_coldata()`](https://www.samuelbharti.com/biocohort/reference/as_coldata.md),
+  [`join_metadata()`](https://www.samuelbharti.com/biocohort/reference/join_metadata.md)
+  and
+  [`sample_sheet()`](https://www.samuelbharti.com/biocohort/reference/sample_sheet.md))
+  now stop with an error that names the column when a column other than
+  `subject_id` is in both tables. Before, the join renamed the pair to
+  `.x` and `.y`, and
+  [`write_manifest()`](https://www.samuelbharti.com/biocohort/reference/write_manifest.md)
+  failed with an internal error.
+  [`cohort_derive()`](https://www.samuelbharti.com/biocohort/reference/cohort_derive.md)
+  no longer creates a column whose name is used at the other level.
+- [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md)
+  no longer prints a column summary for every file read with the default
+  csv or tsv reader
+  ([\#88](https://github.com/samuelbharti/biocohort/issues/88)).
+- [`cohort_filter()`](https://www.samuelbharti.com/biocohort/reference/cohort_filter.md),
+  and so `cohort_qc(action = "drop")`, now filters a loaded table keyed
+  by `sample_id` even when it has no `subject_id` column. A table counts
+  as keyed by sample when every `sample_id` value is a sample of the
+  cohort ([\#81](https://github.com/samuelbharti/biocohort/issues/81)).
+- [`cohort_read()`](https://www.samuelbharti.com/biocohort/reference/cohort_read.md)
+  reads a cohort saved by biocohort 0.1.1 again. Every property added
+  since 0.1.1 failed with “Property not found”.
+- [`ortholog_genes()`](https://www.samuelbharti.com/biocohort/reference/ortholog_genes.md)
+  with the babelgene backend returns the ids of the target species for a
+  mapping between two non-human species, such as rat to mouse. It
+  returned the human ids. Cached rows from 0.1.1 for such pairs are
+  ignored with a warning and looked up again.
+- [`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md)
+  keeps every input column on the mapped rows, and counts `width` again
+  for the new coordinates.
+  [`translate()`](https://www.samuelbharti.com/biocohort/reference/translate.md)
+  on a cohort replaced an interval analysis with a table that held only
+  the coordinates.
+- [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+  writes a numeric id in full, so 100000 stays `100000` and does not
+  become `1e+05`, and a 16-digit id keeps every digit.
+- The default csv and tsv readers of
+  [`load_analysis()`](https://www.samuelbharti.com/biocohort/reference/load_analysis.md)
+  read the id columns (`subject_id`, `sample_id`, `pair_id`,
+  `contrast_id`, `assay`, `role`, and the `key_cols` of the spec) as
+  text, so an id such as `007` or `100000` keeps the form it has in the
+  file, and
+  [`cohort_filter()`](https://www.samuelbharti.com/biocohort/reference/cohort_filter.md)
+  finds the rows of a cohort-level table by subject id.
+- [`read_manifest_csv()`](https://www.samuelbharti.com/biocohort/reference/read_manifest_csv.md)
+  and
+  [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md)
+  keep `subject_id`, `sample_id`, `assay`, and `role` as written, and
+  [`read_corrections()`](https://www.samuelbharti.com/biocohort/reference/read_corrections.md)
+  keeps every value as written. A space at either end of an id is no
+  longer removed without a message, so
+  [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+  reports it. The other manifest columns still lose such spaces. In an
+  Excel manifest the text `NA` is now a missing value, as in a CSV file.
+- [`write_manifest()`](https://www.samuelbharti.com/biocohort/reference/write_manifest.md),
+  and so
+  [`write_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/write_study_yaml.md),
+  warns and names each subject with no samples. A manifest row is a
+  sample, so such a subject is not written.
+  [`cohort_save()`](https://www.samuelbharti.com/biocohort/reference/cohort_save.md)
+  keeps it.
+- The study YAML has an `allow_duplicates` key, so a cohort built with
+  `allow_duplicates = TRUE` is read back.
+  [`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md)
+  failed on it.
+  [`write_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/write_study_yaml.md)
+  writes `true` and `false` where it wrote `yes` and `no`, which YAML
+  1.2 tools such as Ajv read as text.
+- [`write_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/write_study_yaml.md)
+  no longer lists the built-in sample columns, such as `fastq_1` and
+  `qc_status`, under `sample_cols`, and writes `role_a`, `role_b`, and
+  `pair_sep` only for a pair-level analysis. A `paths` entry with a URI
+  scheme, such as `s3://bucket/variants`, is kept as written. It was
+  joined to the folder of the study file.
+- [`sample_sheet()`](https://www.samuelbharti.com/biocohort/reference/sample_sheet.md)
+  stops on an assay the cohort does not have. It returned an empty
+  sheet. The nf-core/sarek template keeps a sex given as `XX` or `XY`,
+  and stops when a sample has more than one row and no `lane` column, or
+  when a lane is missing or used twice by one sample. The nf-core/rnaseq
+  template writes `auto` for a missing strandedness and stops on a value
+  the pipeline does not accept.
+
+### Documentation
+
+- Five new articles on the website: tumor and normal exomes with
+  nf-core/sarek, RNA and protein from one study with declared contrasts,
+  a study folder in git, and a study folder read from Python and from
+  Node.js.
+- The README has a CRAN badge and lists installation from CRAN first.
 
 ## biocohort 0.1.1
 

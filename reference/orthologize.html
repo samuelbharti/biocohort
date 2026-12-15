@@ -11,7 +11,7 @@ New code should call translate() directly."><meta property="og:image" content="h
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -73,13 +73,13 @@ has more than one. Give it explicitly to override inference.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
-<dd><p>Strategy-specific arguments. For a <strong>feature table</strong>:</p><ul><li><p><code>strategy</code>: <code>"liftover"</code> (coordinate features; see <code><a href="liftover_intervals.html">liftover_intervals()</a></code>)
+<dd><p>Strategy-specific arguments. For a feature table:</p><ul><li><p><code>strategy</code>: <code>"liftover"</code> (coordinate features; see <code><a href="liftover_intervals.html">liftover_intervals()</a></code>)
 or <code>"ortholog"</code> (gene features; see <code><a href="ortholog_genes.html">ortholog_genes()</a></code>).</p></li>
 <li><p><code>chain</code>: chain-file path for <code>"liftover"</code>.</p></li>
 <li><p><code>backend</code>: translation backend (defaults: <code>"rtracklayer"</code> for liftover,
 <code>"babelgene"</code> for ortholog).</p></li>
 <li><p>plus backend arguments such as <code>gene_col</code>/<code>id_type</code> for orthologs.</p></li>
-</ul><p>For a <strong>Cohort</strong>:</p><ul><li><p><code>chain</code>: chain-file path used for any <code>feature_type = "interval"</code>
+</ul><p>For a Cohort:</p><ul><li><p><code>chain</code>: chain-file path used for any <code>feature_type = "interval"</code>
 analysis. A cohort translated from more than one source species can
 pass a named list instead, one chain per source species (e.g.
 <code>list(rat = "rn7ToHg38.chain", mouse = "mm39ToHg38.chain")</code>).</p></li>

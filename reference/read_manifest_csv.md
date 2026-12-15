@@ -15,8 +15,8 @@ read_manifest_csv(path, ..., allow_duplicates = FALSE)
 
 - path:
 
-  Character scalar with file path to a CSV manifest file. Path must
-  exist and the file must be readable.
+  Character scalar with file path to a CSV manifest file. The file needs
+  to exist and be readable.
 
 - ...:
 
@@ -44,7 +44,11 @@ which also reads TSV and Excel files. This function stays for existing
 code; new code should call
 [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md)
 instead. Every column is read as character unless `...` supplies its own
-`col_types`.
+`col_types`. `subject_id`, `sample_id`, `assay`, and `role` are kept as
+written: a space at the start or the end is not removed, so
+[`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+reports an id with such a space. Such spaces are removed from the other
+columns.
 
 ## See also
 

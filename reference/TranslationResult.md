@@ -53,12 +53,13 @@ A `TranslationResult` object with the given properties.
 
 ## Details
 
-Construct these via
-[`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md)
+Build these with
+[`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md),
+[`ortholog_genes()`](https://www.samuelbharti.com/biocohort/reference/ortholog_genes.md),
 or
 [`translate()`](https://www.samuelbharti.com/biocohort/reference/translate.md)
-rather than directly. Access the pieces with `result@mapped`,
-`result@unmapped`, and
+instead of calling the constructor directly. Access the pieces with
+`result@mapped`, `result@unmapped`, and
 [`translation_stats()`](https://www.samuelbharti.com/biocohort/reference/translation_stats.md).
 
 ## See also

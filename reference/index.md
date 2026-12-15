@@ -6,9 +6,9 @@ Package overview and entry point
 
 - [`biocohort`](https://www.samuelbharti.com/biocohort/reference/biocohort-package.md)
   [`biocohort-package`](https://www.samuelbharti.com/biocohort/reference/biocohort-package.md)
-  : biocohort: Subject and Sample Rosters for Omics Studies
+  : biocohort: Cohort Objects for Subjects and Samples in Omics Studies
 
-## Core Classes
+## Classes
 
 S7 classes for study data structures
 
@@ -21,7 +21,7 @@ S7 classes for study data structures
 - [`AnalysisSpec()`](https://www.samuelbharti.com/biocohort/reference/AnalysisSpec.md)
   : S7 AnalysisSpec class
 - [`example_cohort`](https://www.samuelbharti.com/biocohort/reference/example_cohort.md)
-  : Example Cohort Dataset
+  : Example cohort
 
 ## Constructors
 
@@ -72,6 +72,14 @@ Group subjects and enumerate pairwise comparisons
   : Group a cohort's subjects by one or more columns
 - [`cohort_contrasts()`](https://www.samuelbharti.com/biocohort/reference/cohort_contrasts.md)
   : Every pairwise contrast between a cohort's groups
+- [`Contrast()`](https://www.samuelbharti.com/biocohort/reference/Contrast.md)
+  : S7 Contrast class
+- [`contrast_new()`](https://www.samuelbharti.com/biocohort/reference/contrast_new.md)
+  : Create a Contrast object
+- [`contrast_register()`](https://www.samuelbharti.com/biocohort/reference/contrast_register.md)
+  : Register a contrast in a cohort
+- [`contrast_list()`](https://www.samuelbharti.com/biocohort/reference/contrast_list.md)
+  : List the contrasts registered in a cohort
 
 ## Derived columns
 
@@ -80,11 +88,11 @@ Bin a numeric column at named cutoffs, with provenance
 - [`cohort_derive()`](https://www.samuelbharti.com/biocohort/reference/cohort_derive.md)
   : Derive a column from cutoffs on an existing numeric column
 - [`derive_log()`](https://www.samuelbharti.com/biocohort/reference/derive_log.md)
-  : Read a cohort's derived-column log
+  : Read a cohort's derive log
 
-## IO Functions
+## Reading and writing
 
-Read and write data
+Read and write manifests and saved cohorts
 
 - [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md)
   : Read and validate a long-format manifest file
@@ -98,8 +106,10 @@ Read and write data
   : Save a cohort to an RDS file
 - [`cohort_read()`](https://www.samuelbharti.com/biocohort/reference/cohort_read.md)
   : Read a cohort saved with cohort_save()
+- [`cohort_upgrade()`](https://www.samuelbharti.com/biocohort/reference/cohort_upgrade.md)
+  : Upgrade a cohort made by an older version of biocohort
 
-## Analysis Registry
+## Analysis registry
 
 Register and list analyses
 
@@ -112,10 +122,12 @@ Register and list analyses
 
 ## Validation
 
-Data validation functions
+Check a manifest or a cohort
 
 - [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
   : Validate and structure a long-format sample manifest
+- [`manifest_problems()`](https://www.samuelbharti.com/biocohort/reference/manifest_problems.md)
+  : List every problem in a manifest as a table
 - [`validate_cohort()`](https://www.samuelbharti.com/biocohort/reference/validate_cohort.md)
   : Validate a Cohort object
 
@@ -146,7 +158,7 @@ Read analysis feature tables from disk (experimental)
 - [`load_analyses()`](https://www.samuelbharti.com/biocohort/reference/load_analyses.md)
   : Load registered analyses into a cohort from disk
 - [`analysis_files()`](https://www.samuelbharti.com/biocohort/reference/analysis_files.md)
-  : Retrieve analysis file manifests from a cohort
+  : Retrieve the files tables of a cohort's analyses
 
 ## Bridges
 
@@ -212,7 +224,7 @@ Apply documented overrides to a manifest and keep an audit trail
 - [`apply_corrections()`](https://www.samuelbharti.com/biocohort/reference/apply_corrections.md)
   : Apply documented corrections to a manifest
 - [`corrections_log()`](https://www.samuelbharti.com/biocohort/reference/corrections_log.md)
-  : Return the audit table of a corrected manifest or a cohort
+  : Return the corrections log of a corrected manifest or a cohort
 - [`read_corrections()`](https://www.samuelbharti.com/biocohort/reference/read_corrections.md)
   : Read a corrections table from a file
 

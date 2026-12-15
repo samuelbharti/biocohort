@@ -1,7 +1,7 @@
 # Map gene-level features to orthologs in another species
 
-Translates gene-level features (a table with a gene-identifier column)
-from one species to another via a pluggable ortholog backend. Returns a
+Translates gene-level features (a table with a gene id column) from one
+species to another via a registered ortholog backend. Returns a
 [TranslationResult](https://www.samuelbharti.com/biocohort/reference/TranslationResult.md)
 retaining both mapped and unmapped rows, so loss is explicit.
 
@@ -23,9 +23,9 @@ ortholog_genes(
 
 - features:
 
-  A data.frame or tibble with one column of gene identifiers
-  (`gene_col`). Other columns (e.g. expression values) are preserved on
-  the `mapped` rows alongside the new `ortholog` column.
+  A data.frame or tibble with one column of gene ids (`gene_col`). Other
+  columns (e.g. expression values) are preserved on the `mapped` rows
+  alongside the new `ortholog` column.
 
 - from, to:
 
@@ -34,12 +34,12 @@ ortholog_genes(
 
 - gene_col:
 
-  Name of the column in `features` holding gene identifiers. Defaults to
+  Name of the column in `features` holding gene ids. Defaults to
   `"gene"`.
 
 - id_type:
 
-  Identifier type: one of `"symbol"`, `"entrez"`, `"ensembl"`.
+  Id type: one of `"symbol"`, `"entrez"`, `"ensembl"`.
 
 - backend:
 
@@ -56,15 +56,14 @@ ortholog_genes(
 A
 [TranslationResult](https://www.samuelbharti.com/biocohort/reference/TranslationResult.md).
 `mapped` contains the input columns plus an `ortholog` column with
-target-species identifiers (one input gene may yield multiple ortholog
-rows).
+target-species ids (one input gene may yield multiple ortholog rows).
 
 ## Details
 
 Ortholog mapping is many-to-many in general: a gene may have zero, one,
-or several orthologs. Inspect
+or several orthologs. Check
 [`translation_stats()`](https://www.samuelbharti.com/biocohort/reference/translation_stats.md)
-and the `unmapped` table rather than assuming one-to-one correspondence.
+and the `unmapped` table instead of assuming a one-to-one match.
 
 ## See also
 

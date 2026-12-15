@@ -11,7 +11,7 @@ Study, file paths, analysis tables, and a registry of analysis specs."><meta pro
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -60,7 +60,8 @@ Study, file paths, analysis tables, and a registry of analysis specs.</p>
 <span>    cutoffs <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span>, n_derived <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="op">)</span>, n_na <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/integer.html" class="external-link">integer</a></span><span class="op">(</span><span class="op">)</span>, timestamp <span class="op">=</span></span>
 <span>    <span class="fu"><a href="https://rdrr.io/r/base/as.POSIXlt.html" class="external-link">as.POSIXct</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/character.html" class="external-link">character</a></span><span class="op">(</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>  corrections <span class="op">=</span> <span class="fu">empty_corrections_log</span><span class="op">(</span><span class="op">)</span>,</span>
-<span>  dictionary <span class="op">=</span> <span class="fu">.empty_dictionary</span><span class="op">(</span><span class="op">)</span></span>
+<span>  dictionary <span class="op">=</span> <span class="fu">.empty_dictionary</span><span class="op">(</span><span class="op">)</span>,</span>
+<span>  contrasts <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="op">)</span></span></code></pre></div>
     </div>
 
@@ -110,28 +111,35 @@ can always be recomputed. Defaults to an empty list.</p></dd>
 
 
 <dt id="arg-qc">qc<a class="anchor" aria-label="anchor" href="#arg-qc"></a></dt>
-<dd><p>A tibble recording every <code><a href="cohort_qc.html">cohort_qc()</a></code> call (columns <code>scope</code>,
-<code>id</code>, <code>action</code>, <code>reason</code>, <code>previous_status</code>, <code>timestamp</code>). Unlike
-<code>cache</code>, this is a durable record and is not cleared by
+<dd><p>The QC log, a tibble recording every <code><a href="cohort_qc.html">cohort_qc()</a></code> call (columns
+<code>scope</code>, <code>id</code>, <code>action</code>, <code>reason</code>, <code>previous_status</code>, <code>timestamp</code>).
+Unlike <code>cache</code>, this is a durable record and is not cleared by
 <code><a href="cohort_filter.html">cohort_filter()</a></code>. Defaults to an empty table.</p></dd>
 
 
 <dt id="arg-derived">derived<a class="anchor" aria-label="anchor" href="#arg-derived"></a></dt>
-<dd><p>A tibble recording every <code><a href="cohort_derive.html">cohort_derive()</a></code> call (columns
-<code>name</code>, <code>from</code>, <code>level</code>, <code>cutoffs</code>, <code>n_derived</code>, <code>n_na</code>, <code>timestamp</code>).
-Durable in the same way as <code>qc</code>. Defaults to an empty table.</p></dd>
+<dd><p>The derive log, a tibble recording every <code><a href="cohort_derive.html">cohort_derive()</a></code>
+call (columns <code>name</code>, <code>from</code>, <code>level</code>, <code>cutoffs</code>, <code>n_derived</code>, <code>n_na</code>,
+<code>timestamp</code>). Durable in the same way as <code>qc</code>. Defaults to an empty
+table.</p></dd>
 
 
 <dt id="arg-corrections">corrections<a class="anchor" aria-label="anchor" href="#arg-corrections"></a></dt>
-<dd><p>A tibble with the audit of the manifest corrections the
-cohort was built from, in the shape <code><a href="corrections_log.html">corrections_log()</a></code> returns. Durable
-in the same way as <code>qc</code>. Defaults to an empty table.</p></dd>
+<dd><p>The corrections log of the manifest the cohort was
+built from, in the shape <code><a href="corrections_log.html">corrections_log()</a></code> returns. Durable in the
+same way as <code>qc</code>. Defaults to an empty table.</p></dd>
 
 
 <dt id="arg-dictionary">dictionary<a class="anchor" aria-label="anchor" href="#arg-dictionary"></a></dt>
 <dd><p>A tibble describing columns of <code>subject_tbl</code> and
 <code>sample_map</code>: <code>column</code>, <code>type</code>, <code>label</code>, <code>unit</code>, and <code>values</code>. See
 <code><a href="cohort_dictionary.html">cohort_dictionary()</a></code>. Defaults to an empty table.</p></dd>
+
+
+<dt id="arg-contrasts">contrasts<a class="anchor" aria-label="anchor" href="#arg-contrasts"></a></dt>
+<dd><p>Named list of <a href="Contrast.html">Contrast</a> objects, the comparisons the
+study declared. Names match <code>contrast@id</code>. See <code><a href="contrast_register.html">contrast_register()</a></code>.
+Defaults to an empty list.</p></dd>
 
 </dl></div>
     <div class="section level2">
@@ -154,10 +162,11 @@ a <code>Cohort</code> any other way still enforces the required columns.</p>
 <span><span class="va">cohort</span><span class="op">@</span><span class="va">analyses</span>      <span class="co"># Stored analysis results</span></span>
 <span><span class="va">cohort</span><span class="op">@</span><span class="va">registry</span>      <span class="co"># Named list of AnalysisSpec objects</span></span>
 <span><span class="va">cohort</span><span class="op">@</span><span class="va">cache</span>         <span class="co"># Memoization cache</span></span>
-<span><span class="va">cohort</span><span class="op">@</span><span class="va">qc</span>            <span class="co"># QC audit log</span></span>
-<span><span class="va">cohort</span><span class="op">@</span><span class="va">derived</span>       <span class="co"># Derived-column provenance</span></span>
-<span><span class="va">cohort</span><span class="op">@</span><span class="va">corrections</span>   <span class="co"># Manifest corrections audit</span></span>
-<span><span class="va">cohort</span><span class="op">@</span><span class="va">dictionary</span>    <span class="co"># Column types, labels, units, and allowed values</span></span></code></pre><p></p></div>
+<span><span class="va">cohort</span><span class="op">@</span><span class="va">qc</span>            <span class="co"># QC log</span></span>
+<span><span class="va">cohort</span><span class="op">@</span><span class="va">derived</span>       <span class="co"># Derive log</span></span>
+<span><span class="va">cohort</span><span class="op">@</span><span class="va">corrections</span>   <span class="co"># Corrections log</span></span>
+<span><span class="va">cohort</span><span class="op">@</span><span class="va">dictionary</span>    <span class="co"># Column types, labels, units, and allowed values</span></span>
+<span><span class="va">cohort</span><span class="op">@</span><span class="va">contrasts</span>     <span class="co"># Declared contrasts</span></span></code></pre><p></p></div>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

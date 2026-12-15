@@ -43,7 +43,7 @@ orthologize(x, to, from = NULL, ...)
 
 - ...:
 
-  Strategy-specific arguments. For a **feature table**:
+  Strategy-specific arguments. For a feature table:
 
   - `strategy`: `"liftover"` (coordinate features; see
     [`liftover_intervals()`](https://www.samuelbharti.com/biocohort/reference/liftover_intervals.md))
@@ -57,7 +57,7 @@ orthologize(x, to, from = NULL, ...)
 
   - plus backend arguments such as `gene_col`/`id_type` for orthologs.
 
-  For a **Cohort**:
+  For a Cohort:
 
   - `chain`: chain-file path used for any `feature_type = "interval"`
     analysis. A cohort translated from more than one source species can

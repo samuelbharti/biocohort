@@ -9,7 +9,7 @@ validate_manifest() for validation and structuring."><meta property="og:image" c
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -51,7 +51,7 @@ validate_manifest() for validation and structuring."><meta property="og:image" c
 
 <dl><dt id="arg-path">path<a class="anchor" aria-label="anchor" href="#arg-path"></a></dt>
 <dd><p>Character scalar with file path to a CSV manifest file.
-Path must exist and the file must be readable.</p></dd>
+The file needs to exist and be readable.</p></dd>
 
 
 <dt id="arg--">...<a class="anchor" aria-label="anchor" href="#arg--"></a></dt>
@@ -75,7 +75,10 @@ permitted. If <code>FALSE</code> (default), it raises an error. Passed through t
     <p>Superseded by <code><a href="read_manifest.html">read_manifest()</a></code>, which also reads TSV and Excel files.
 This function stays for existing code; new code should call
 <code><a href="read_manifest.html">read_manifest()</a></code> instead. Every column is read as character unless <code>...</code>
-supplies its own <code>col_types</code>.</p>
+supplies its own <code>col_types</code>. <code>subject_id</code>, <code>sample_id</code>, <code>assay</code>, and
+<code>role</code> are kept as written: a space at the start or the end is not
+removed, so <code><a href="validate_manifest.html">validate_manifest()</a></code> reports an id with such a space. Such
+spaces are removed from the other columns.</p>
     </div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

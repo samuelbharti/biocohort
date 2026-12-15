@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -46,9 +46,9 @@
           <code><a href="biocohort-package.html">biocohort</a></code> <code><a href="biocohort-package.html">biocohort-package</a></code>
 
         </dt>
-        <dd>biocohort: Subject and Sample Rosters for Omics Studies</dd>
+        <dd>biocohort: Cohort Objects for Subjects and Samples in Omics Studies</dd>
       </dl></div><div class="section level2">
-      <h2 id="core-classes">Core Classes<a class="anchor" aria-label="anchor" href="#core-classes"></a></h2>
+      <h2 id="classes">Classes<a class="anchor" aria-label="anchor" href="#classes"></a></h2>
 
       <div class="section-desc"><p>S7 classes for study data structures</p></div>
 
@@ -90,7 +90,7 @@
           <code><a href="example_cohort.html">example_cohort</a></code>
 
         </dt>
-        <dd>Example Cohort Dataset</dd>
+        <dd>Example cohort</dd>
       </dl></div><div class="section level2">
       <h2 id="constructors">Constructors<a class="anchor" aria-label="anchor" href="#constructors"></a></h2>
 
@@ -232,6 +232,34 @@
 
         </dt>
         <dd>Every pairwise contrast between a cohort's groups</dd>
+
+        <dt>
+
+          <code><a href="Contrast.html">Contrast()</a></code>
+
+        </dt>
+        <dd>S7 Contrast class</dd>
+
+        <dt>
+
+          <code><a href="contrast_new.html">contrast_new()</a></code>
+
+        </dt>
+        <dd>Create a Contrast object</dd>
+
+        <dt>
+
+          <code><a href="contrast_register.html">contrast_register()</a></code>
+
+        </dt>
+        <dd>Register a contrast in a cohort</dd>
+
+        <dt>
+
+          <code><a href="contrast_list.html">contrast_list()</a></code>
+
+        </dt>
+        <dd>List the contrasts registered in a cohort</dd>
       </dl></div><div class="section level2">
       <h2 id="derived-columns">Derived columns<a class="anchor" aria-label="anchor" href="#derived-columns"></a></h2>
 
@@ -254,11 +282,11 @@
           <code><a href="derive_log.html">derive_log()</a></code>
 
         </dt>
-        <dd>Read a cohort's derived-column log</dd>
+        <dd>Read a cohort's derive log</dd>
       </dl></div><div class="section level2">
-      <h2 id="io-functions">IO Functions<a class="anchor" aria-label="anchor" href="#io-functions"></a></h2>
+      <h2 id="reading-and-writing">Reading and writing<a class="anchor" aria-label="anchor" href="#reading-and-writing"></a></h2>
 
-      <div class="section-desc"><p>Read and write data</p></div>
+      <div class="section-desc"><p>Read and write manifests and saved cohorts</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -306,8 +334,15 @@
 
         </dt>
         <dd>Read a cohort saved with cohort_save()</dd>
+
+        <dt>
+
+          <code><a href="cohort_upgrade.html">cohort_upgrade()</a></code>
+
+        </dt>
+        <dd>Upgrade a cohort made by an older version of biocohort</dd>
       </dl></div><div class="section level2">
-      <h2 id="analysis-registry">Analysis Registry<a class="anchor" aria-label="anchor" href="#analysis-registry"></a></h2>
+      <h2 id="analysis-registry">Analysis registry<a class="anchor" aria-label="anchor" href="#analysis-registry"></a></h2>
 
       <div class="section-desc"><p>Register and list analyses</p></div>
 
@@ -339,7 +374,7 @@
       </dl></div><div class="section level2">
       <h2 id="validation">Validation<a class="anchor" aria-label="anchor" href="#validation"></a></h2>
 
-      <div class="section-desc"><p>Data validation functions</p></div>
+      <div class="section-desc"><p>Check a manifest or a cohort</p></div>
 
       <dl></dl></div><div class="section level2">
 
@@ -352,6 +387,13 @@
 
         </dt>
         <dd>Validate and structure a long-format sample manifest</dd>
+
+        <dt>
+
+          <code><a href="manifest_problems.html">manifest_problems()</a></code>
+
+        </dt>
+        <dd>List every problem in a manifest as a table</dd>
 
         <dt>
 
@@ -434,7 +476,7 @@
           <code><a href="analysis_files.html">analysis_files()</a></code>
 
         </dt>
-        <dd>Retrieve analysis file manifests from a cohort</dd>
+        <dd>Retrieve the files tables of a cohort's analyses</dd>
       </dl></div><div class="section level2">
       <h2 id="bridges">Bridges<a class="anchor" aria-label="anchor" href="#bridges"></a></h2>
 
@@ -631,7 +673,7 @@
           <code><a href="corrections_log.html">corrections_log()</a></code>
 
         </dt>
-        <dd>Return the audit table of a corrected manifest or a cohort</dd>
+        <dd>Return the corrections log of a corrected manifest or a cohort</dd>
 
         <dt>
 

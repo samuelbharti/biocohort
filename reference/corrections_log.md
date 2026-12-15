@@ -1,10 +1,11 @@
-# Return the audit table of a corrected manifest or a cohort
+# Return the corrections log of a corrected manifest or a cohort
 
 For a manifest, reads the `"corrections"` attribute that
 [`apply_corrections()`](https://www.samuelbharti.com/biocohort/reference/apply_corrections.md)
 sets. For a
 [Cohort](https://www.samuelbharti.com/biocohort/reference/Cohort.md),
-returns the audit it was built with (see the `corrections` argument of
+returns the corrections log it was built with (see the `corrections`
+argument of
 [`cohort_new()`](https://www.samuelbharti.com/biocohort/reference/cohort_new.md)).
 
 ## Usage
@@ -31,7 +32,7 @@ A tibble with columns `level`, `id`, `column`, `old_value`, `new_value`,
 builds new tables and drops the attribute. Pass
 `corrections_log(corrected)` to
 [`cohort_new()`](https://www.samuelbharti.com/biocohort/reference/cohort_new.md)
-to keep the audit in the cohort.
+to keep the log in the cohort.
 [`read_study_yaml()`](https://www.samuelbharti.com/biocohort/reference/read_study_yaml.md)
 does this for you.
 

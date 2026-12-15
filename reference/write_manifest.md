@@ -43,6 +43,12 @@ extra ones). A missing value is written as an empty field. A column
 other than `subject_id` that is in both tables is an error, since one
 flat manifest cannot hold two columns of the same name.
 
+Each row of a manifest is a sample, so a subject with no samples has no
+row and is not written. Its subject-level values are then lost on read.
+`write_manifest()` warns and names such subjects.
+[`cohort_save()`](https://www.samuelbharti.com/biocohort/reference/cohort_save.md)
+keeps them.
+
 ## See also
 
 [`read_manifest()`](https://www.samuelbharti.com/biocohort/reference/read_manifest.md),

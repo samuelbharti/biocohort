@@ -1,8 +1,7 @@
 # Per-assay sample counts for a cohort
 
-Summarizes how many samples each subject has for each assay. This is the
-table most studies ask for first: which subjects are missing which
-assay.
+Summarizes how many samples each subject has for each assay, which shows
+the subjects that are missing an assay.
 
 ## Usage
 

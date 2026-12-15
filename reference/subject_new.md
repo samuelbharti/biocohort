@@ -1,8 +1,9 @@
 # Create a Subject object
 
-Constructs a Subject object representing an individual animal or
-biological sample in a study. Subjects must have a unique identifier and
-a species. All other attributes are optional.
+Builds a
+[Subject](https://www.samuelbharti.com/biocohort/reference/Subject.md)
+object for one organism in a study. `subject_id` and `species` are
+required; all other fields are optional.
 
 ## Usage
 
@@ -23,8 +24,7 @@ subject_new(
 
 - subject_id:
 
-  Character scalar providing a unique identifier for the subject. Must
-  be at least 1 character long.
+  Character scalar with the subject id, at least one character long.
 
 - species:
 
@@ -34,33 +34,32 @@ subject_new(
 
 - sex:
 
-  Character scalar indicating biological sex (e.g., "M", "F"). Optional
-  and defaults to NA.
+  Character scalar indicating biological sex (e.g., "M", "F"). Defaults
+  to `NA`.
 
 - strain:
 
-  Character scalar for strain or breed designation. Optional and
-  defaults to NA.
+  Character scalar for strain or breed designation. Defaults to `NA`.
 
 - genotype:
 
   Character scalar describing the genetic background or modification
-  (e.g., "WT", "KO"). Optional and defaults to NA.
+  (e.g., "WT", "KO"). Defaults to `NA`.
 
 - cohort:
 
-  Character scalar for cohort membership or treatment group. Optional
-  and defaults to NA.
+  Character scalar for cohort membership or treatment group. Defaults to
+  `NA`.
 
 - timepoint:
 
   Character scalar indicating study timepoint or collection date.
-  Optional and defaults to NA.
+  Defaults to `NA`.
 
 - notes:
 
-  Character scalar for additional metadata or observations. Optional and
-  defaults to NA.
+  Character scalar for additional metadata or observations. Defaults to
+  `NA`.
 
 ## Value
 
@@ -68,12 +67,11 @@ A Subject object with the species stored lower-cased.
 
 ## Details
 
-Subject objects are S7 classes for storing individual-level metadata in
-cross-species studies. The design is species-agnostic: `species` is a
-free-form value, lower-cased so that a study can group subjects by
-species without also matching on case. Individual subjects are typically
-read from a Cohort with
-[`subject()`](https://www.samuelbharti.com/biocohort/reference/cohort-subject.md).
+`species` is a free-form value. It is trimmed and lower-cased, so a
+study can group subjects by species without also matching on case. A
+cohort keeps its subjects as rows of `subject_tbl`;
+[`subject()`](https://www.samuelbharti.com/biocohort/reference/cohort-subject.md)
+reads one row as a Subject.
 
 ## See also
 

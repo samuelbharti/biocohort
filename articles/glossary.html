@@ -27,7 +27,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">biocohort</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.2.0</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -65,10 +65,9 @@
 
     
     
-<p>This glossary defines the terms used across biocohort’s documentation
-and code.</p>
+<p>The terms biocohort uses in its documentation and code.</p>
 <div class="section level2">
-<h2 id="core-entities">Core entities<a class="anchor" aria-label="anchor" href="#core-entities"></a>
+<h2 id="study-subject-and-sample">Study, subject, and sample<a class="anchor" aria-label="anchor" href="#study-subject-and-sample"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -81,176 +80,105 @@ and code.</p>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><strong>Subject</strong></td>
-<td>One organism in a study. Each subject has a unique
-<code>subject_id</code> and metadata such as species, genotype, or
-cohort. A row in <code>subject_tbl</code>.</td>
-</tr>
-<tr class="even">
-<td><strong>Species</strong></td>
-<td>The species of a subject, for example “rat”, “mouse”, or “human”.
-Species are free-form values, not a fixed list, and are stored lower
-case. Required in subject metadata.</td>
-</tr>
-<tr class="odd">
-<td><strong>Cohort</strong></td>
-<td>A group of subjects analyzed together. It combines subject-level
-metadata, sample-to-assay mappings, and optional study context. The main
-data container in biocohort.</td>
-</tr>
-<tr class="even">
 <td><strong>Study</strong></td>
-<td>Project-level metadata: study ID, title, hypotheses, aims, assay
-types, and genome build versions. Optional context for a cohort.</td>
+<td>Project metadata: an id, a title, and an optional description,
+hypotheses, aims, assays, genome builds, tags, and free-form
+<code>extra</code> fields. A cohort can hold one in
+<code>cohort@study</code>.</td>
 </tr>
-</tbody>
-</table>
-</div>
-<div class="section level2">
-<h2 id="sample-and-assay-concepts">Sample and assay concepts<a class="anchor" aria-label="anchor" href="#sample-and-assay-concepts"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="35%">
-<col width="64%">
-</colgroup>
-<thead><tr class="header">
-<th>Term</th>
-<th>Definition</th>
-</tr></thead>
-<tbody>
+<tr class="even">
+<td><strong>Subject</strong></td>
+<td>One organism in a study, with a unique <code>subject_id</code> and a
+<code>species</code>. A row of <code>subject_tbl</code>.
+<code>subject(cohort, id)</code> reads one row as a <code>Subject</code>
+object.</td>
+</tr>
 <tr class="odd">
+<td><strong>Species</strong></td>
+<td>A free-form value such as <code>rat</code>, <code>mouse</code>, or
+<code>human</code>, stored in lower case. Every subject has one.</td>
+</tr>
+<tr class="even">
 <td><strong>Sample</strong></td>
-<td>A biospecimen (tissue or cells) collected from a subject for an
-assay. Samples have a unique ID, for example a tumor or normal
-sample.</td>
+<td>One specimen taken from a subject for one assay, with its own
+<code>sample_id</code>. A row of <code>sample_map</code>.</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><strong>Assay</strong></td>
-<td>A molecular technique applied to a sample. Assays are free-form
-values, not a fixed list, for example <code>wgs</code>,
-<code>wes</code>, <code>atac</code>, <code>bulk_rna</code>,
-<code>scrna</code>. A new assay is just a new label in the
-<code>assay</code> column.</td>
-</tr>
-<tr class="odd">
-<td>
-<strong>Role</strong> (<code>role</code>)</td>
-<td>The part a sample plays within its assay, for example
-<code>"tumor"</code> or <code>"normal"</code>. A design with no
-tumor/normal split can leave <code>role</code> as <code>NA</code>.</td>
+<td>The measurement made on a sample, such as <code>wgs</code>,
+<code>wes</code>, <code>atac</code>, <code>bulk_rna</code>, or
+<code>scrna</code>. A free-form value in the <code>assay</code> column,
+so a new assay is a new value in that column.</td>
 </tr>
 <tr class="even">
-<td><strong>Tumor sample</strong></td>
-<td>A sample from tumor tissue or neoplastic cells: a
-<code>sample_map</code> row with <code>role = "tumor"</code>.</td>
+<td><strong>Role</strong></td>
+<td>The part a sample plays within its assay, such as <code>tumor</code>
+and <code>normal</code>, or <code>case</code> and <code>control</code>.
+Missing when the design has no roles.</td>
 </tr>
 <tr class="odd">
-<td><strong>Normal sample</strong></td>
-<td>A sample from non-neoplastic tissue or a control: a
-<code>sample_map</code> row with <code>role = "normal"</code>. A
-baseline for somatic mutation calling.</td>
+<td><strong>Pair</strong></td>
+<td>Two samples of one subject and one assay with different roles, such
+as a tumor and its normal. <code><a href="../reference/sample_pairs.html">sample_pairs()</a></code> builds the pairs
+from <code>sample_map</code> when asked, with <code>role_a</code> and
+<code>role_b</code> naming the two roles. The <code>pair_id</code> is
+the two sample ids joined by <code>sep</code> (<code>pair_sep</code> in
+an analysis spec), <code>__</code> by default. Pairs are not
+stored.</td>
 </tr>
 <tr class="even">
-<td>
-<strong>Sample ID</strong> (<code>sample_id</code>)</td>
-<td>A unique ID for one sample, separate from the subject ID. Tells
-apart samples from the same subject.</td>
-</tr>
-<tr class="odd">
-<td>
-<strong>Pair</strong> (<code>pair_id</code>)</td>
-<td>A tumor and normal pairing of two samples of the same assay, for one
-subject. Derived on demand from <code>sample_map</code> with
-<code><a href="../reference/sample_pairs.html">sample_pairs()</a></code>. The <code>pair_id</code> is
-<code>paste0(tumor_sample_id, "__", normal_sample_id)</code>. Pairing
-works for any assay and is not stored in <code>sample_map</code>
-itself.</td>
+<td><strong>Cohort</strong></td>
+<td>The object that holds a study’s subjects and samples:
+<code>subject_tbl</code>, <code>sample_map</code>, an optional
+<code>Study</code>, file paths, analysis specs, loaded analysis tables,
+logs, a column dictionary, and declared contrasts.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="data-tables">Data tables<a class="anchor" aria-label="anchor" href="#data-tables"></a>
+<h2 id="tables">Tables<a class="anchor" aria-label="anchor" href="#tables"></a>
 </h2>
 <table class="table">
 <colgroup>
-<col width="21%">
+<col width="31%">
 <col width="27%">
-<col width="51%">
+<col width="40%">
 </colgroup>
 <thead><tr class="header">
 <th>Table</th>
-<th>Purpose</th>
-<th>Common columns</th>
+<th>Rows</th>
+<th>Columns</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
-<td><strong>subject_tbl</strong></td>
-<td>Subject-level metadata, one row per subject.</td>
+<td><code>subject_tbl</code></td>
+<td>One per subject.</td>
 <td>
-<code>subject_id</code>, <code>species</code>, <code>sex</code>,
-<code>strain</code>, <code>genotype</code>, <code>cohort</code>,
-<code>timepoint</code>, <code>notes</code>
-</td>
+<code>subject_id</code>, <code>species</code>, and subject-level
+columns such as <code>sex</code>, <code>strain</code>,
+<code>genotype</code>, <code>cohort</code>, <code>timepoint</code>.</td>
 </tr>
 <tr class="even">
-<td><strong>sample_map</strong></td>
-<td>The long-format map of subjects to samples, one row per sample. A
-new assay is a new row, never a new column.</td>
+<td><code>sample_map</code></td>
+<td>One per sample.</td>
 <td>
 <code>subject_id</code>, <code>assay</code>, <code>sample_id</code>,
-<code>role</code>
-</td>
+<code>role</code>, and sample-level columns such as <code>fastq_1</code>
+or <code>replicate</code>.</td>
 </tr>
 <tr class="odd">
-<td><strong>completeness_tbl</strong></td>
-<td>Sample counts per assay, one row per <code>subject_id</code> and
-<code>assay</code> pair.</td>
+<td><code>completeness_tbl</code></td>
+<td>One per subject and assay.</td>
 <td>
 <code>subject_id</code>, <code>assay</code>,
-<code>n_samples</code>
-</td>
+<code>n_samples</code>.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="registry-and-analysis">Registry and analysis<a class="anchor" aria-label="anchor" href="#registry-and-analysis"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="35%">
-<col width="64%">
-</colgroup>
-<thead><tr class="header">
-<th>Term</th>
-<th>Definition</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td><strong>Analysis registry</strong></td>
-<td>A named set of <code>AnalysisSpec</code> objects that document the
-analyses run on a cohort. Each spec has a unique name and describes its
-input, method, and output. Stored in <code>cohort@registry</code>.</td>
-</tr>
-<tr class="even">
-<td><strong>AnalysisSpec</strong></td>
-<td>An S7 object that documents one analysis: its name, description,
-input and output type, version, and any other configuration. Used to
-track how a result was produced.</td>
-</tr>
-<tr class="odd">
-<td><strong>Analysis artifact</strong></td>
-<td>An output of an analysis: a table, a plot, a model, or any other
-object. Stored in <code>cohort@analyses</code> under the analysis name,
-and read back later.</td>
-</tr>
-</tbody>
-</table>
-</div>
-<div class="section level2">
-<h2 id="data-organization">Data organization<a class="anchor" aria-label="anchor" href="#data-organization"></a>
+<h2 id="input-files">Input files<a class="anchor" aria-label="anchor" href="#input-files"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -264,24 +192,152 @@ and read back later.</td>
 <tbody>
 <tr class="odd">
 <td><strong>Manifest</strong></td>
-<td>A CSV, or other tabular file, with the metadata and sample IDs for a
-study. <code><a href="../reference/validate_manifest.html">validate_manifest()</a></code> and <code><a href="../reference/read_manifest.html">read_manifest()</a></code>
-turn it into <code>subject_tbl</code> and <code>sample_map</code>.</td>
+<td>A CSV, TSV, or Excel file with one row per sample.
+<code><a href="../reference/read_manifest.html">read_manifest()</a></code> reads it and
+<code><a href="../reference/validate_manifest.html">validate_manifest()</a></code> splits it into <code>subject_tbl</code>
+and <code>sample_map</code>. The required columns are
+<code>subject_id</code>, <code>assay</code>, and <code>sample_id</code>.
+A subject-level column holds one value per subject, and a row where the
+value is missing takes it from the subject’s other rows.</td>
 </tr>
 <tr class="even">
-<td><strong>Manifest CSV</strong></td>
-<td>A long-format, comma-separated file, one row per sample. Required
-columns: <code>subject_id</code>, <code>assay</code>,
-<code>sample_id</code>. Optional: <code>role</code>, plus any
-subject-level metadata (species, sex, genotype, cohort), which must not
-hold two different values for one subject. A value missing in some of a
-subject’s rows is filled from the others.</td>
+<td><strong>Corrections file</strong></td>
+<td>A table of manual fixes to a manifest, one fix and its reason per
+row. <code><a href="../reference/apply_corrections.html">apply_corrections()</a></code> applies it.</td>
+</tr>
+<tr class="odd">
+<td><strong>Study file</strong></td>
+<td>A YAML file that names the study, the manifest, the paths, the
+analyses, the contrasts, and the logs. <code><a href="../reference/read_study_yaml.html">read_study_yaml()</a></code>
+builds a cohort from it. A JSON Schema in the package describes it.</td>
+</tr>
+<tr class="even">
+<td><strong>Sample sheet</strong></td>
+<td>The input table a pipeline reads, such as the samplesheet of
+nf-core/rnaseq or nf-core/sarek. <code><a href="../reference/sample_sheet.html">sample_sheet()</a></code> writes one
+from a cohort.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="genotype-and-phenotype">Genotype and phenotype<a class="anchor" aria-label="anchor" href="#genotype-and-phenotype"></a>
+<h2 id="analyses">Analyses<a class="anchor" aria-label="anchor" href="#analyses"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="35%">
+<col width="64%">
+</colgroup>
+<thead><tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><strong>AnalysisSpec</strong></td>
+<td>Where one analysis writes its files and how to read them back:
+<code>assay</code>, <code>level</code>, <code>path_template</code>,
+<code>reader</code>, and <code>key_cols</code>.</td>
+</tr>
+<tr class="even">
+<td><strong>Level</strong></td>
+<td>How many files an analysis writes: one per subject, sample, pair, or
+contrast, or one for the whole cohort.</td>
+</tr>
+<tr class="odd">
+<td><strong>Path template</strong></td>
+<td>A file path with tokens such as <code>{root}</code>,
+<code>{subject_id}</code>, <code>{sample_id}</code>,
+<code>{pair_id}</code>, and <code>{contrast_id}</code>, filled in once
+for each unit of the level.</td>
+</tr>
+<tr class="even">
+<td><strong>Registry</strong></td>
+<td>The analysis specs of a cohort, in <code>cohort@registry</code>,
+named by <code>spec@name</code>.</td>
+</tr>
+<tr class="odd">
+<td><strong>Loaded analysis</strong></td>
+<td>A table read by <code><a href="../reference/load_analyses.html">load_analyses()</a></code> and stored in
+<code>cohort@analyses</code> under the spec name.
+<code><a href="../reference/load_analysis.html">load_analysis()</a></code> returns the table without storing it.</td>
+</tr>
+<tr class="even">
+<td><strong>Paths</strong></td>
+<td>A named list in <code>cohort@paths</code>. A spec’s
+<code>root_key</code> names the entry used as <code>{root}</code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="groups-and-contrasts">Groups and contrasts<a class="anchor" aria-label="anchor" href="#groups-and-contrasts"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="35%">
+<col width="64%">
+</colgroup>
+<thead><tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><strong>Group</strong></td>
+<td>The subjects that share the values of one or more columns, as
+<code><a href="../reference/cohort_groups.html">cohort_groups()</a></code> lists them.</td>
+</tr>
+<tr class="even">
+<td><strong>Contrast</strong></td>
+<td>A comparison between two groups of one column, such as
+<code>KO</code> against <code>WT</code> in <code>genotype</code>.
+<code><a href="../reference/cohort_contrasts.html">cohort_contrasts()</a></code> lists every pairwise comparison of a
+grouping. The comparisons a study chose are built with
+<code><a href="../reference/contrast_new.html">contrast_new()</a></code> and kept in the cohort with
+<code><a href="../reference/contrast_register.html">contrast_register()</a></code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="records">Records<a class="anchor" aria-label="anchor" href="#records"></a>
+</h2>
+<table class="table">
+<colgroup>
+<col width="35%">
+<col width="64%">
+</colgroup>
+<thead><tr class="header">
+<th>Term</th>
+<th>Definition</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><strong>QC log</strong></td>
+<td>One row per subject or sample that <code><a href="../reference/cohort_qc.html">cohort_qc()</a></code> flagged
+or dropped, with the reason. Read with <code><a href="../reference/qc_log.html">qc_log()</a></code>.</td>
+</tr>
+<tr class="even">
+<td><strong>Derive log</strong></td>
+<td>One row per <code><a href="../reference/cohort_derive.html">cohort_derive()</a></code> call, with the source
+column and the cutoffs. Read with <code><a href="../reference/derive_log.html">derive_log()</a></code>.</td>
+</tr>
+<tr class="odd">
+<td><strong>Corrections log</strong></td>
+<td>One row per applied correction, with the old value, the new value,
+and the reason. Read with <code><a href="../reference/corrections_log.html">corrections_log()</a></code>.</td>
+</tr>
+<tr class="even">
+<td><strong>Column dictionary</strong></td>
+<td>A type, a label, a unit, and the allowed values of a column. Read
+with <code><a href="../reference/cohort_dictionary.html">cohort_dictionary()</a></code>.</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section level2">
+<h2 id="subject-level-columns">Subject-level columns<a class="anchor" aria-label="anchor" href="#subject-level-columns"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -295,35 +351,37 @@ subject’s rows is filled from the others.</td>
 <tbody>
 <tr class="odd">
 <td><strong>Genotype</strong></td>
-<td>The genetic background of a subject, for example “WT” (wild-type),
-“KO” (knockout), or “HET” (heterozygous). Optional.</td>
+<td>The genetic background of a subject, such as <code>WT</code> (wild
+type), <code>KO</code> (knockout), or <code>HET</code>
+(heterozygous).</td>
 </tr>
 <tr class="even">
 <td><strong>Sex</strong></td>
-<td>The biological sex of a subject: “M” or “F”. Optional.</td>
+<td>The biological sex of a subject, such as <code>M</code> or
+<code>F</code>.</td>
 </tr>
 <tr class="odd">
 <td><strong>Strain</strong></td>
-<td>The inbred strain or breed of a subject, for example “Fischer 344”
-or “B6”. Optional.</td>
+<td>The inbred strain or breed of a subject, such as
+<code>Fischer 344</code> or <code>B6</code>.</td>
 </tr>
 <tr class="even">
 <td>
-<strong>Cohort</strong> (column)</td>
-<td>A treatment group or condition, for example “Control” or
-“Treatment_A”. A subject-level column, distinct from a
-<code>Cohort</code> object.</td>
+<strong>cohort</strong> (column)</td>
+<td>A treatment group or condition, such as <code>Control</code> or
+<code>Treatment_A</code>. This column is a subject-level value; a
+<code>Cohort</code> object is the whole study.</td>
 </tr>
 <tr class="odd">
 <td><strong>Timepoint</strong></td>
-<td>A study visit, age, or collection date, for example “Day 0” or “Week
-12”. Optional.</td>
+<td>A study visit, age, or collection date, such as <code>Day 0</code>
+or <code>Week 12</code>.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="object-structure">Object structure<a class="anchor" aria-label="anchor" href="#object-structure"></a>
+<h2 id="objects">Objects<a class="anchor" aria-label="anchor" href="#objects"></a>
 </h2>
 <table class="table">
 <colgroup>
@@ -337,57 +395,25 @@ or “B6”. Optional.</td>
 <tbody>
 <tr class="odd">
 <td><strong>S7 class</strong></td>
-<td>R’s formal object system (the S7 package). It gives typed, immutable
-properties and method dispatch. <code>Study</code>,
-<code>Subject</code>, and <code>Cohort</code> are all S7 classes.</td>
+<td>The class system of the S7 package. <code>Study</code>,
+<code>Subject</code>, <code>Cohort</code>, <code>AnalysisSpec</code>,
+and <code>Contrast</code> are S7 classes.</td>
 </tr>
 <tr class="even">
 <td><strong>Property</strong></td>
-<td>A named field on an S7 object, read with <code>@</code>, for example
-<code>cohort@subject_tbl</code> or <code>study@title</code>. Set once,
-at construction.</td>
-</tr>
-<tr class="odd">
-<td><strong>Subject object</strong></td>
-<td>One subject’s metadata as an S7 object. Built on demand from a
-cohort with <code>subject(cohort, id)</code>, or directly with
-<code><a href="../reference/subject_new.html">subject_new()</a></code>. A cohort stores subjects as rows of
-<code>subject_tbl</code>, not as objects.</td>
-</tr>
-<tr class="even">
-<td><strong>Cohort object</strong></td>
-<td>The main data container: subjects, sample mappings, optional study
-context, file paths, analyses, and a registry of analysis specs.</td>
+<td>A named field of an S7 object, read with <code>@</code>, such as
+<code>cohort@subject_tbl</code> or <code>study@title</code>. A function
+that changes a cohort returns a new cohort and leaves its input as it
+was.</td>
 </tr>
 </tbody>
 </table>
 </div>
 <div class="section level2">
-<h2 id="file-and-path-references">File and path references<a class="anchor" aria-label="anchor" href="#file-and-path-references"></a>
-</h2>
-<table class="table">
-<colgroup>
-<col width="35%">
-<col width="64%">
-</colgroup>
-<thead><tr class="header">
-<th>Term</th>
-<th>Definition</th>
-</tr></thead>
-<tbody><tr class="odd">
-<td><strong>Paths</strong></td>
-<td>A named list in <code>cohort@paths</code> that maps a name, for
-example <code>"wes_vcf_dir"</code>, to a file path or URL. Used to point
-at analysis inputs and outputs.</td>
-</tr></tbody>
-</table>
-<hr>
-</div>
-<div class="section level2">
 <h2 id="further-reading">Further reading<a class="anchor" aria-label="anchor" href="#further-reading"></a>
 </h2>
-<p>See <a href="naming-conventions.html">Naming conventions</a> for the
-standard names for columns, objects, and files.</p>
+<p><a href="naming-conventions.html">Naming conventions</a> lists the
+column names, assay labels, and sample id formats the examples use.</p>
 </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>
     </nav></aside>

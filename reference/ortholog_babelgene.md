@@ -27,7 +27,7 @@ ortholog_babelgene(features, from, to, gene_col, id_type, cache = NULL, ...)
 
 - gene_col:
 
-  Name of the gene-identifier column.
+  Name of the gene id column.
 
 - id_type:
 
@@ -38,7 +38,10 @@ ortholog_babelgene(features, from, to, gene_col, id_type, cache = NULL, ...)
   Optional path to a TSV file caching prior lookups. When given, a gene
   already in the file is read from there instead of queried again, and a
   newly queried gene is appended for next time. The cache is shared
-  across `from`/`to`/`id_type` combinations in one file.
+  across `from`/`to`/`id_type` combinations in one file. A cache from
+  biocohort 0.1.1 holds human ids for a mapping between two non-human
+  species. Those rows are ignored with a warning, looked up again, and
+  dropped from the file on the next write.
 
 - ...:
 

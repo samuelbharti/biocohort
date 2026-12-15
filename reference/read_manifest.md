@@ -4,8 +4,11 @@ Reads a manifest from CSV, TSV, or Excel and delegates to
 [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
 for validation and structuring. Every column is read as character, so an
 id like `"007"` or `"1.10"` is never silently turned into a number.
-Several files, such as one sample sheet per assay, are stacked into one
-manifest first.
+`subject_id`, `sample_id`, `assay`, and `role` are kept as written, so
+[`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
+reports an id with a space at either end. Such spaces are removed from
+the other columns. Several files, such as one sample sheet per assay,
+are stacked into one manifest first.
 
 ## Usage
 
@@ -18,7 +21,8 @@ read_manifest(
   sample_cols = NULL,
   species = NULL,
   allow_duplicates = FALSE,
-  missing_is_conflict = FALSE
+  missing_is_conflict = FALSE,
+  unique_by = "sample_id"
 )
 ```
 
@@ -52,7 +56,8 @@ read_manifest(
   [`readxl::read_excel()`](https://readxl.tidyverse.org/reference/read_excel.html).
   Ignored for a delimited text file. Applies to every file.
 
-- sample_cols, species, allow_duplicates, missing_is_conflict:
+- sample_cols, species, allow_duplicates, missing_is_conflict,
+  unique_by:
 
   Passed to
   [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md).
@@ -65,7 +70,7 @@ The list returned by
 
 ## Details
 
-The file must be in long format with one row per sample. See
+The file is in long format, with one row per sample. See
 [`validate_manifest()`](https://www.samuelbharti.com/biocohort/reference/validate_manifest.md)
 for the required columns and the full validation rules. Reading an Excel
 file needs the readxl package.

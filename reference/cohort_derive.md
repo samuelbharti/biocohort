@@ -1,8 +1,11 @@
 # Derive a column from cutoffs on an existing numeric column
 
 Bins an existing numeric column into named groups at one or more cutoff
-values, and writes the result as a new column, so a rule like "early
-onset is 120 days or under" is a value you pass in, not code you write.
+values, and writes the result as a new column. A rule such as "early
+onset is 120 days or under" is passed in the `cutoffs` argument, and the
+derive log records it.
+[`derive_log()`](https://www.samuelbharti.com/biocohort/reference/derive_log.md)
+returns that log.
 
 ## Usage
 
@@ -29,7 +32,7 @@ cohort_derive(cohort, name, from, cutoffs, level)
 - cutoffs:
 
   A named numeric vector. Sorted internally, so the order given does not
-  matter. See Details for how names become bins. A name must not contain
+  matter. See Details for how names become bins. A name cannot contain
   `|`, which the saved derive log uses between cutoffs.
 
 - level:
@@ -50,17 +53,17 @@ cutoff is `NA`, unless the highest cutoff is itself `Inf` with its own
 name, in which case that bin is fully covered.
 
 So `cutoffs = c(early_onset = 120)` gives two groups: `"early_onset"`
-for values at or under 120, and `NA` above it, a legitimate pattern when
-only the named group matters. To cover every value, name the top bin
-too: `cutoffs = c(early_onset = 120, late_onset = Inf)`. More than one
-real cutoff works the same way, at no extra cost.
+for values at or under 120, and `NA` above it, which fits a study where
+only the named group is of interest. To cover every value, name the top
+bin too: `cutoffs = c(early_onset = 120, late_onset = Inf)`. More than
+one real cutoff works the same way.
 
 A value in `from` that is not already missing but fails to parse as
 numeric is an error naming the offending ids, never a silent `NA`. A
 value that was already missing stays `NA` in the derived column.
 
-`name` must not be a column of the other level's table, since the two
-tables are joined into one manifest by
+A `name` that is a column of the other level's table is an error, since
+the two tables are joined into one manifest by
 [`write_manifest()`](https://www.samuelbharti.com/biocohort/reference/write_manifest.md)
 and
 [`samples()`](https://www.samuelbharti.com/biocohort/reference/samples.md).
@@ -121,5 +124,5 @@ derive_log(covered)
 #> # A tibble: 1 × 7
 #>   name        from       level   cutoffs   n_derived  n_na timestamp          
 #>   <chr>       <chr>      <chr>   <list>        <int> <int> <dttm>             
-#> 1 onset_group onset_days subject <dbl [2]>         3     0 2026-12-15 10:03:16
+#> 1 onset_group onset_days subject <dbl [2]>         3     0 2026-12-15 10:05:40
 ```
