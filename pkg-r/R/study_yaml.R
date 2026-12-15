@@ -77,7 +77,7 @@
 #' with `system.file("schema", "study.schema.json", package = "biocohort")`.
 #' The manifest format is described next to it, in `manifest.md`.
 #'
-#' @examples
+#' @examplesIf requireNamespace("yaml", quietly = TRUE)
 #' dir <- tempfile()
 #' dir.create(dir)
 #' writeLines(
@@ -475,7 +475,7 @@ read_study_yaml <- function(path, strict = TRUE) {
 #' as `dictionary.csv` under a `dictionary:` key. Text files keep the record
 #' readable in a diff and from other languages. [cohort_save()] keeps the same logs in a binary file.
 #'
-#' @examples
+#' @examplesIf requireNamespace("yaml", quietly = TRUE)
 #' data(example_cohort)
 #' dir <- tempfile()
 #' dir.create(dir)
