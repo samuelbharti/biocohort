@@ -55,8 +55,13 @@ each the path of a CSV file that \code{\link[=write_study_yaml]{write_study_yaml
 }
 
 Every path (\code{manifest}, an entry of \code{paths}, \code{corrections}, \code{dictionary},
-an entry of \code{logs}) is resolved relative to the YAML file's own directory unless it is
-already absolute.
+an entry of \code{logs}, and \code{description_file} in the \code{study} block) is
+resolved relative to the YAML file's own directory unless it is already
+absolute. A path can name an environment variable as \verb{$\{NAME\}}, for
+example \verb{$\{STUDY_ROOT\}/tables}. The variable is read when the file is
+read, and a variable that is not set, or is empty, is an error. This
+keeps one study file usable on machines that store the data in
+different places.
 
 The audit of a \code{corrections} file is kept in the cohort, after the audit
 read from \code{logs}, so \code{\link[=corrections_log]{corrections_log()}} shows both.

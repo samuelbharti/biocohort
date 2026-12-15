@@ -58,8 +58,13 @@
 #'   [qc_log()], [derive_log()], and [corrections_log()].
 #'
 #' Every path (`manifest`, an entry of `paths`, `corrections`, `dictionary`,
-#' an entry of `logs`) is resolved relative to the YAML file's own directory unless it is
-#' already absolute.
+#' an entry of `logs`, and `description_file` in the `study` block) is
+#' resolved relative to the YAML file's own directory unless it is already
+#' absolute. A path can name an environment variable as `${NAME}`, for
+#' example `${STUDY_ROOT}/tables`. The variable is read when the file is
+#' read, and a variable that is not set, or is empty, is an error. This
+#' keeps one study file usable on machines that store the data in
+#' different places.
 #'
 #' The audit of a `corrections` file is kept in the cohort, after the audit
 #' read from `logs`, so [corrections_log()] shows both.
@@ -123,7 +128,13 @@ read_study_yaml <- function(path, strict = TRUE) {
   parsed <- manifest$parsed
 
   study <- if (!is.null(doc$study)) {
-    do.call(study_new, .check_fields(doc$study, study_new, "study"))
+    fields <- .check_fields(doc$study, study_new, "study")
+    if (!is.null(fields$description_file)) {
+      fields$description_file <- as.character(
+        .study_path(fields$description_file, base_dir)
+      )
+    }
+    do.call(study_new, fields)
   } else {
     NULL
   }
@@ -270,10 +281,54 @@ read_study_yaml <- function(path, strict = TRUE) {
   fields
 }
 
-# A path from the YAML file, resolved relative to its directory unless it is
-# already absolute.
+# A path from the YAML file, with each ${NAME} filled from the environment,
+# resolved relative to the file's directory unless it is already absolute.
 .study_path <- function(p, base_dir) {
-  if (fs::is_absolute_path(p)) fs::path(p) else fs::path(base_dir, p)
+  p <- .expand_env(p)
+  # path_norm() folds "..", so two studies that point at one shared folder
+  # read back the same path.
+  fs::path_norm(if (fs::is_absolute_path(p)) p else fs::path(base_dir, p))
+}
+
+# Replace each ${NAME} in `p` with the value of that environment variable,
+# in one pass, so a ${NAME} inside a value is never expanded. A variable
+# that is not set, or is empty, is an error: an empty root would turn
+# ${ROOT}/tables into /tables.
+.expand_env <- function(p) {
+  checkmate::assert_string(p, min.chars = 1)
+  hits <- gregexpr("\\$\\{[A-Za-z_][A-Za-z0-9_]*\\}", p)
+  tokens <- regmatches(p, hits)[[1]]
+  if (length(tokens) == 0) {
+    return(p)
+  }
+  names <- substr(tokens, 3, nchar(tokens) - 1)
+  values <- Sys.getenv(names, unset = "", names = FALSE)
+  if (!all(nzchar(values))) {
+    name <- names[!nzchar(values)][[1]]
+    cli::cli_abort(
+      c(
+        "The study file uses {.envvar {name}}, which is not set.",
+        "i" = "Path: {.path {p}}.",
+        "i" = "Set it, for example in {.file .Renviron}, and read the file again."
+      )
+    )
+  }
+  regmatches(p, hits) <- list(values)
+  p
+}
+
+# `p` relative to `base_dir` when both are on the same drive, else `p` as
+# an absolute path. fs::path_rel() has no answer across Windows drives.
+.relative_to <- function(p, base_dir) {
+  p <- fs::path_abs(p)
+  same_root <- identical(
+    tolower(fs::path_split(p)[[1]][[1]]),
+    tolower(fs::path_split(base_dir)[[1]][[1]])
+  )
+  if (!same_root) {
+    return(as.character(p))
+  }
+  as.character(fs::path_rel(p, base_dir))
 }
 
 .require_yaml <- function() {
@@ -297,10 +352,21 @@ read_study_yaml <- function(path, strict = TRUE) {
 #' @param path Output path for the study YAML file.
 #' @param manifest Path for the manifest file, resolved relative to `path`'s
 #'   directory unless absolute. Default `"manifest.csv"`.
+#' @param relative Logical. When `TRUE`, each entry of `cohort@paths` is
+#'   written relative to the folder of the study file, so the study folder
+#'   can move to another machine. A path on another drive stays absolute.
+#'   When `FALSE` (default), the paths are written as they are stored.
 #'
 #' @return `path`, invisibly.
 #'
 #' @details
+#' [read_study_yaml()] resolves a relative path against the folder of the
+#' study file. A relative path stored in the cohort is relative to the R
+#' working directory, so write it with `relative = TRUE`, or the study file
+#' points to the wrong place when the two folders differ. To share a study
+#' file between machines whose data sits in different places, edit a path
+#' to start with an environment variable, such as `${STUDY_ROOT}/tables`.
+#'
 #' A cohort has no stored corrections file, so a `corrections:` key is never
 #' written; the manifest written out already reflects any correction that
 #' was applied before the cohort was built.
@@ -320,15 +386,30 @@ read_study_yaml <- function(path, strict = TRUE) {
 #' write_study_yaml(example_cohort, file.path(dir, "study.yaml"))
 #' cat(readLines(file.path(dir, "study.yaml")), sep = "\n")
 #'
+#' # Paths inside the study folder are written relative to it.
+#' cohort <- cohort_new(
+#'   subject_tbl = example_cohort@subject_tbl,
+#'   sample_map = example_cohort@sample_map,
+#'   paths = list(results = file.path(dir, "results"))
+#' )
+#' write_study_yaml(cohort, file.path(dir, "study.yaml"), relative = TRUE)
+#' grep("results", readLines(file.path(dir, "study.yaml")), value = TRUE)
+#'
 #' @seealso [read_study_yaml()], [write_manifest()]
 #' @export
-write_study_yaml <- function(cohort, path, manifest = "manifest.csv") {
+write_study_yaml <- function(
+  cohort,
+  path,
+  manifest = "manifest.csv",
+  relative = FALSE
+) {
   .require_yaml()
   if (!S7::S7_inherits(cohort, Cohort)) {
     cli::cli_abort("`cohort` must be a Cohort object.")
   }
   checkmate::assert_string(path, min.chars = 1)
   checkmate::assert_string(manifest, min.chars = 1)
+  checkmate::assert_flag(relative)
 
   base_dir <- fs::path_dir(fs::path_abs(path))
   manifest_path <- .study_path(manifest, base_dir)
@@ -351,7 +432,11 @@ write_study_yaml <- function(cohort, path, manifest = "manifest.csv") {
     doc$unique_by <- c("assay", "sample_id")
   }
   if (length(cohort@paths) > 0) {
-    doc$paths <- lapply(cohort@paths, as.character)
+    doc$paths <- if (relative) {
+      lapply(cohort@paths, .relative_to, base_dir = base_dir)
+    } else {
+      lapply(cohort@paths, as.character)
+    }
   }
   if (length(cohort@contrasts) > 0) {
     doc$contrasts <- unname(lapply(cohort@contrasts, .contrast_to_list))

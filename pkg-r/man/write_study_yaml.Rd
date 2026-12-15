@@ -4,7 +4,7 @@
 \alias{write_study_yaml}
 \title{Write a cohort as a study YAML file}
 \usage{
-write_study_yaml(cohort, path, manifest = "manifest.csv")
+write_study_yaml(cohort, path, manifest = "manifest.csv", relative = FALSE)
 }
 \arguments{
 \item{cohort}{A \link{Cohort} object.}
@@ -13,6 +13,11 @@ write_study_yaml(cohort, path, manifest = "manifest.csv")
 
 \item{manifest}{Path for the manifest file, resolved relative to \code{path}'s
 directory unless absolute. Default \code{"manifest.csv"}.}
+
+\item{relative}{Logical. When \code{TRUE}, each entry of \code{cohort@paths} is
+written relative to the folder of the study file, so the study folder
+can move to another machine. A path on another drive stays absolute.
+When \code{FALSE} (default), the paths are written as they are stored.}
 }
 \value{
 \code{path}, invisibly.
@@ -23,6 +28,13 @@ its manifest, its paths, its registered analysis specs, and its logs to a
 study YAML file, with the manifest and the logs as CSV files.
 }
 \details{
+\code{\link[=read_study_yaml]{read_study_yaml()}} resolves a relative path against the folder of the
+study file. A relative path stored in the cohort is relative to the R
+working directory, so write it with \code{relative = TRUE}, or the study file
+points to the wrong place when the two folders differ. To share a study
+file between machines whose data sits in different places, edit a path
+to start with an environment variable, such as \verb{$\{STUDY_ROOT\}/tables}.
+
 A cohort has no stored corrections file, so a \verb{corrections:} key is never
 written; the manifest written out already reflects any correction that
 was applied before the cohort was built.
@@ -41,6 +53,15 @@ dir <- tempfile()
 dir.create(dir)
 write_study_yaml(example_cohort, file.path(dir, "study.yaml"))
 cat(readLines(file.path(dir, "study.yaml")), sep = "\n")
+
+# Paths inside the study folder are written relative to it.
+cohort <- cohort_new(
+  subject_tbl = example_cohort@subject_tbl,
+  sample_map = example_cohort@sample_map,
+  paths = list(results = file.path(dir, "results"))
+)
+write_study_yaml(cohort, file.path(dir, "study.yaml"), relative = TRUE)
+grep("results", readLines(file.path(dir, "study.yaml")), value = TRUE)
 
 }
 \seealso{
