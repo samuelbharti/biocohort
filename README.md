@@ -84,11 +84,16 @@ run against that path. See [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow.
 ## Documentation
 
 [pkg-r/README.md](pkg-r/README.md) has a runnable quick start and the full
-list of what the package does. The docs site has three articles:
+list of what the package does. The docs site has these articles:
 
 - **[Get started](https://www.samuelbharti.com/biocohort/articles/biocohort.html)**: a manifest, a cohort, and a sample sheet, end to end.
+- **[Tumor and normal exomes with nf-core/sarek](https://www.samuelbharti.com/biocohort/articles/tumor-normal-sarek.html)**: a sample list with a mistake in it, the sarek sample sheet, and the contamination of each pair read back.
+- **[RNA and protein from one study](https://www.samuelbharti.com/biocohort/articles/multi-omics-contrasts.html)**: two sample sheets in one cohort, typed columns, declared contrasts, and the `colData` of a DESeq2 run.
+- **[A study folder in git](https://www.samuelbharti.com/biocohort/articles/study-folder.html)**: paths that differ per machine, QC decisions as text, and a schema check before each commit.
+- **[Reading a study folder from Python](https://www.samuelbharti.com/biocohort/articles/python.html)**: pandas, the JSON Schema, and a Snakemake workflow.
+- **[Checking a study folder from Node.js](https://www.samuelbharti.com/biocohort/articles/javascript.html)**: the schema with Ajv, completeness and pairs, and a check on every pull request.
 - **[Glossary](https://www.samuelbharti.com/biocohort/articles/glossary.html)**: the terms the package uses, such as subject, sample map, and pair.
-- **[Naming conventions](https://www.samuelbharti.com/biocohort/articles/naming-conventions.html)**: standard column, object, and file names.
+- **[Naming conventions](https://www.samuelbharti.com/biocohort/articles/naming-conventions.html)**: the column names, assay labels, sample id formats, and function names.
 
 ## Citation
 

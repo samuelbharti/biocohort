@@ -50,6 +50,15 @@ navbar:
       href: https://github.com/samuelbharti/biocohort
       aria-label: GitHub
 articles:
+- title: Worked examples
+  contents:
+  - articles/tumor-normal-sarek
+  - articles/multi-omics-contrasts
+  - articles/study-folder
+- title: Other languages
+  contents:
+  - articles/python
+  - articles/javascript
 - title: Reference
   contents:
   - starts_with("glossary")

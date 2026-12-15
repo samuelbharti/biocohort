@@ -8,4 +8,5 @@
 ^data-raw$
 ^LICENSE\.md$
 ^cran-comments\.md$
+^vignettes/articles$
 ^\.git$
