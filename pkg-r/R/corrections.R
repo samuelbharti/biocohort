@@ -115,7 +115,9 @@ corrections_log <- function(x) {
 #'
 #' Reads a CSV or TSV file, chosen by extension, with every column as
 #' character, and checks that the columns [apply_corrections()] needs are
-#' present. An empty value or `NA` in the file becomes `NA`.
+#' present. An empty value or `NA` in the file becomes `NA`. Other values are
+#' kept as written, with no space removed, so an id finds its row only when
+#' it is spelled as in the manifest.
 #'
 #' @param path Path to a `.csv` or `.tsv` file.
 #'
@@ -159,6 +161,7 @@ read_corrections <- function(path) {
   table <- reader(
     path,
     col_types = readr::cols(.default = readr::col_character()),
+    trim_ws = FALSE,
     show_col_types = FALSE,
     progress = FALSE
   )

@@ -29,7 +29,10 @@ Reads a tidy, long-format manifest CSV (one row per sample) and delegates to
 Superseded by \code{\link[=read_manifest]{read_manifest()}}, which also reads TSV and Excel files.
 This function stays for existing code; new code should call
 \code{\link[=read_manifest]{read_manifest()}} instead. Every column is read as character unless \code{...}
-supplies its own \code{col_types}.
+supplies its own \code{col_types}. \code{subject_id}, \code{sample_id}, \code{assay}, and
+\code{role} are kept as written: a space at the start or the end is not
+removed, so \code{\link[=validate_manifest]{validate_manifest()}} reports an id with such a space. Such
+spaces are removed from the other columns.
 }
 \examples{
 # Create a temporary long-format CSV manifest

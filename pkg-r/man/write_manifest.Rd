@@ -29,6 +29,11 @@ then the sample-level columns (\code{assay}, \code{sample_id}, \code{role}, and 
 extra ones). A missing value is written as an empty field. A column other
 than \code{subject_id} that is in both tables is an error, since one flat
 manifest cannot hold two columns of the same name.
+
+Each row of a manifest is a sample, so a subject with no samples has no
+row and is not written. Its subject-level values are then lost on read.
+\code{write_manifest()} warns and names such subjects. \code{\link[=cohort_save]{cohort_save()}} keeps
+them.
 }
 \examples{
 manifest <- data.frame(

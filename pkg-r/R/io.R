@@ -3,8 +3,11 @@
 #' Reads a manifest from CSV, TSV, or Excel and delegates to
 #' [validate_manifest()] for validation and structuring. Every column is
 #' read as character, so an id like `"007"` or `"1.10"` is never silently
-#' turned into a number. Several files, such as one sample sheet per assay,
-#' are stacked into one manifest first.
+#' turned into a number. `subject_id`, `sample_id`, `assay`, and `role`
+#' are kept as written, so [validate_manifest()] reports an id with a space
+#' at either end. Such spaces are removed from the other columns. Several
+#' files, such as one sample sheet per assay, are stacked into one manifest
+#' first.
 #'
 #' @param path Character vector of file paths, one or more. The format of
 #'   each file is chosen from its extension (`.csv`, `.tsv`/`.tab`,
@@ -181,7 +184,19 @@ read_manifest <- function(
   } else {
     .read_manifest_delim(path, delim %||% .manifest_delim(path, ext), ...)
   }
-  tibble::as_tibble(manifest)
+  .trim_non_key(tibble::as_tibble(manifest))
+}
+
+# The readers keep every space, so validate_manifest() can report an id
+# with a space at either end. The other columns lose such spaces here, as
+# readr and readxl would remove them, so a sex of "F " is still "F".
+.trim_non_key <- function(manifest) {
+  for (col in setdiff(names(manifest), .spelled_cols)) {
+    if (is.character(manifest[[col]])) {
+      manifest[[col]] <- trimws(manifest[[col]])
+    }
+  }
+  manifest
 }
 
 # Fill in a default for each name in `defaults` that `dots` does not already
@@ -200,7 +215,8 @@ read_manifest <- function(
     list(...),
     list(
       col_types = readr::cols(.default = readr::col_character()),
-      na = c("", "NA")
+      na = c("", "NA"),
+      trim_ws = FALSE
     )
   )
   do.call(
@@ -218,7 +234,10 @@ read_manifest <- function(
       )
     )
   }
-  dots <- .with_defaults(list(...), list(col_types = "text"))
+  dots <- .with_defaults(
+    list(...),
+    list(col_types = "text", trim_ws = FALSE, na = c("", "NA"))
+  )
   do.call(readxl::read_excel, c(list(path = path, sheet = sheet), dots))
 }
 
@@ -380,6 +399,11 @@ manifest_from_wide <- function(x, id_cols, subject_id = "subject_id") {
 #' than `subject_id` that is in both tables is an error, since one flat
 #' manifest cannot hold two columns of the same name.
 #'
+#' Each row of a manifest is a sample, so a subject with no samples has no
+#' row and is not written. Its subject-level values are then lost on read.
+#' `write_manifest()` warns and names such subjects. [cohort_save()] keeps
+#' them.
+#'
 #' @examples
 #' manifest <- data.frame(
 #'   subject_id = "R1",
@@ -401,6 +425,7 @@ write_manifest <- function(x, path, delim = NULL) {
   checkmate::assert_string(path, min.chars = 1)
   tbls <- .manifest_tables(x)
   .check_shared_cols(tbls$subject_tbl, tbls$sample_map)
+  .warn_subjects_without_samples(tbls$subject_tbl, tbls$sample_map)
 
   manifest <- dplyr::left_join(
     tbls$sample_map,
@@ -417,6 +442,23 @@ write_manifest <- function(x, path, delim = NULL) {
   delim <- delim %||% .manifest_delim(path, tolower(fs::path_ext(path)))
   readr::write_delim(manifest, path, delim = delim, na = "")
   invisible(manifest)
+}
+
+# A manifest row is a sample, so a subject with no samples cannot be
+# written. Warn and name the subjects that are left out.
+.warn_subjects_without_samples <- function(subject_tbl, sample_map) {
+  lost <- setdiff(subject_tbl$subject_id, sample_map$subject_id)
+  if (length(lost) == 0) {
+    return(invisible(NULL))
+  }
+  cli::cli_warn(
+    c(
+      "{length(lost)} subject{?s} with no samples {?is/are} not written: {.val {lost}}.",
+      "i" = "A manifest row is a sample, so these subjects are lost on read.",
+      "i" = "{.fun cohort_save} keeps them."
+    )
+  )
+  invisible(NULL)
 }
 
 # Read subject_tbl/sample_map off a Cohort or a validate_manifest()-shaped
@@ -474,12 +516,10 @@ cohort_save <- function(cohort, path) {
 
 #' Read a cohort saved with cohort_save()
 #'
-#' Reads the RDS file, checks it is a cohort file, and re-validates the
-#' cohort before returning it. A cohort saved by an older version of the
-#' package gets the default for each property added since then, and a
-#' subject QC flag saved by biocohort 0.1.x as `qc_status`/`qc_reason` in
-#' `subject_tbl` is renamed to `subject_qc_status`/`subject_qc_reason`, the
-#' names [cohort_qc()] now uses.
+#' Reads the RDS file, checks it is a cohort file, and passes the cohort
+#' through [cohort_upgrade()], so a cohort saved by an older version of the
+#' package works with the installed one. The upgrade checks the cohort with
+#' the same rules as [cohort_new()].
 #'
 #' @param path Path to a file written by [cohort_save()].
 #'
@@ -494,7 +534,7 @@ cohort_save <- function(cohort, path) {
 #' identical(subjects(restored), subjects(example_cohort))
 #' unlink(path)
 #'
-#' @seealso [cohort_save()]
+#' @seealso [cohort_save()], [cohort_upgrade()]
 #' @export
 cohort_read <- function(path) {
   checkmate::assert_string(path, min.chars = 1)
@@ -515,64 +555,101 @@ cohort_read <- function(path) {
     cli::cli_abort("{.path {path}} does not contain a Cohort object.")
   }
 
-  cohort <- .rename_old_qc_cols(.fill_missing_props(wrapper$cohort))
-  cohort <- .upgrade_registry(cohort)
+  cohort_upgrade(wrapper$cohort)
+}
+
+#' Upgrade a cohort made by an older version of biocohort
+#'
+#' Rebuilds a [Cohort] with the classes of the installed version. A saved
+#' cohort keeps the class definitions of the version that made it, so a
+#' property added since then cannot be read and gives the error "Property
+#' not found". This happens to a cohort read with [readRDS()] or [load()],
+#' and to one kept in a targets store. [cohort_read()] upgrades a cohort on
+#' its own.
+#'
+#' @param cohort A [Cohort] object made by any version of biocohort.
+#'
+#' @return A [Cohort] object of the installed version, checked with the same
+#'   rules as [cohort_new()].
+#'
+#' @details
+#' Every stored property keeps its value, and a property the older version
+#' did not have gets its default. The study, the analysis specs, and the
+#' contrasts are rebuilt the same way. Two names from biocohort 0.1.x are
+#' moved:
+#'
+#' - The pair roles of an analysis spec, `tumor_role` and `normal_role`,
+#'   become `role_a` and `role_b`.
+#' - A subject QC flag, `qc_status` and `qc_reason` in `subject_tbl`, becomes
+#'   `subject_qc_status` and `subject_qc_reason`, the names [cohort_qc()]
+#'   uses now.
+#'
+#' A cohort made by the installed version comes back with the same values.
+#'
+#' @examples
+#' data(example_cohort)
+#' path <- tempfile(fileext = ".rds")
+#' saveRDS(example_cohort, path)
+#'
+#' cohort <- cohort_upgrade(readRDS(path))
+#' cohort
+#' unlink(path)
+#'
+#' @seealso [cohort_read()], [cohort_save()]
+#' @export
+cohort_upgrade <- function(cohort) {
+  if (!S7::S7_inherits(cohort, Cohort)) {
+    cli::cli_abort("{.arg cohort} is not a Cohort object.")
+  }
+
+  props <- .stored_props(cohort, Cohort)
+  if (!is.null(props$study)) {
+    props$study <- .rebuild(props$study, Study)
+  }
+  props$registry <- lapply(props$registry, .upgrade_spec)
+  props$contrasts <- lapply(props$contrasts, .rebuild, class = Contrast)
+  if (!is.null(props$subject_tbl)) {
+    props$subject_tbl <- .rename_old_qc_cols(props$subject_tbl)
+  }
+
+  cohort <- do.call(Cohort, props)
   validate_cohort(cohort)
   cohort
 }
 
-# A cohort saved by an older version lacks the properties added since then.
-# Give each one its default, so the object works with this version.
-.fill_missing_props <- function(cohort) {
-  defaults <- Cohort()
-  for (nm in names(S7::props(defaults))) {
-    if (is.null(attr(cohort, nm, exact = TRUE))) {
-      attr(cohort, nm) <- S7::prop(defaults, nm)
-    }
-  }
-  cohort
+# The stored value of each property of `class` that `x` holds. A property
+# that `x` lacks is left out, so the constructor gives it its default.
+.stored_props <- function(x, class) {
+  stored <- attributes(x)
+  stored[intersect(names(class@properties), names(stored))]
+}
+
+# Build `x` again with the current definition of `class`.
+.rebuild <- function(x, class) {
+  do.call(class, .stored_props(x, class))
 }
 
 # Specs saved by biocohort 0.1.x name the pair roles tumor_role and
-# normal_role. Move them to role_a and role_b, the names used now. Specs and
-# the study also get `extra`, added since.
-.upgrade_registry <- function(cohort) {
-  if (!is.null(cohort@study) && is.null(attr(cohort@study, "extra"))) {
-    study <- cohort@study
-    attr(study, "extra") <- list()
-    attr(cohort, "study") <- study
-  }
-  registry <- lapply(cohort@registry, function(spec) {
-    if (is.null(attr(spec, "extra", exact = TRUE))) {
-      attr(spec, "extra") <- list()
-    }
-    if (is.null(attr(spec, "role_a", exact = TRUE))) {
-      attr(spec, "role_a") <- attr(spec, "tumor_role", exact = TRUE) %||%
-        "tumor"
-      attr(spec, "role_b") <- attr(spec, "normal_role", exact = TRUE) %||%
-        "normal"
-      attr(spec, "tumor_role") <- NULL
-      attr(spec, "normal_role") <- NULL
-    }
-    spec
-  })
-  attr(cohort, "registry") <- registry
-  cohort
+# normal_role. Move them to role_a and role_b, the names used now.
+.upgrade_spec <- function(spec) {
+  props <- .stored_props(spec, AnalysisSpec)
+  props$role_a <- props$role_a %||% attr(spec, "tumor_role", exact = TRUE)
+  props$role_b <- props$role_b %||% attr(spec, "normal_role", exact = TRUE)
+  do.call(AnalysisSpec, props)
 }
 
 # biocohort 0.1.x wrote a subject flag to subject_tbl as qc_status and
 # qc_reason, the names the sample scope uses. Rename them to the subject
 # names, so the flags keep working and do not clash with sample flags.
-.rename_old_qc_cols <- function(cohort) {
-  tbl <- cohort@subject_tbl
+.rename_old_qc_cols <- function(tbl) {
   old <- c("qc_status", "qc_reason")
   new <- c("subject_qc_status", "subject_qc_reason")
   if (!any(old %in% names(tbl)) || any(new %in% names(tbl))) {
-    return(cohort)
+    return(tbl)
   }
   hit <- names(tbl) %in% old
   names(tbl)[hit] <- new[match(names(tbl)[hit], old)]
-  S7::set_props(cohort, subject_tbl = tbl)
+  tbl
 }
 
 #' Read and validate a long-format manifest CSV file
@@ -595,7 +672,10 @@ cohort_read <- function(path) {
 #' Superseded by [read_manifest()], which also reads TSV and Excel files.
 #' This function stays for existing code; new code should call
 #' [read_manifest()] instead. Every column is read as character unless `...`
-#' supplies its own `col_types`.
+#' supplies its own `col_types`. `subject_id`, `sample_id`, `assay`, and
+#' `role` are kept as written: a space at the start or the end is not
+#' removed, so [validate_manifest()] reports an id with such a space. Such
+#' spaces are removed from the other columns.
 #'
 #' @examples
 #' # Create a temporary long-format CSV manifest
@@ -630,14 +710,17 @@ read_manifest_csv <- function(path, ..., allow_duplicates = FALSE) {
 
   dots <- .with_defaults(
     list(...),
-    list(col_types = readr::cols(.default = readr::col_character()))
+    list(
+      col_types = readr::cols(.default = readr::col_character()),
+      trim_ws = FALSE
+    )
   )
   manifest <- do.call(
     readr::read_csv,
     c(list(file = path, show_col_types = FALSE), dots)
   )
   validate_manifest(
-    tibble::as_tibble(manifest),
+    .trim_non_key(tibble::as_tibble(manifest)),
     allow_duplicates = allow_duplicates
   )
 }

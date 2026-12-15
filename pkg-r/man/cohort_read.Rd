@@ -13,12 +13,10 @@ cohort_read(path)
 The \link{Cohort} object.
 }
 \description{
-Reads the RDS file, checks it is a cohort file, and re-validates the
-cohort before returning it. A cohort saved by an older version of the
-package gets the default for each property added since then, and a
-subject QC flag saved by biocohort 0.1.x as \code{qc_status}/\code{qc_reason} in
-\code{subject_tbl} is renamed to \code{subject_qc_status}/\code{subject_qc_reason}, the
-names \code{\link[=cohort_qc]{cohort_qc()}} now uses.
+Reads the RDS file, checks it is a cohort file, and passes the cohort
+through \code{\link[=cohort_upgrade]{cohort_upgrade()}}, so a cohort saved by an older version of the
+package works with the installed one. The upgrade checks the cohort with
+the same rules as \code{\link[=cohort_new]{cohort_new()}}.
 }
 \examples{
 data(example_cohort)
@@ -31,5 +29,5 @@ unlink(path)
 
 }
 \seealso{
-\code{\link[=cohort_save]{cohort_save()}}
+\code{\link[=cohort_save]{cohort_save()}}, \code{\link[=cohort_upgrade]{cohort_upgrade()}}
 }

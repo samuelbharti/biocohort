@@ -67,6 +67,28 @@ test_that("read_manifest_csv keeps an id like 007 as a string", {
   expect_setequal(parsed$subject_tbl$subject_id, c("007", "1.10"))
 })
 
+test_that("read_manifest_csv keeps a space around an id and reports it", {
+  path <- withr::local_tempfile(fileext = ".csv")
+  writeLines(
+    c("subject_id,species,assay,sample_id", "R1,rat,wes,T1", "R1 ,rat,wes,N1"),
+    path
+  )
+
+  expect_error(read_manifest_csv(path), "subject_id 'R1 '", fixed = TRUE)
+  expect_error(read_manifest(path), "subject_id 'R1 '", fixed = TRUE)
+})
+
+test_that("the manifest readers trim the columns that are not ids", {
+  path <- withr::local_tempfile(fileext = ".csv")
+  writeLines(
+    c("subject_id,species,sex,assay,sample_id", "R1, rat ,F ,wes,T1"),
+    path
+  )
+
+  expect_equal(read_manifest(path)$subject_tbl$sex, "F")
+  expect_equal(read_manifest_csv(path)$subject_tbl$sex, "F")
+})
+
 test_that("read_manifest errors on a missing file", {
   expect_error(
     read_manifest(tempfile(fileext = ".csv")),
@@ -164,6 +186,41 @@ test_that("read_manifest reads an xlsx file", {
 
   expect_equal(nrow(parsed$subject_tbl), 1)
   expect_equal(nrow(parsed$sample_map), 2)
+})
+
+test_that("read_manifest keeps a space around an id in an xlsx file", {
+  skip_if_not_installed("readxl")
+  skip_if_not_installed("writexl")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  writexl::write_xlsx(
+    data.frame(
+      subject_id = c("R1", "R1 "),
+      species = "rat",
+      assay = "wes",
+      sample_id = c("T1", "N1")
+    ),
+    path
+  )
+
+  expect_error(read_manifest(path), "subject_id 'R1 '", fixed = TRUE)
+})
+
+test_that("read_manifest reads the text NA in an xlsx file as missing", {
+  skip_if_not_installed("readxl")
+  skip_if_not_installed("writexl")
+  path <- withr::local_tempfile(fileext = ".xlsx")
+  writexl::write_xlsx(
+    data.frame(
+      subject_id = "R1",
+      species = "rat",
+      sex = c("NA", "F"),
+      assay = "wes",
+      sample_id = c("T1", "N1")
+    ),
+    path
+  )
+
+  expect_equal(read_manifest(path)$subject_tbl$sex, "F")
 })
 
 test_that("read_manifest passes sample_cols and species through", {
@@ -379,4 +436,93 @@ test_that("cohort_read fills a property an older version did not have", {
   reread <- cohort_read(path)
 
   expect_equal(nrow(corrections_log(reread)), 0)
+})
+
+# Both fixtures hold one cohort built and saved by biocohort 0.1.1: two
+# subjects with a tumor and a normal exome each (roles "case" and
+# "control"), a study, a pair spec, a subject and a sample QC flag, and a
+# derived column. cohort-0.1.1.rds came from cohort_save(), and
+# cohort-0.1.1-plain.rds from saveRDS(). Each object keeps the 0.1.1 class
+# definitions, which lack every property added since.
+
+test_that("cohort_read reads a cohort saved by biocohort 0.1.1", {
+  back <- cohort_read(test_path("fixtures", "cohort-0.1.1.rds"))
+
+  expect_setequal(
+    names(S7::S7_class(back)@properties),
+    names(Cohort@properties)
+  )
+  expect_equal(back@contrasts, list())
+  expect_equal(nrow(back@dictionary), 0)
+  expect_equal(nrow(corrections_log(back)), 0)
+  expect_equal(back@study@title, "A study saved by 0.1.1")
+  expect_equal(back@study@extra, list())
+  spec <- back@registry$somatic
+  expect_equal(
+    c(spec@role_a, spec@role_b, spec@pair_sep),
+    c("case", "control", "_vs_")
+  )
+  expect_equal(back@subject_tbl$subject_qc_status, c(NA, "flagged"))
+  expect_equal(
+    back@sample_map$qc_reason[back@sample_map$sample_id == "P1_N"],
+    "low coverage"
+  )
+  expect_equal(qc_log(back)$id, c("P2", "P1_N"))
+  expect_equal(derive_log(back)$name, "age_group")
+  pairs <- sample_pairs(back@sample_map, role_a = "case", role_b = "control")
+  expect_equal(nrow(pairs), 2)
+  printed <- paste(capture_messages(print(back)), collapse = "")
+  expect_match(printed, "Registered analyses: somatic")
+})
+
+test_that("cohort_upgrade rebuilds a cohort read with readRDS()", {
+  old <- readRDS(test_path("fixtures", "cohort-0.1.1-plain.rds"))
+  expect_error(old@contrasts, "not found")
+
+  back <- cohort_upgrade(old)
+
+  expect_equal(back@contrasts, list())
+  expect_equal(back@registry$somatic@role_a, "case")
+  expect_equal(
+    back@subject_tbl,
+    cohort_read(test_path("fixtures", "cohort-0.1.1.rds"))@subject_tbl
+  )
+  expect_equal(nrow(cohort_filter(back, subject_ids = "P1")@sample_map), 2)
+})
+
+test_that("cohort_upgrade keeps a current cohort as it is", {
+  cohort <- make_cohort(
+    n = 2,
+    study = study_new("S", "T"),
+    subject_cols = list(group = c("case", "control"))
+  )
+  cohort <- contrast_register(
+    cohort,
+    contrast_new("c", by = "group", group_a = "case", group_b = "control")
+  )
+  cohort <- analysis_register(
+    cohort,
+    analysis_spec_new(name = "v", assay = "wes", level = "cohort")
+  )
+
+  expect_equal(cohort_upgrade(cohort), cohort)
+})
+
+test_that("cohort_upgrade checks its input", {
+  expect_error(cohort_upgrade("x"), "not a Cohort object")
+})
+
+test_that("write_manifest warns about a subject it cannot write", {
+  parsed <- validate_manifest(make_manifest(n = 1))
+  subject_tbl <- rbind(
+    parsed$subject_tbl,
+    tibble::tibble(subject_id = "S9", species = "rat")
+  )
+  cohort <- cohort_new(subject_tbl, parsed$sample_map)
+  path <- withr::local_tempfile(fileext = ".csv")
+
+  expect_warning(write_manifest(cohort, path), "S9")
+  written <- suppressWarnings(write_manifest(cohort, path))
+  expect_false("S9" %in% written$subject_id)
+  expect_no_warning(write_manifest(make_cohort(n = 1), path))
 })

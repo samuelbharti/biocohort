@@ -46,8 +46,11 @@ The list returned by \code{\link[=validate_manifest]{validate_manifest()}}: \cod
 Reads a manifest from CSV, TSV, or Excel and delegates to
 \code{\link[=validate_manifest]{validate_manifest()}} for validation and structuring. Every column is
 read as character, so an id like \code{"007"} or \code{"1.10"} is never silently
-turned into a number. Several files, such as one sample sheet per assay,
-are stacked into one manifest first.
+turned into a number. \code{subject_id}, \code{sample_id}, \code{assay}, and \code{role}
+are kept as written, so \code{\link[=validate_manifest]{validate_manifest()}} reports an id with a space
+at either end. Such spaces are removed from the other columns. Several
+files, such as one sample sheet per assay, are stacked into one manifest
+first.
 }
 \details{
 The file is in long format, with one row per sample. See
