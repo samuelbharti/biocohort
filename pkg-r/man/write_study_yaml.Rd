@@ -63,6 +63,7 @@ as \code{dictionary.csv} under a \verb{dictionary:} key. Text files keep the rec
 readable in a diff and from other languages. \code{\link[=cohort_save]{cohort_save()}} keeps the same logs in a binary file.
 }
 \examples{
+\dontshow{if (requireNamespace("yaml", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 data(example_cohort)
 dir <- tempfile()
 dir.create(dir)
@@ -77,7 +78,7 @@ cohort <- cohort_new(
 )
 write_study_yaml(cohort, file.path(dir, "study.yaml"), relative = TRUE)
 grep("results", readLines(file.path(dir, "study.yaml")), value = TRUE)
-
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=read_study_yaml]{read_study_yaml()}}, \code{\link[=write_manifest]{write_manifest()}}

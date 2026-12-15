@@ -1,25 +1,33 @@
-# biocohort (development version)
+# biocohort 0.2.0
 
-- The README has a CRAN badge and lists installation from CRAN first.
-- Breaking change: `cohort_qc(scope = "subject", action = "flag")` now
+## Breaking changes
+
+- `cohort_qc(scope = "subject", action = "flag")` now
   writes `subject_qc_status` and `subject_qc_reason` to `subject_tbl`. It
   used the same names as the sample scope, `qc_status` and `qc_reason`.
   With both scopes flagged, `write_manifest()` and `write_study_yaml()`
   failed, and a subject flag alone moved to the samples after a write and a
   read. Code that reads the subject flag by its old name needs the new one.
   `cohort_read()` renames the old columns in a cohort saved by 0.1.x.
-- `write_manifest()` and `samples(with_subjects = TRUE)` (and so
-  `as_coldata()`, `join_metadata()` and `sample_sheet()`) now stop with an
-  error that names the column when a column other than `subject_id` is in both tables. Before,
-  the join renamed the pair to `.x` and `.y`, and `write_manifest()` failed
-  with an internal error. `cohort_derive()` no longer creates a column whose
-  name is used at the other level.
+- `validate_manifest()` now stops when a `subject_id`, `sample_id`,
+  `assay`, or `role` has a space at the start or the end, or when two of
+  them differ only by letter case, such as `R1` and `r1` or `WES` and
+  `wes`. Each spelling used to become a separate subject, sample, assay, or
+  role. Values are not rewritten (#82).
+- `AnalysisSpec` stores the two roles of a pair as `role_a` and `role_b`.
+  Code that reads `spec@tumor_role` or `spec@normal_role`, or passes them
+  to `AnalysisSpec()`, needs the new names. `analysis_spec_new()` and
+  `sample_pairs()` still take the old argument names, with a warning
+  (#89).
+
+## New features
+
 - `validate_manifest()` and `read_manifest()` no longer treat a missing
   subject value as a conflict when another row of the same subject gives
   the value. The given value fills the subject row. Two different given
   values are still a conflict. `missing_is_conflict = TRUE` keeps the old
   check (#75).
-- `AnalysisSpec` has a fourth level, `"sample"`, for pipelines that write one
+- `AnalysisSpec` has a new level, `"sample"`, for pipelines that write one
   file per sample. Its path template takes `{sample_id}` and `{role}`, its
   default `key_cols` are `subject_id` and `sample_id`, and
   `cohort_filter()` trims a loaded sample-level table to the kept samples
@@ -58,20 +66,9 @@
   marks cohorts of different people by putting the cohort name in front
   of each id.
   The sample map and the logs get a `source` column (#76).
-- `load_analysis()` no longer prints a column summary for every file read
-  with the default csv or tsv reader (#88).
 - `load_analysis()` warns when a file's own key column, such as its
-  `sample_id`, differs from the unit key, and keeps the file's values in
-  `file_sample_id` (#101).
-- `cohort_filter()`, and so `cohort_qc(action = "drop")`, now filters a
-  loaded table keyed by `sample_id` even when it has no `subject_id`
-  column. A table counts as keyed by sample when every `sample_id` value is
-  a sample of the cohort (#81).
-- `validate_manifest()` now stops when a `subject_id`, `sample_id`,
-  `assay`, or `role` has a space at the start or the end, or when two of
-  them differ only by letter case, such as `R1` and `r1` or `WES` and
-  `wes`. Each spelling used to become a separate subject, sample, assay, or
-  role. Values are not rewritten (#82).
+  `sample_id`, differs from the unit key, and keeps the file's values, as
+  text, in `file_sample_id` (#101).
 - `validate_manifest()` and `read_manifest()` take
   `unique_by = c("assay", "sample_id")`, which lets one sample id repeat
   across assays and still rejects a repeat inside one assay. The study YAML
@@ -86,7 +83,7 @@
   `sample_id_a` and `sample_id_b`, so any two roles read naturally. The old
   names `tumor_role`, `normal_role`, `tumor_sample_id`, and
   `normal_sample_id` still work in this release, with a warning for the
-  arguments. `AnalysisSpec` stores `role_a` and `role_b`, and
+  arguments. An old and a new name given together are an error. `AnalysisSpec` stores `role_a` and `role_b`, and
   `cohort_read()` moves the roles of a spec saved by 0.1.x (#89).
 - `Study` and `AnalysisSpec` have an `extra` field, a named list of
   free-form metadata such as a license or a citation, which the package
@@ -97,13 +94,15 @@
   `contrast_register()`, and `contrast_list()`, on a subject or a sample
   column. An `AnalysisSpec` with `level = "contrast"` loads one result file
   per contrast through the `{contrast_id}` token, and the study YAML keeps
-  the contrasts under a `contrasts:` key (#86).
+  the contrasts under a `contrasts:` key. A contrast whose group a filter
+  emptied reads back with a warning (#86).
 - `write_study_yaml(relative = TRUE)` writes each entry of `paths`
   relative to the study file, so a study folder can move to another
   machine. `read_study_yaml()` fills `${NAME}` in a path from the
   environment, and stops when the variable is not set. It also reads a
   `description_file` relative to the study file, as it does every other
-  path (#83).
+  path. A path read back has no `..` in it, so two study folders that
+  point at one shared folder give the same path (#83).
 - The package ships a JSON Schema for the study YAML,
   `system.file("schema", "study.schema.json", package = "biocohort")`, and
   a description of the manifest format, `manifest.md`, in the same folder.
@@ -111,6 +110,79 @@
   without R. A test compares the schema with the code. `read_study_yaml()`
   now names `created_at` as an unknown key of the `study` block; it failed
   with a type error before (#90).
+- `write_study_yaml()` takes `env`, the names of environment variables. A
+  path in the folder a variable names is written as `${NAME}/...`, so a
+  study file whose paths `read_study_yaml()` filled from the environment is
+  written back the same way. A relative value of a variable counts from
+  the folder of the study file.
+- `cohort_upgrade()` rebuilds a cohort made by an older version of
+  biocohort with the current classes, for a cohort read with `readRDS()` or
+  `load()`, or kept in a targets store.
+
+## Bug fixes
+
+- `write_manifest()` and `samples(with_subjects = TRUE)` (and so
+  `as_coldata()`, `join_metadata()` and `sample_sheet()`) now stop with an
+  error that names the column when a column other than `subject_id` is in
+  both tables. Before, the join renamed the pair to `.x` and `.y`, and `write_manifest()` failed
+  with an internal error. `cohort_derive()` no longer creates a column whose
+  name is used at the other level.
+- `load_analysis()` no longer prints a column summary for every file read
+  with the default csv or tsv reader (#88).
+- `cohort_filter()`, and so `cohort_qc(action = "drop")`, now filters a
+  loaded table keyed by `sample_id` even when it has no `subject_id`
+  column. A table counts as keyed by sample when every `sample_id` value is
+  a sample of the cohort (#81).
+- `cohort_read()` reads a cohort saved by biocohort 0.1.1 again. Every
+  property added since 0.1.1 failed with "Property not found".
+- `ortholog_genes()` with the babelgene backend returns the ids of the
+  target species for a mapping between two non-human species, such as rat
+  to mouse. It returned the human ids. Cached rows from 0.1.1 for such pairs
+  are ignored with a warning and looked up again.
+- `liftover_intervals()` keeps every input column on the mapped rows, and
+  counts `width` again for the new coordinates.
+  `translate()` on a cohort replaced an interval analysis with a table that
+  held only the coordinates.
+- `validate_manifest()` writes a numeric id in full, so 100000 stays
+  `100000` and does not become `1e+05`, and a 16-digit id keeps every
+  digit.
+- The default csv and tsv readers of `load_analysis()` read the id columns
+  (`subject_id`, `sample_id`, `pair_id`, `contrast_id`, `assay`, `role`,
+  and the `key_cols` of the spec) as text, so an id such as `007` or
+  `100000` keeps the form it has in the file, and `cohort_filter()` finds
+  the rows of a cohort-level table by subject id.
+- `read_manifest_csv()` and `read_manifest()` keep `subject_id`,
+  `sample_id`, `assay`, and `role` as written, and `read_corrections()`
+  keeps every value as written. A space at either end of an id is no
+  longer removed without a message, so `validate_manifest()` reports it.
+  The other manifest columns still lose such spaces. In an Excel manifest
+  the text `NA` is now a missing value, as in a CSV file.
+- `write_manifest()`, and so `write_study_yaml()`, warns and names each
+  subject with no samples. A manifest row is a sample, so such a subject is
+  not written. `cohort_save()` keeps it.
+- The study YAML has an `allow_duplicates` key, so a cohort built with
+  `allow_duplicates = TRUE` is read back. `read_study_yaml()` failed on it.
+  `write_study_yaml()` writes `true` and `false` where it wrote `yes` and
+  `no`, which YAML 1.2 tools such as Ajv read as text.
+- `write_study_yaml()` no longer lists the built-in sample columns, such as
+  `fastq_1` and `qc_status`, under `sample_cols`, and writes `role_a`,
+  `role_b`, and `pair_sep` only for a pair-level analysis. A `paths` entry
+  with a URI scheme, such as `s3://bucket/variants`, is kept as written. It
+  was joined to the folder of the study file.
+- `sample_sheet()` stops on an assay the cohort does not have. It returned
+  an empty sheet. The nf-core/sarek template keeps a sex given as `XX` or
+  `XY`, and stops when a sample has more than one row and no `lane` column,
+  or when a lane is missing or used twice by one sample.
+  The nf-core/rnaseq template writes `auto` for a missing strandedness and
+  stops on a value the pipeline does not accept.
+
+## Documentation
+
+- Five new articles on the website: tumor and normal exomes with
+  nf-core/sarek, RNA and protein from one study with declared contrasts, a
+  study folder in git, and a study folder read from Python and from
+  Node.js.
+- The README has a CRAN badge and lists installation from CRAN first.
 
 # biocohort 0.1.1
 

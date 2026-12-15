@@ -74,6 +74,7 @@ with \code{system.file("schema", "study.schema.json", package = "biocohort")}.
 The manifest format is described next to it, in \code{manifest.md}.
 }
 \examples{
+\dontshow{if (requireNamespace("yaml", quietly = TRUE)) withAutoprint(\{ # examplesIf}
 dir <- tempfile()
 dir.create(dir)
 writeLines(
@@ -96,7 +97,7 @@ writeLines(
 
 cohort <- read_study_yaml(file.path(dir, "study.yaml"))
 cohort
-
+\dontshow{\}) # examplesIf}
 }
 \seealso{
 \code{\link[=write_study_yaml]{write_study_yaml()}}, \code{\link[=read_manifest]{read_manifest()}}, \code{\link[=cohort_new]{cohort_new()}}
