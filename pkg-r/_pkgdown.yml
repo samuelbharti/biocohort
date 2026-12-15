@@ -119,6 +119,7 @@ reference:
   desc: Data validation functions
   contents:
   - validate_manifest
+  - manifest_problems
   - validate_cohort
 - title: Samples
   desc: Work with the sample map

@@ -112,7 +112,8 @@ NULL
 #' parsed$sample_map
 #' parsed$completeness_tbl
 #'
-#' @seealso [read_manifest_csv()] for reading a manifest from CSV,
+#' @seealso [manifest_problems()] for every problem as a table,
+#'   [read_manifest_csv()] for reading a manifest from CSV,
 #'   [cohort_new()] for creating a Cohort from manifest data
 #' @export
 validate_manifest <- function(
@@ -363,9 +364,32 @@ validate_manifest <- function(
 # hold more than one distinct value for that subject. character() when none.
 # With na_rm = TRUE a missing value does not count as a value.
 .check_subject_conflicts <- function(subject_wide, na_rm = FALSE) {
-  other_cols <- setdiff(names(subject_wide), "subject_id")
-  if (length(other_cols) == 0) {
+  rows <- .subject_conflict_rows(subject_wide, na_rm)
+  if (nrow(rows) == 0) {
     return(character())
+  }
+  ids <- unique(rows$subject_id)
+  msgs <- vapply(
+    ids,
+    function(id) {
+      sprintf("%s (%s)", id, toString(rows$column[rows$subject_id == id]))
+    },
+    character(1)
+  )
+  .head_ids_verbatim(unname(msgs))
+}
+
+# One row per subject and column that hold more than one value, with the
+# values joined by " / ". Subjects in sorted order, columns in table order.
+.subject_conflict_rows <- function(subject_wide, na_rm = FALSE) {
+  empty <- tibble::tibble(
+    subject_id = character(),
+    column = character(),
+    values = character()
+  )
+  other_cols <- setdiff(names(subject_wide), "subject_id")
+  if (length(other_cols) == 0 || nrow(subject_wide) == 0) {
+    return(empty)
   }
 
   by_subject <- subject_wide |>
@@ -377,21 +401,25 @@ validate_manifest <- function(
       ),
       .groups = "drop"
     )
-  n_distinct_mat <- as.matrix(by_subject[other_cols])
-  bad_rows <- which(rowSums(n_distinct_mat > 1) > 0)
-  if (length(bad_rows) == 0) {
-    return(character())
+  hits <- which(as.matrix(by_subject[other_cols]) > 1, arr.ind = TRUE)
+  if (nrow(hits) == 0) {
+    return(empty)
   }
-
-  msgs <- vapply(
-    bad_rows,
-    function(i) {
-      bad_cols <- other_cols[n_distinct_mat[i, ] > 1]
-      sprintf("%s (%s)", by_subject$subject_id[[i]], toString(bad_cols))
+  hits <- hits[order(hits[, "row"], hits[, "col"]), , drop = FALSE]
+  ids <- by_subject$subject_id[hits[, "row"]]
+  cols <- other_cols[hits[, "col"]]
+  values <- mapply(
+    function(id, col) {
+      x <- unique(subject_wide[[col]][subject_wide$subject_id == id])
+      if (na_rm) {
+        x <- x[!is.na(x)]
+      }
+      paste(ifelse(is.na(x), "NA", as.character(x)), collapse = " / ")
     },
-    character(1)
+    ids,
+    cols
   )
-  .head_ids_verbatim(msgs)
+  tibble::tibble(subject_id = ids, column = cols, values = unname(values))
 }
 
 # Like .head_ids() but the input is already a vector of formatted strings.
@@ -436,25 +464,22 @@ validate_manifest <- function(
     return(invisible(NULL))
   }
 
-  key <- do.call(paste, c(unname(as.list(sample_map[unique_by])), sep = "\r"))
-  dup_ids <- unique(sample_map$sample_id[duplicated(key)])
-  if (length(dup_ids) == 0) {
+  dups <- .duplicate_samples(sample_map, unique_by)
+  if (nrow(dups) == 0) {
     return(invisible(NULL))
   }
 
-  detail <- vapply(
-    dup_ids,
-    function(id) {
-      subs <- unique(sample_map$subject_id[sample_map$sample_id == id])
-      if (length(subs) > 1) {
-        sprintf("%s (subjects %s)", id, toString(subs))
-      } else {
-        id
-      }
-    },
-    character(1)
+  label <- ifelse(
+    is.na(dups$assay),
+    dups$sample_id,
+    sprintf("%s in %s", dups$sample_id, dups$assay)
   )
-  detail <- .head_ids_verbatim(unname(detail))
+  detail <- ifelse(
+    dups$n_subjects > 1,
+    sprintf("%s (subjects %s)", label, dups$subject_ids),
+    label
+  )
+  detail <- .head_ids_verbatim(detail)
 
   across_assays <- identical(unique_by, "sample_id") &&
     !anyDuplicated(paste(sample_map$assay, sample_map$sample_id, sep = "\r"))
@@ -469,6 +494,29 @@ validate_manifest <- function(
       "i" = "Duplicate sample_id{?s}: {toString(detail)}.",
       "i" = hint
     )
+  )
+}
+
+# One row per sample that repeats under `unique_by`, with the subjects
+# that hold it. Under c("assay", "sample_id") the subjects come from the
+# rows of that assay only, and `assay` names it; otherwise `assay` is NA.
+.duplicate_samples <- function(sample_map, unique_by = "sample_id") {
+  key <- do.call(paste, c(unname(as.list(sample_map[unique_by])), sep = "\r"))
+  dup_keys <- unique(key[duplicated(key)])
+  first <- match(dup_keys, key)
+  holders <- lapply(dup_keys, function(k) {
+    unique(sample_map$subject_id[key == k])
+  })
+  assay <- if ("assay" %in% unique_by) {
+    sample_map$assay[first]
+  } else {
+    rep(NA_character_, length(first))
+  }
+  tibble::tibble(
+    sample_id = sample_map$sample_id[first],
+    assay = assay,
+    subject_ids = vapply(holders, toString, character(1)),
+    n_subjects = lengths(holders)
   )
 }
 
